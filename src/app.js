@@ -15,6 +15,9 @@
   const IS_MOBILE_UI = () => (typeof window !== 'undefined' && window.matchMedia)
     ? window.matchMedia(MOBILE_MQ).matches
     : IS_ANDROID;
+  const APP_VERSION = '3.1.0';
+  const GITHUB_RELEASE_API = 'https://api.github.com/repos/benweilu316/MedInk/releases/latest';
+  const GITHUB_RELEASE_PAGE = 'https://github.com/benweilu316/MedInk/releases/latest';
   const STORAGE_KEY = 'medink_state_v1';
 
   const THEMES = {
@@ -96,6 +99,7 @@
   let queueToken = 0;
   let nativeDataDir = '';
   let nativeVoiceName = '';
+  let updateUiState = { stage: 'idle', latest: null, pct: 0, loaded: 0, total: 0, message: '' };
 
   // Lexicon view state
   let lexTab = 'words';
@@ -2067,6 +2071,178 @@
   }
 
   // ==================== SETTINGS DRAWER ====================
+  function compareSemver(a, b) {
+    const parse = (s) => String(s || '').replace(/^v/i, '').split('-')[0].split('.').map(x => parseInt(x, 10) || 0);
+    const pa = parse(a), pb = parse(b);
+    for (let i = 0; i < Math.max(pa.length, pb.length, 3); i++) {
+      const da = pa[i] || 0, db = pb[i] || 0;
+      if (da !== db) return da > db ? 1 : -1;
+    }
+    return 0;
+  }
+
+  function formatBytesMB(bytes) {
+    const n = Number(bytes) || 0;
+    if (n <= 0) return '';
+    return (n / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function renderUpdateBox() {
+    const box = $('#updateBox');
+    if (!box) return;
+    const st = updateUiState;
+    const platLabel = IS_NATIVE ? 'Windows 桌面版' : (IS_ANDROID ? 'Android 原生版' : '离线网页版');
+    let bodyHtml = '';
+    if (st.stage === 'checking') {
+      bodyHtml = `<div class="setting-desc">正在检查 GitHub 最新版本…</div>`;
+    } else if (st.stage === 'uptodate') {
+      bodyHtml = `<div class="update-ok-line">当前已是最新版本 v${esc(APP_VERSION)}</div>`;
+    } else if (st.stage === 'available' && st.latest) {
+      const l = st.latest;
+      const sizeStr = formatBytesMB(l.assetSize);
+      const shortNotes = String(l.body || '').replace(/[#*`]/g, '').split(/\r?\n/).filter(x => x.trim()).slice(0, 4).join('\n');
+      bodyHtml = `
+        <div class="update-new-badge">发现新版本 ${esc(l.tag)}${sizeStr ? ` · ${esc(sizeStr)}` : ''}</div>
+        ${shortNotes ? `<div class="update-notes">${esc(shortNotes)}</div>` : ''}
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          ${l.assetUrl
+            ? `<button class="btn-primary" style="flex:1;height:36px;font-size:12.5px;" id="btnDoUpdate">${(IS_NATIVE || IS_ANDROID) ? '立即下载并更新' : '下载最新版'}</button>`
+            : `<a class="btn-primary" style="flex:1;height:36px;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;" href="${esc(l.htmlUrl || GITHUB_RELEASE_PAGE)}" target="_blank" rel="noopener">前往下载页</a>`}
+        </div>`;
+    } else if (st.stage === 'downloading' || st.stage === 'installing') {
+      const pct = Math.max(0, Math.min(100, Number(st.pct) || 0));
+      const detail = st.stage === 'installing'
+        ? (IS_NATIVE ? '校验通过，正在自动替换并重启新版…' : '校验通过，正在呼出系统安装器…')
+        : `正在下载更新包 ${pct}%${st.total ? `（${formatBytesMB(st.loaded)} / ${formatBytesMB(st.total)}）` : ''}`;
+      bodyHtml = `
+        <div class="setting-desc" style="color:var(--primary);font-weight:500;">${esc(detail)}</div>
+        <div class="update-prog-track"><div class="update-prog-fill" style="width:${pct}%"></div></div>`;
+    } else if (st.stage === 'error') {
+      bodyHtml = `<div class="setting-desc" style="color:var(--c-again);">${esc(st.message || '检查更新失败')}</div>`;
+    } else {
+      bodyHtml = `<div class="setting-desc">平时 100% 纯离线运行，仅在手动点击时联网检查 GitHub 最新版本。</div>`;
+    }
+
+    const busy = st.stage === 'checking' || st.stage === 'downloading' || st.stage === 'installing';
+    box.innerHTML = `
+      <div class="update-card">
+        <div class="update-head">
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--fg);">杏林词砚 v${esc(APP_VERSION)}</div>
+            <div style="font-size:11.5px;color:var(--fg-3);">${esc(platLabel)} · 本地学习记录更新无损保留</div>
+          </div>
+          <button class="btn-secondary" style="height:32px;padding:0 12px;font-size:12px;" id="btnCheckUpdate" ${busy ? 'disabled' : ''}>${st.stage === 'checking' ? '检查中…' : '检查更新'}</button>
+        </div>
+        ${bodyHtml}
+      </div>`;
+
+    const btnChk = $('#btnCheckUpdate');
+    if (btnChk) btnChk.onclick = triggerCheckUpdate;
+    const btnDo = $('#btnDoUpdate');
+    if (btnDo && st.latest) {
+      btnDo.onclick = () => triggerDownloadInstall(st.latest);
+    }
+  }
+
+  function handleUpdateEvent(ev) {
+    if (!ev || typeof ev !== 'object') return;
+    if (ev.stage === 'checked') {
+      if (!ev.ok || !ev.tag) {
+        updateUiState = { stage: 'error', latest: null, pct: 0, loaded: 0, total: 0, message: '未获取到有效版本信息' };
+      } else if (compareSemver(ev.tag, APP_VERSION) > 0) {
+        updateUiState = { stage: 'available', latest: ev, pct: 0, loaded: 0, total: 0, message: '' };
+        showToast(`发现新版本 ${ev.tag}，可一键更新`);
+      } else {
+        updateUiState = { stage: 'uptodate', latest: ev, pct: 0, loaded: 0, total: 0, message: '' };
+        showToast(`当前已是最新版本 v${APP_VERSION}`);
+      }
+    } else if (ev.stage === 'progress') {
+      updateUiState = Object.assign({}, updateUiState, {
+        stage: 'downloading',
+        pct: ev.pct || 0,
+        loaded: ev.loaded || 0,
+        total: ev.total || 0
+      });
+    } else if (ev.stage === 'installing') {
+      updateUiState = Object.assign({}, updateUiState, { stage: 'installing', pct: 100 });
+    } else if (ev.stage === 'error') {
+      updateUiState = Object.assign({}, updateUiState, { stage: 'error', message: ev.message || '更新失败' });
+      showToast(ev.message || '更新失败');
+    }
+    renderUpdateBox();
+  }
+
+  function triggerCheckUpdate() {
+    updateUiState = { stage: 'checking', latest: null, pct: 0, loaded: 0, total: 0, message: '' };
+    renderUpdateBox();
+    if (IS_NATIVE) {
+      postNative({ type: 'checkUpdate' });
+      return;
+    }
+    if (IS_ANDROID && window.MedInkAndroid.checkUpdate) {
+      try { window.MedInkAndroid.checkUpdate(); return; } catch (e) {}
+    }
+    // Browser offline HTML mode: query GitHub public Releases API directly
+    fetch(GITHUB_RELEASE_API, { headers: { Accept: 'application/vnd.github+json' } })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(rel => {
+        const assets = Array.isArray(rel.assets) ? rel.assets : [];
+        const htmlAsset = assets.find(a => /\.html$/i.test(a.name || '')) || assets[0] || {};
+        const digest = String(htmlAsset.digest || '');
+        handleUpdateEvent({
+          stage: 'checked',
+          ok: Boolean(rel.tag_name),
+          tag: rel.tag_name || '',
+          body: rel.body || '',
+          htmlUrl: rel.html_url || GITHUB_RELEASE_PAGE,
+          assetName: htmlAsset.name || '',
+          assetUrl: htmlAsset.browser_download_url || '',
+          assetSize: htmlAsset.size || 0,
+          assetSha256: /^sha256:/i.test(digest) ? digest.slice(7).trim() : ''
+        });
+      })
+      .catch(err => {
+        handleUpdateEvent({ stage: 'error', message: '无法连接更新服务器（离线不影响背词）：' + (err && err.message ? err.message : '网络不可用') });
+      });
+  }
+
+  function triggerDownloadInstall(latest) {
+    if (!latest || !latest.assetUrl) return;
+    if (IS_NATIVE) {
+      updateUiState = Object.assign({}, updateUiState, { stage: 'downloading', pct: 1, loaded: 0, total: latest.assetSize || 0 });
+      renderUpdateBox();
+      postNative({
+        type: 'downloadAndInstallUpdate',
+        url: latest.assetUrl,
+        size: Number(latest.assetSize || 0),
+        sha256: String(latest.assetSha256 || ''),
+        tag: String(latest.tag || 'latest')
+      });
+      return;
+    }
+    if (IS_ANDROID && window.MedInkAndroid.downloadAndInstallUpdate) {
+      updateUiState = Object.assign({}, updateUiState, { stage: 'downloading', pct: 1, loaded: 0, total: latest.assetSize || 0 });
+      renderUpdateBox();
+      try {
+        window.MedInkAndroid.downloadAndInstallUpdate(
+          String(latest.assetUrl),
+          Number(latest.assetSize || 0),
+          String(latest.assetSha256 || ''),
+          String(latest.tag || 'latest')
+        );
+        return;
+      } catch (e) {}
+    }
+    // Browser HTML fallback: trigger direct download of latest offline HTML
+    const a = document.createElement('a');
+    a.href = latest.assetUrl;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.download = latest.assetName || '';
+    a.click();
+    showToast('已开始下载最新版文件');
+  }
+
   function openSettingsDrawer() {
     const s = userState.settings;
     const now = Date.now();
@@ -2201,6 +2377,10 @@
       </div>
 
       <div class="card-divider"></div>
+      <div class="sec-head"><span>版本与在线更新</span></div>
+      <div id="updateBox"></div>
+
+      <div class="card-divider"></div>
       <div class="sec-head"><span>离线存档备份与恢复</span></div>
       <div style="display:flex;gap:8px;">
         <button class="btn-secondary" style="flex:1;height:36px;font-size:12.5px;" id="btnExport">导出备份</button>
@@ -2298,6 +2478,7 @@
     });
     $('#btnExport').onclick = exportUserBackup;
     $('#btnImport').onclick = importUserBackup;
+    renderUpdateBox();
 
     openDrawer();
   }
@@ -3143,6 +3324,8 @@
           showToast(d.text || '');
         } else if (d.type === 'importedBackup') {
           applyImportedJson(d.stateJson || '');
+        } else if (d.type === 'updateEvent') {
+          handleUpdateEvent(d);
         }
       });
     }
@@ -3246,6 +3429,7 @@
     // Android native callbacks & hardware back button handler
     window.__medinkOnAndroidImport = (rawJson) => applyImportedJson(rawJson || '');
     window.__medinkOnAndroidToast = (msg) => showToast(msg || '');
+    window.__medinkOnUpdateEvent = (ev) => handleUpdateEvent(ev);
     window.__medinkAndroidBack = () => {
       if ($('#addWordModal') && $('#addWordModal').classList.contains('open')) {
         $('#addWordModal').classList.remove('open');

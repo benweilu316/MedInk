@@ -8,8 +8,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Net;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Speech.Synthesis;
 using System.Text;
 using System.Threading;
@@ -268,6 +270,9 @@ namespace MedInk
         private SpeechSynthesizer _synth;
         private string _enVoiceName;
         private volatile bool _disposed;
+        private int _updateBusy = 0;
+        private const string RELEASE_API_URL = "https://api.github.com/repos/benweilu316/MedInk/releases/latest";
+        private const string ALLOWED_DL_PREFIX = "https://github.com/benweilu316/MedInk/releases/download/";
 
         public int ExitCode { get; private set; }
 
@@ -581,8 +586,267 @@ namespace MedInk
                         }
                     }
                 }
+                else if (type == "checkUpdate")
+                {
+                    StartCheckUpdateAsync();
+                }
+                else if (type == "downloadAndInstallUpdate")
+                {
+                    string dlUrl = msg.ContainsKey("url") ? Convert.ToString(msg["url"]) : "";
+                    long expSize = 0;
+                    if (msg.ContainsKey("size")) long.TryParse(Convert.ToString(msg["size"]), out expSize);
+                    string expSha = msg.ContainsKey("sha256") ? Convert.ToString(msg["sha256"]) : "";
+                    string tag = msg.ContainsKey("tag") ? Convert.ToString(msg["tag"]) : "latest";
+                    StartDownloadUpdateAsync(dlUrl, expSize, expSha, tag);
+                }
             }
             catch { }
+        }
+
+        private static void EnsureModernTls()
+        {
+            try { ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)12288; }
+            catch { try { ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12; } catch { } }
+        }
+
+        private static bool IsTrustedGitHubHost(Uri uri)
+        {
+            if (uri == null || !string.Equals(uri.Scheme, "https", StringComparison.OrdinalIgnoreCase)) return false;
+            string host = (uri.Host ?? "").ToLowerInvariant();
+            return host == "github.com" || host == "api.github.com" || host.EndsWith(".githubusercontent.com");
+        }
+
+        private void PostUpdateEvent(Dictionary<string, object> payload)
+        {
+            payload["type"] = "updateEvent";
+            Dispatcher.BeginInvoke(new Action(() => PostToWeb(payload)));
+        }
+
+        private void StartCheckUpdateAsync()
+        {
+            if (Interlocked.CompareExchange(ref _updateBusy, 1, 0) != 0) return;
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                try
+                {
+                    EnsureModernTls();
+                    var req = (HttpWebRequest)WebRequest.Create(RELEASE_API_URL);
+                    req.UserAgent = "MedInk-Desktop-Updater";
+                    req.Accept = "application/vnd.github+json";
+                    req.Timeout = 15000;
+                    req.ReadWriteTimeout = 15000;
+                    string jsonText;
+                    using (var resp = (HttpWebResponse)req.GetResponse())
+                    using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                    {
+                        jsonText = sr.ReadToEnd();
+                    }
+                    var rel = _json.Deserialize<Dictionary<string, object>>(jsonText);
+                    string tag = rel != null && rel.ContainsKey("tag_name") ? Convert.ToString(rel["tag_name"]) : "";
+                    string body = rel != null && rel.ContainsKey("body") ? Convert.ToString(rel["body"]) : "";
+                    string htmlUrl = rel != null && rel.ContainsKey("html_url") ? Convert.ToString(rel["html_url"]) : "";
+                    string assetName = "";
+                    string assetUrl = "";
+                    long assetSize = 0;
+                    string assetSha = "";
+
+                    var assets = (rel != null && rel.ContainsKey("assets")) ? (rel["assets"] as System.Collections.ArrayList) : null;
+                    if (assets != null)
+                    {
+                        foreach (object obj in assets)
+                        {
+                            var a = obj as Dictionary<string, object>;
+                            if (a == null) continue;
+                            string nm = a.ContainsKey("name") ? Convert.ToString(a["name"]) : "";
+                            if (nm.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                            {
+                                assetName = nm;
+                                assetUrl = a.ContainsKey("browser_download_url") ? Convert.ToString(a["browser_download_url"]) : "";
+                                if (a.ContainsKey("size")) long.TryParse(Convert.ToString(a["size"]), out assetSize);
+                                string digest = a.ContainsKey("digest") ? Convert.ToString(a["digest"]) : "";
+                                if (digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+                                    assetSha = digest.Substring(7).Trim().ToLowerInvariant();
+                                break;
+                            }
+                        }
+                    }
+
+                    PostUpdateEvent(new Dictionary<string, object>
+                    {
+                        { "stage", "checked" },
+                        { "ok", !string.IsNullOrEmpty(tag) },
+                        { "tag", tag },
+                        { "body", body },
+                        { "htmlUrl", htmlUrl },
+                        { "assetName", assetName },
+                        { "assetUrl", assetUrl },
+                        { "assetSize", assetSize },
+                        { "assetSha256", assetSha }
+                    });
+                }
+                catch (Exception ex)
+                {
+                    PostUpdateEvent(new Dictionary<string, object>
+                    {
+                        { "stage", "error" },
+                        { "message", "无法连接更新服务器（离线状态下不影响背词）：" + ex.Message }
+                    });
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref _updateBusy, 0);
+                }
+            });
+        }
+
+        private void StartDownloadUpdateAsync(string url, long expectedSize, string expectedSha256, string tag)
+        {
+            if (string.IsNullOrEmpty(url) || !url.StartsWith(ALLOWED_DL_PREFIX, StringComparison.OrdinalIgnoreCase))
+            {
+                PostUpdateEvent(new Dictionary<string, object> { { "stage", "error" }, { "message", "更新下载地址不在官方白名单内，已拦截" } });
+                return;
+            }
+            if (Interlocked.CompareExchange(ref _updateBusy, 1, 0) != 0) return;
+
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                string partFile = null;
+                try
+                {
+                    EnsureModernTls();
+                    string updDir = Path.Combine(_appDataDir, "updates");
+                    Directory.CreateDirectory(updDir);
+                    string safeTag = System.Text.RegularExpressions.Regex.Replace(tag ?? "latest", "[^A-Za-z0-9._-]", "_");
+                    partFile = Path.Combine(updDir, "MedInk_" + safeTag + ".exe.part");
+                    string readyFile = Path.Combine(updDir, "MedInk_" + safeTag + ".exe");
+
+                    var req = (HttpWebRequest)WebRequest.Create(url);
+                    req.UserAgent = "MedInk-Desktop-Updater";
+                    req.AllowAutoRedirect = true;
+                    req.MaximumAutomaticRedirections = 6;
+                    req.Timeout = 30000;
+                    req.ReadWriteTimeout = 60000;
+
+                    using (var resp = (HttpWebResponse)req.GetResponse())
+                    {
+                        if (!IsTrustedGitHubHost(resp.ResponseUri))
+                            throw new InvalidOperationException("重定向目标主机不受信任");
+                        long total = resp.ContentLength > 0 ? resp.ContentLength : expectedSize;
+                        long got = 0;
+                        long lastTick = Environment.TickCount;
+
+                        using (var sha = SHA256.Create())
+                        using (var netStream = resp.GetResponseStream())
+                        using (var fs = new FileStream(partFile, FileMode.Create, FileAccess.Write, FileShare.None))
+                        {
+                            byte[] buf = new byte[32768];
+                            int n;
+                            while ((n = netStream.Read(buf, 0, buf.Length)) > 0)
+                            {
+                                fs.Write(buf, 0, n);
+                                sha.TransformBlock(buf, 0, n, null, 0);
+                                got += n;
+                                if (got > 128L * 1024L * 1024L)
+                                    throw new IOException("更新包体积异常超过限制");
+                                long nowTick = Environment.TickCount;
+                                if (nowTick - lastTick >= 120)
+                                {
+                                    lastTick = nowTick;
+                                    int pct = total > 0 ? (int)Math.Min(99, got * 100L / total) : 0;
+                                    PostUpdateEvent(new Dictionary<string, object>
+                                    {
+                                        { "stage", "progress" },
+                                        { "pct", pct },
+                                        { "loaded", got },
+                                        { "total", total }
+                                    });
+                                }
+                            }
+                            sha.TransformFinalBlock(new byte[0], 0, 0);
+                            fs.Flush(true);
+
+                            if (got < 1024 * 1024)
+                                throw new IOException("下载文件过小，可能传输中断");
+                            if (expectedSize > 0 && got != expectedSize)
+                                throw new IOException(string.Format("文件大小校验失败（期望 {0}，实得 {1}）", expectedSize, got));
+
+                            string actualSha = BitConverter.ToString(sha.Hash).Replace("-", "").ToLowerInvariant();
+                            if (!string.IsNullOrEmpty(expectedSha256) && !string.Equals(actualSha, expectedSha256.Trim(), StringComparison.OrdinalIgnoreCase))
+                                throw new IOException("SHA-256 完整性校验失败，已中止安装");
+                        }
+                    }
+
+                    // Verify valid Windows PE header ('MZ')
+                    byte[] hdr = new byte[2];
+                    using (var fs = File.OpenRead(partFile))
+                    {
+                        if (fs.Read(hdr, 0, 2) != 2 || hdr[0] != 0x4D || hdr[1] != 0x5A)
+                            throw new IOException("下载文件不是有效的 Windows 可执行程序");
+                    }
+
+                    if (File.Exists(readyFile)) File.Delete(readyFile);
+                    File.Move(partFile, readyFile);
+                    partFile = null;
+
+                    string curExe = Process.GetCurrentProcess().MainModule.FileName;
+                    string rollbackExe = Path.Combine(updDir, "rollback_prev.exe");
+                    try { File.Copy(curExe, rollbackExe, true); } catch { }
+
+                    // Write UTF-8 with BOM PowerShell updater script so Chinese paths (e.g. MedInk_杏林词砚.exe) work 100% cleanly
+                    string psPath = Path.Combine(updDir, "apply_update.ps1");
+                    int pid = Process.GetCurrentProcess().Id;
+                    string psCode =
+                        "$ErrorActionPreference = 'Stop'\r\n" +
+                        "$oldPid = " + pid + "\r\n" +
+                        "$src = '" + readyFile.Replace("'", "''") + "'\r\n" +
+                        "$dst = '" + curExe.Replace("'", "''") + "'\r\n" +
+                        "for ($i = 0; $i -lt 80; $i++) {\r\n" +
+                        "  if (-not (Get-Process -Id $oldPid -ErrorAction SilentlyContinue)) { break }\r\n" +
+                        "  Start-Sleep -Milliseconds 150\r\n" +
+                        "}\r\n" +
+                        "for ($j = 0; $j -lt 20; $j++) {\r\n" +
+                        "  try {\r\n" +
+                        "    Copy-Item -LiteralPath $src -Destination $dst -Force\r\n" +
+                        "    break\r\n" +
+                        "  } catch {\r\n" +
+                        "    Start-Sleep -Milliseconds 250\r\n" +
+                        "  }\r\n" +
+                        "}\r\n" +
+                        "Start-Process -FilePath $dst\r\n" +
+                        "Remove-Item -LiteralPath $src -Force -ErrorAction SilentlyContinue\r\n";
+                    File.WriteAllText(psPath, psCode, new UTF8Encoding(true));
+
+                    PostUpdateEvent(new Dictionary<string, object> { { "stage", "installing" }, { "pct", 100 } });
+                    Thread.Sleep(250);
+
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = "powershell.exe",
+                        Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + psPath + "\"",
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    };
+                    Process.Start(psi);
+
+                    Dispatcher.BeginInvoke(new Action(() => Close()));
+                }
+                catch (Exception ex)
+                {
+                    if (!string.IsNullOrEmpty(partFile) && File.Exists(partFile))
+                    {
+                        try { File.Delete(partFile); } catch { }
+                    }
+                    PostUpdateEvent(new Dictionary<string, object>
+                    {
+                        { "stage", "error" },
+                        { "message", "更新失败（原版本未受影响）：" + ex.Message }
+                    });
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref _updateBusy, 0);
+                }
+            });
         }
 
         private void ApplyNativeThemeHint(string hex, bool isDark)

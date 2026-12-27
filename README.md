@@ -1,4 +1,4 @@
-# 杏林词砚 · MedInk v3.0
+# 杏林词砚 · MedInk v3.1
 
 面向 **临床医学与肿瘤学高阶文献研读及医学博士专业英语**（涵盖 **肿瘤干细胞 CSCs / 肿瘤免疫与微环境 TIME / 肿瘤演化代谢耐药与空间多组学 / 分子病理与临床试验** 深度专精方向、医学全科核心词、开源 CET-6 / IELTS 通用词与 CNS / 临床四大刊前沿长难句精译）的纯离线、极简高雅跨平台背单词工具。
 
@@ -6,9 +6,9 @@
 
 ## 快速下载（Windows / Android 手机 / 跨平台离线网页，无需配置环境）
 
-- **Windows 独立桌面绿色版（推荐电脑用）**：下载 Releases 中的 `MedInk_Win_v3.0.0.exe` 或仓内 [`dist/MedInk_杏林词砚.exe`](dist/MedInk_杏林词砚.exe)（约 3.6 MB，双击即开，支持高 DPI 全幅铺满与离线英语朗读）
-- **Android 原生手机版（仿 Alma 开源安卓流水液体触感）**：下载 Releases 中的 `MedInk_Android_v3.0.0.apk` 直接安装（纯离线、无联网权限需求；支持 Android 13+ 硬件级 AGSL `RuntimeShader` 120Hz 浅水波拖尾折射、切词水环冲刷波、线性马达微震、悬浮磨砂液态玻璃底部导航、单手左右滑切词与离线英语朗读）
-- **跨平台纯离线网页版（macOS / Linux / iOS / 平板）**：下载 Releases 中的 `MedInk_Preview_v3.0.0.html` 或仓内 [`dist/MedInk_Preview.html`](dist/MedInk_Preview.html)（约 2.7 MB，任意浏览器离线打开）
+- **Windows 独立桌面绿色版（推荐电脑用）**：下载 Releases 中的 `MedInk_Win_v3.1.0.exe` 或仓内 [`dist/MedInk_杏林词砚.exe`](dist/MedInk_杏林词砚.exe)（约 3.6 MB，双击即开，支持高 DPI 全幅铺满、离线英语朗读与**应用内一键检查/自动覆盖更新**）
+- **Android 原生手机版（仿 Alma 开源安卓流水液体触感）**：下载 Releases 中的 `MedInk_Android_v3.1.0.apk` 直接安装（平时 100% 纯离线运行，点击设置「检查更新」即可**应用内下载并覆盖升级**；支持 Android 13+ 硬件级 AGSL `RuntimeShader` 120Hz 浅水波拖尾折射、切词水环冲刷波、线性马达微震、悬浮磨砂液态玻璃底部导航、单手左右滑切词与离线英语朗读）
+- **跨平台纯离线网页版（macOS / Linux / iOS / 平板）**：下载 Releases 中的 `MedInk_Preview_v3.1.0.html` 或仓内 [`dist/MedInk_Preview.html`](dist/MedInk_Preview.html)（约 2.7 MB，任意浏览器离线打开，内置一键检查新版直链下载）
 
 ---
 
@@ -29,6 +29,9 @@
 4. **高雅东方书房美学 + 仿 Alma 流水液体触感**
    - 4 套护眼主题：**敦煌岩彩** / **汝窑天青** / **烟雨宣纸** / **松烟夜墨**
    - 设置抽屉支持实时切换：**界面质感**（宣纸书房 / 清透琉璃 / 极简纯素）、**点击与动效质感**（温润丝滑 / 清脆机械 / 极静无动）、**字体风格**（书卷宋楷 / 文楷雅韵 / 清朗无衬线 / 经典学术衬线）、**书房轻音效**与**流水液体触感**开关。
+
+5. **应用内一键更新（无需手动翻网页下载）**
+   - 点右上角齿轮 → **版本与在线更新** → **检查更新**：平时背词零联网、零弹窗，仅在点击时向 GitHub Releases 检查新版本；Windows 与 Android 均支持应用内实时进度条下载、SHA-256 校验与原地覆盖升级（自动保留 100% 本地背词记录）。
 
 ---
 

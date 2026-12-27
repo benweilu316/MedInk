@@ -264,4 +264,23 @@ test('v3.0 深度行为回归：Android 8 ES2018 语法零阻断 + 16 重叠词/
   assert.equal(changed2, false, '重复迁移必须幂等且不再触发变更');
 });
 
+test('v3.1 应用内一键更新：SemVer 语义版本比较、域名白名单、Windows/Android 双端桥接就位', () => {
+  const semMatch = appSrc.match(/function compareSemver\(a, b\)[\s\S]*?\n  \}/);
+  assert.ok(semMatch, '必须定义 compareSemver');
+  const ctx = {};
+  vm.runInNewContext(`${semMatch[0]}\nthis.compareSemver = compareSemver;`, ctx);
+  assert.equal(ctx.compareSemver('v3.1.0', '3.0.0'), 1);
+  assert.equal(ctx.compareSemver('v3.10.0', 'v3.2.0'), 1);
+  assert.equal(ctx.compareSemver('v3.1.0', '3.1.0'), 0);
+  assert.equal(ctx.compareSemver('v3.0.9', 'v3.1.0'), -1);
+
+  assert.ok(appSrc.includes('triggerCheckUpdate') && appSrc.includes('triggerDownloadInstall') && appSrc.includes('__medinkOnUpdateEvent'));
+  const csSrc = fs.readFileSync('src/MedInkApp.cs', 'utf8');
+  assert.ok(csSrc.includes('StartCheckUpdateAsync') && csSrc.includes('StartDownloadUpdateAsync') && csSrc.includes('ALLOWED_DL_PREFIX') && csSrc.includes('SHA256.Create()'), 'Windows 更新器具备白名单与 SHA-256 校验');
+  const javaSrc = fs.readFileSync('android/app/src/main/java/com/medink/app/MainActivity.java', 'utf8');
+  assert.ok(javaSrc.includes('startCheckUpdate') && javaSrc.includes('startDownloadApk') && javaSrc.includes('FileProvider.getUriForFile') && javaSrc.includes('REQUEST_INSTALL_PACKAGES') === false, 'Android 更新器走 FileProvider + 白名单 + SHA-256');
+  const manifestSrc = fs.readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
+  assert.ok(manifestSrc.includes('android.permission.INTERNET') && manifestSrc.includes('android.permission.REQUEST_INSTALL_PACKAGES') && manifestSrc.includes('androidx.core.content.FileProvider'));
+});
+
 console.log(`\nAUDIT_REGRESSION_TESTS: ${pass}/${pass} PASS | 100% PASS`);

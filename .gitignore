@@ -10,6 +10,7 @@ android/build/
 android/app/build/
 android/app/src/main/assets/www/
 dist_android/
+dist/*.apk
 
 # Python / OS / Editor artifacts
 __pycache__/

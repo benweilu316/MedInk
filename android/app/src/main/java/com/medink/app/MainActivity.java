@@ -5,7 +5,9 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import android.view.View;
@@ -17,12 +19,14 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -31,7 +35,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
@@ -39,6 +46,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * MainActivity — 杏林词砚 (MedInk) Native Android Application.
@@ -51,10 +59,14 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     private static final int REQ_EXPORT_BACKUP = 1001;
     private static final int REQ_IMPORT_BACKUP = 1002;
+    private static final int REQ_INSTALL_PERM = 1003;
     private static final int MAX_IMPORT_BYTES = 16 * 1024 * 1024;
+    private static final long MAX_APK_BYTES = 128L * 1024L * 1024L;
     private static final int MAX_DAILY_BACKUPS = 30;
     private static final String STATE_KEY_PENDING_EXPORT = "pending_export_json";
     private static final String ASSET_URL = "https://appassets.androidplatform.net/assets/www/index.html";
+    private static final String RELEASE_API_URL = "https://api.github.com/repos/benweilu316/MedInk/releases/latest";
+    private static final String ALLOWED_DL_PREFIX = "https://github.com/benweilu316/MedInk/releases/download/";
 
     private LiquidWaterContainer waterContainer;
     private WebView webView;
@@ -75,7 +87,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private int safeLeftDp = 0;
     private int safeRightDp = 0;
 
+    private File pendingInstallApk;
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
+    private final AtomicBoolean updateBusy = new AtomicBoolean(false);
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -236,6 +251,16 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_INSTALL_PERM) {
+            if (pendingInstallApk != null && pendingInstallApk.exists()) {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
+                    launchApkInstaller(pendingInstallApk);
+                } else {
+                    emitUpdateError("尚未授予“安装未知应用”权限，请授权后重试");
+                }
+            }
+            return;
+        }
         if (resultCode != RESULT_OK || data == null || data.getData() == null) {
             if (requestCode == REQ_EXPORT_BACKUP) pendingExportJson = null;
             return;
@@ -302,6 +327,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     protected void onDestroy() {
         ioExecutor.shutdown();
+        updateExecutor.shutdown();
         if (tts != null) {
             try {
                 tts.stop();
@@ -474,6 +500,248 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         return out.toString(StandardCharsets.UTF_8.name());
     }
 
+    private void emitUpdateEvent(JSONObject obj) {
+        final String js = "window.__medinkOnUpdateEvent && window.__medinkOnUpdateEvent(" + obj.toString() + ");";
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private void emitUpdateError(String msg) {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("stage", "error");
+            obj.put("message", msg);
+            emitUpdateEvent(obj);
+        } catch (Throwable ignored) { }
+    }
+
+    private static boolean isTrustedGitHubUrl(URL url) {
+        if (url == null || !"https".equalsIgnoreCase(url.getProtocol())) return false;
+        String host = url.getHost() == null ? "" : url.getHost().toLowerCase(Locale.US);
+        return "github.com".equals(host) || "api.github.com".equals(host) || host.endsWith(".githubusercontent.com");
+    }
+
+    private static HttpURLConnection openTrustedConnection(String startUrl, String accept) throws IOException {
+        String current = startUrl;
+        for (int hop = 0; hop < 6; hop++) {
+            URL u = new URL(current);
+            if (!isTrustedGitHubUrl(u)) {
+                throw new IOException("不受信任的更新域名：" + u.getHost());
+            }
+            HttpURLConnection conn = (HttpURLConnection) u.openConnection();
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            conn.setRequestProperty("User-Agent", "MedInk-Android-Updater");
+            if (accept != null) conn.setRequestProperty("Accept", accept);
+            int code = conn.getResponseCode();
+            if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                String loc = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (loc == null || loc.trim().isEmpty()) {
+                    throw new IOException("更新重定向缺少目标地址");
+                }
+                current = new URL(u, loc).toString();
+                continue;
+            }
+            if (code < 200 || code >= 300) {
+                conn.disconnect();
+                throw new IOException("更新服务器返回 HTTP " + code);
+            }
+            return conn;
+        }
+        throw new IOException("更新下载重定向次数过多");
+    }
+
+    private void startCheckUpdate() {
+        if (!updateBusy.compareAndSet(false, true)) return;
+        updateExecutor.execute(() -> {
+            HttpURLConnection conn = null;
+            try {
+                conn = openTrustedConnection(RELEASE_API_URL, "application/vnd.github+json");
+                String bodyText;
+                try (InputStream is = conn.getInputStream()) {
+                    bodyText = readAllUtf8Bounded(is, 2 * 1024 * 1024);
+                }
+                JSONObject rel = new JSONObject(bodyText);
+                String tag = rel.optString("tag_name", "");
+                String notes = rel.optString("body", "");
+                String htmlUrl = rel.optString("html_url", "");
+                String assetName = "";
+                String assetUrl = "";
+                long assetSize = 0L;
+                String assetSha = "";
+                JSONArray assets = rel.optJSONArray("assets");
+                if (assets != null) {
+                    for (int i = 0; i < assets.length(); i++) {
+                        JSONObject a = assets.optJSONObject(i);
+                        if (a == null) continue;
+                        String nm = a.optString("name", "");
+                        if (nm.toLowerCase(Locale.US).endsWith(".apk")) {
+                            assetName = nm;
+                            assetUrl = a.optString("browser_download_url", "");
+                            assetSize = a.optLong("size", 0L);
+                            String digest = a.optString("digest", "");
+                            if (digest.toLowerCase(Locale.US).startsWith("sha256:")) {
+                                assetSha = digest.substring(7).trim().toLowerCase(Locale.US);
+                            }
+                            break;
+                        }
+                    }
+                }
+                JSONObject out = new JSONObject();
+                out.put("stage", "checked");
+                out.put("ok", !tag.isEmpty());
+                out.put("tag", tag);
+                out.put("body", notes);
+                out.put("htmlUrl", htmlUrl);
+                out.put("assetName", assetName);
+                out.put("assetUrl", assetUrl);
+                out.put("assetSize", assetSize);
+                out.put("assetSha256", assetSha);
+                emitUpdateEvent(out);
+            } catch (Throwable t) {
+                emitUpdateError("无法连接更新服务器（离线不影响背词）：" + t.getMessage());
+            } finally {
+                if (conn != null) conn.disconnect();
+                updateBusy.set(false);
+            }
+        });
+    }
+
+    private void startDownloadApk(String url, long expectedSize, String expectedSha256, String tag) {
+        if (url == null || !url.startsWith(ALLOWED_DL_PREFIX)) {
+            emitUpdateError("更新下载地址不在官方白名单内，已拦截");
+            return;
+        }
+        if (!updateBusy.compareAndSet(false, true)) return;
+        updateExecutor.execute(() -> {
+            HttpURLConnection conn = null;
+            File partFile = null;
+            try {
+                File updDir = new File(getCacheDir(), "updates");
+                if (!updDir.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    updDir.mkdirs();
+                }
+                String safeTag = (tag == null ? "latest" : tag).replaceAll("[^A-Za-z0-9._-]", "_");
+                partFile = new File(updDir, "MedInk_" + safeTag + ".apk.part");
+                File readyFile = new File(updDir, "MedInk_" + safeTag + ".apk");
+
+                conn = openTrustedConnection(url, null);
+                long cl = conn.getContentLengthLong();
+                long total = (cl > 0) ? cl : expectedSize;
+                long got = 0L;
+                long lastEmit = System.currentTimeMillis();
+
+                MessageDigest md = MessageDigest.getInstance("SHA-256");
+                try (InputStream is = conn.getInputStream();
+                     FileOutputStream fos = new FileOutputStream(partFile)) {
+                    byte[] buf = new byte[32768];
+                    int n;
+                    while ((n = is.read(buf)) >= 0) {
+                        fos.write(buf, 0, n);
+                        md.update(buf, 0, n);
+                        got += n;
+                        if (got > MAX_APK_BYTES) {
+                            throw new IOException("APK 安装包体积超出安全上限");
+                        }
+                        long nowMs = System.currentTimeMillis();
+                        if (nowMs - lastEmit >= 120L) {
+                            lastEmit = nowMs;
+                            int pct = (total > 0) ? (int) Math.min(99L, got * 100L / total) : 0;
+                            JSONObject prog = new JSONObject();
+                            prog.put("stage", "progress");
+                            prog.put("pct", pct);
+                            prog.put("loaded", got);
+                            prog.put("total", total);
+                            emitUpdateEvent(prog);
+                        }
+                    }
+                    fos.getFD().sync();
+                }
+
+                if (got < 200 * 1024) {
+                    throw new IOException("安装包体积过小，可能传输中断");
+                }
+                if (expectedSize > 0 && got != expectedSize) {
+                    throw new IOException("安装包大小不匹配（期望 " + expectedSize + "，实得 " + got + "）");
+                }
+                if (expectedSha256 != null && !expectedSha256.trim().isEmpty()) {
+                    byte[] dig = md.digest();
+                    StringBuilder hex = new StringBuilder(dig.length * 2);
+                    for (byte b : dig) hex.append(String.format(Locale.US, "%02x", b & 0xFF));
+                    if (!hex.toString().equalsIgnoreCase(expectedSha256.trim())) {
+                        throw new IOException("SHA-256 完整性校验失败，已中止安装");
+                    }
+                }
+                // Verify ZIP/APK header magic 'PK\x03\x04'
+                byte[] magic = new byte[4];
+                try (FileInputStream fis = new FileInputStream(partFile)) {
+                    if (fis.read(magic) != 4 || magic[0] != 0x50 || magic[1] != 0x4B || magic[2] != 0x03 || magic[3] != 0x04) {
+                        throw new IOException("下载文件不是有效的 Android APK 安装包");
+                    }
+                }
+                if (readyFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    readyFile.delete();
+                }
+                if (!partFile.renameTo(readyFile)) {
+                    copyFileBytes(partFile, readyFile);
+                    //noinspection ResultOfMethodCallIgnored
+                    partFile.delete();
+                }
+                partFile = null;
+
+                JSONObject done = new JSONObject();
+                done.put("stage", "installing");
+                done.put("pct", 100);
+                emitUpdateEvent(done);
+
+                runOnUiThread(() -> requestInstallApk(readyFile));
+            } catch (Throwable t) {
+                if (partFile != null && partFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    partFile.delete();
+                }
+                emitUpdateError("更新下载失败：" + t.getMessage());
+            } finally {
+                if (conn != null) conn.disconnect();
+                updateBusy.set(false);
+            }
+        });
+    }
+
+    private void requestInstallApk(File apkFile) {
+        pendingInstallApk = apkFile;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+            notifyToast("请先开启“允许安装来自此来源的应用”，返回后自动继续更新");
+            try {
+                Intent perm = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
+                startActivityForResult(perm, REQ_INSTALL_PERM);
+            } catch (Throwable t) {
+                emitUpdateError("无法打开安装权限设置页，请在系统设置中授权后重试");
+            }
+            return;
+        }
+        launchApkInstaller(apkFile);
+    }
+
+    private void launchApkInstaller(File apkFile) {
+        try {
+            Uri contentUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", apkFile);
+            Intent install = new Intent(Intent.ACTION_VIEW);
+            install.setDataAndType(contentUri, "application/vnd.android.package-archive");
+            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(install);
+        } catch (Throwable t) {
+            emitUpdateError("呼出系统安装器失败：" + t.getMessage());
+        }
+    }
+
     public final class MedInkJsBridge {
         @JavascriptInterface
         public String getInitialStateEnvelope() {
@@ -580,6 +848,16 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                     notifyToast("无法打开系统保存窗口：" + e.getMessage());
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void checkUpdate() {
+            startCheckUpdate();
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallUpdate(String url, long expectedSize, String expectedSha256, String tag) {
+            startDownloadApk(url, expectedSize, expectedSha256, tag);
         }
 
         @JavascriptInterface
