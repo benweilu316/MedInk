@@ -116,6 +116,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         tts = new TextToSpeech(this, this);
 
         waterContainer = new LiquidWaterContainer(this);
+        waterContainer.setBackgroundColor(Color.parseColor("#EFE7DA"));
         waterContainer.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -370,6 +371,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             int color = Color.parseColor(hex);
             Window win = getWindow();
             win.getDecorView().setBackgroundColor(color);
+            if (waterContainer != null) waterContainer.setBackgroundColor(color);
             if (webView != null) webView.setBackgroundColor(color);
             win.setStatusBarColor(Color.TRANSPARENT);
             win.setNavigationBarColor(Color.TRANSPARENT);

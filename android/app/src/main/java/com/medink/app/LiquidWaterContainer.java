@@ -25,10 +25,10 @@ import java.nio.ByteBuffer;
  */
 public class LiquidWaterContainer extends FrameLayout {
 
-    private static final float SEND_DURATION_SEC = 1.15f;
-    private static final float SEND_AMPLITUDE_DP = 11.5f;
-    private static final float SEND_FREQUENCY = 34f;
-    private static final float SEND_DECAY = 5.5f;
+    private static final float SEND_DURATION_SEC = 0.68f;
+    private static final float SEND_AMPLITUDE_DP = 5.5f;
+    private static final float SEND_FREQUENCY = 30f;
+    private static final float SEND_DECAY = 6.8f;
     private static final float SEND_SPEED_DP = 1800f;
 
     private static final String TOUCH_RIPPLE_AGSL =
@@ -36,6 +36,7 @@ public class LiquidWaterContainer extends FrameLayout {
             "uniform shader heights;\n" +
             "uniform float cell;\n" +
             "uniform float density;\n" +
+            "uniform float2 resolution;\n" +
             "float surface(float2 at) {\n" +
             "    return (heights.eval(at / cell + 0.5).a - 0.5) * 2.0;\n" +
             "}\n" +
@@ -44,20 +45,21 @@ public class LiquidWaterContainer extends FrameLayout {
             "    float2 dy = float2(0.0, cell);\n" +
             "    float2 g = 0.5 * float2(surface(position + dx) - surface(position - dx),\n" +
             "                            surface(position + dy) - surface(position - dy));\n" +
-            "    float2 shift = -g * 1.8 * cell;\n" +
+            "    float2 shift = -g * 1.6 * cell;\n" +
             "    float len = length(shift);\n" +
-            "    float most = 3.0 * density;\n" +
+            "    float most = 2.6 * density;\n" +
             "    if (len > most) shift *= most / len;\n" +
-            "    half4 color = content.eval(floor(position) + 0.5 + shift);\n" +
-            "    float light = clamp((g.x * 0.6 + g.y * 0.8) * 5.0, -1.0, 1.0);\n" +
-            "    half a = half(0.07 * abs(light));\n" +
-            "    half4 tint = light > 0.0 ? half4(0.0, 0.0, 0.0, 1.0) : half4(1.0, 1.0, 1.0, 1.0);\n" +
-            "    return color * (1.0 - a) + tint * a;\n" +
+            "    float2 samplePos = clamp(floor(position) + 0.5 + shift, float2(0.5), resolution - 0.5);\n" +
+            "    half4 color = content.eval(samplePos);\n" +
+            "    float crest = clamp(-(g.x * 0.6 + g.y * 0.8) * 4.0, 0.0, 1.0);\n" +
+            "    half a = half(0.025 * crest);\n" +
+            "    return color * (1.0 - a) + half4(1.0, 1.0, 1.0, 1.0) * a;\n" +
             "}\n";
 
     private static final String SEND_RIPPLE_AGSL =
             "uniform shader content;\n" +
             "uniform float2 origin;\n" +
+            "uniform float2 resolution;\n" +
             "uniform float time;\n" +
             "uniform float amplitude;\n" +
             "uniform float frequency;\n" +
@@ -69,9 +71,8 @@ public class LiquidWaterContainer extends FrameLayout {
             "    float t = max(0.0, time - reach / speed);\n" +
             "    float swing = amplitude * sin(frequency * t) * exp(-decay * t);\n" +
             "    float2 along = reach > 0.5 ? away / reach : float2(0.0);\n" +
-            "    half4 color = content.eval(position + swing * along);\n" +
-            "    color.rgb *= half(1.0 + 0.10 * swing / max(amplitude, 0.001));\n" +
-            "    return color;\n" +
+            "    float2 samplePos = clamp(position + swing * along, float2(0.5), resolution - 0.5);\n" +
+            "    return content.eval(samplePos);\n" +
             "}\n";
 
     private final float density;
@@ -313,6 +314,8 @@ public class LiquidWaterContainer extends FrameLayout {
         @Override
         public void apply(View target, WaveSimulation simOrNull, float density,
                           float sendX, float sendY, float sendTimeSec, float sendStrength) {
+            float resW = Math.max(1f, target.getWidth());
+            float resH = Math.max(1f, target.getHeight());
             RenderEffect touchFx = null;
             if (simOrNull != null && bitmap != null && bitmapShader != null) {
                 simOrNull.writeAlphaBytes(pixelBytes, bitmap.getRowBytes());
@@ -321,12 +324,14 @@ public class LiquidWaterContainer extends FrameLayout {
                 touchShader.setInputShader("heights", bitmapShader);
                 touchShader.setFloatUniform("cell", WaveSimulation.CELL_DP * density);
                 touchShader.setFloatUniform("density", density);
+                touchShader.setFloatUniform("resolution", resW, resH);
                 touchFx = RenderEffect.createRuntimeShaderEffect(touchShader, "content");
             }
 
             RenderEffect sendFx = null;
             if (sendTimeSec >= 0f) {
                 sendShader.setFloatUniform("origin", sendX, sendY);
+                sendShader.setFloatUniform("resolution", resW, resH);
                 sendShader.setFloatUniform("time", sendTimeSec);
                 sendShader.setFloatUniform("amplitude", SEND_AMPLITUDE_DP * density * sendStrength);
                 sendShader.setFloatUniform("frequency", SEND_FREQUENCY);

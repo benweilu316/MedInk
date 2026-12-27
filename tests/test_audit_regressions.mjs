@@ -283,4 +283,23 @@ test('v3.1 应用内一键更新：SemVer 语义版本比较、域名白名单�
   assert.ok(manifestSrc.includes('android.permission.INTERNET') && manifestSrc.includes('android.permission.REQUEST_INSTALL_PACKAGES') && manifestSrc.includes('androidx.core.content.FileProvider'));
 });
 
+test('v3.1.1 丝滑换词零闪屏回归：静态纸壳原地复用、高底限平滑字流、AGSL 零亮度爆闪', () => {
+  const cssSrc = fs.readFileSync('src/styles.css', 'utf8');
+  // 1. .word-card paper shell must NEVER run opacity-dip cardEnter animation
+  const wordCardRule = cssSrc.match(/\.word-card\s*\{[\s\S]*?\}/);
+  assert.ok(wordCardRule && !wordCardRule[0].includes('animation:'), '.word-card 纸面外壳禁止挂动画避免整屏黑到白闪屏');
+  // 2. cardSlideNext / cardSlidePrev / inkBloom must stay high-floor (>= 0.85) so switching words never strobes
+  for (const kf of ['cardSlideNext', 'cardSlidePrev', 'inkBloom']) {
+    const m = cssSrc.match(new RegExp(`@keyframes\\s+${kf}\\s*\\{[\\s\\S]*?opacity:\\s*([0-9.]+)`));
+    assert.ok(m, `必须定义 @keyframes ${kf}`);
+    assert.ok(parseFloat(m[1]) >= 0.85, `@keyframes ${kf} 起始透明度 ${m[1]} 必须 >= 0.85（杜绝黑到白闪屏）`);
+  }
+  // 3. renderStudyCard reuses existing article.word-card shell and animates .word-card-body only
+  assert.ok(appSrc.includes("wrap.querySelector('article.word-card')") && appSrc.includes('.word-card-body'), 'renderStudyCard 必须原地复用 .word-card 外壳，仅对 .word-card-body 做轻滑');
+  // 4. Android AGSL shaders clamp sampling coords and never apply +/-10% luminance flash
+  const waterJava = fs.readFileSync('android/app/src/main/java/com/medink/app/LiquidWaterContainer.java', 'utf8');
+  assert.equal(waterJava.includes('1.0 + 0.10'), false, 'SEND_RIPPLE_AGSL 不得含 +/-10% 亮度爆闪');
+  assert.ok(waterJava.includes('clamp(') && waterJava.includes('resolution'), 'AGSL 着色器必须钳制采样边界防黑边闪烁');
+});
+
 console.log(`\nAUDIT_REGRESSION_TESTS: ${pass}/${pass} PASS | 100% PASS`);

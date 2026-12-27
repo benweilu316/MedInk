@@ -15,7 +15,7 @@
   const IS_MOBILE_UI = () => (typeof window !== 'undefined' && window.matchMedia)
     ? window.matchMedia(MOBILE_MQ).matches
     : IS_ANDROID;
-  const APP_VERSION = '3.1.0';
+  const APP_VERSION = '3.1.1';
   const GITHUB_RELEASE_API = 'https://api.github.com/repos/benweilu316/MedInk/releases/latest';
   const GITHUB_RELEASE_PAGE = 'https://github.com/benweilu316/MedInk/releases/latest';
   const STORAGE_KEY = 'medink_state_v1';
@@ -86,6 +86,7 @@
   let quietAudioCtx = null;     // lazy Web Audio synth for gentle study-desk acoustics
 
   let cardFlipped = false;
+  let justRevealed = false;
   let showConfusableDetail = false; // Confusable explanations stay collapsed by default until user expands
   let flippedReason = '';       // '' | 'again' | 'hard' | 'good'
   let cardShownAt = Date.now();
@@ -216,11 +217,11 @@
       const strokeRgb = isDark ? '124,214,201' : '255,255,255';
       const shadeRgb = isDark ? '255,255,255' : '156,47,27';
 
-      wakes = wakes.filter(p => now - p.t < 480);
+      wakes = wakes.filter(p => now - p.t < 420);
       for (const p of wakes) {
-        const k = (now - p.t) / 480;
-        const r = (14 + k * 42) * dpr;
-        const a = (1 - k) * (1 - k) * (isDark ? 0.14 : 0.24);
+        const k = (now - p.t) / 420;
+        const r = (14 + k * 38) * dpr;
+        const a = (1 - k) * (1 - k) * (isDark ? 0.10 : 0.14);
         const grad = ctx.createRadialGradient(p.x * dpr, p.y * dpr, r * 0.25, p.x * dpr, p.y * dpr, r);
         grad.addColorStop(0, `rgba(${strokeRgb},0)`);
         grad.addColorStop(0.68, `rgba(${strokeRgb},${a})`);
@@ -231,23 +232,23 @@
         ctx.fill();
       }
 
-      ripples = ripples.filter(rp => now - rp.t < 900);
+      ripples = ripples.filter(rp => now - rp.t < 580);
       for (const rp of ripples) {
-        const k = (now - rp.t) / 900;
+        const k = (now - rp.t) / 580;
         const ease = 1 - Math.pow(1 - k, 3);
-        const maxR = Math.hypot(window.innerWidth, window.innerHeight) * (0.45 + 0.35 * rp.str);
+        const maxR = Math.hypot(window.innerWidth, window.innerHeight) * (0.42 + 0.28 * rp.str);
         const r = (24 + ease * maxR) * dpr;
-        const alpha = (1 - k) * (1 - k) * (isDark ? 0.22 : 0.32);
+        const alpha = (1 - k) * (1 - k) * (isDark ? 0.11 : 0.13);
         ctx.strokeStyle = `rgba(${strokeRgb},${alpha})`;
-        ctx.lineWidth = (2.5 + (1 - k) * 6) * dpr;
+        ctx.lineWidth = (1.6 + (1 - k) * 2.8) * dpr;
         ctx.beginPath();
         ctx.arc(rp.x * dpr, rp.y * dpr, r, 0, Math.PI * 2);
         ctx.stroke();
         if (r > 26 * dpr) {
-          ctx.strokeStyle = `rgba(${shadeRgb},${alpha * 0.28})`;
-          ctx.lineWidth = (1.5 + (1 - k) * 3) * dpr;
+          ctx.strokeStyle = `rgba(${shadeRgb},${alpha * 0.24})`;
+          ctx.lineWidth = (1.0 + (1 - k) * 1.8) * dpr;
           ctx.beginPath();
-          ctx.arc(rp.x * dpr, rp.y * dpr, r - 14 * dpr, 0, Math.PI * 2);
+          ctx.arc(rp.x * dpr, rp.y * dpr, r - 12 * dpr, 0, Math.PI * 2);
           ctx.stroke();
         }
       }
@@ -1003,6 +1004,7 @@
 
   function resetCurrentCardUi() {
     cardFlipped = false;
+    justRevealed = false;
     showConfusableDetail = false;
     flippedReason = '';
     cardShownAt = Date.now();
@@ -1412,9 +1414,11 @@
           }).join('')}
         </div>` : '';
 
+      const didJustReveal = justRevealed;
+      justRevealed = false;
       answerHtml = `
         <div class="card-divider"></div>
-        <div class="answer-panel">
+        <div class="answer-panel${didJustReveal ? ' is-just-revealed' : ''}">
           ${studyMode !== 'recall' && !isPeeking ? `
             <div class="word-line" style="margin-bottom:-4px;">
               <span style="font-family:var(--font-word);font-size:clamp(28px,2.2vw,38px);font-weight:600;" class="selectable">${esc(word.word)}</span>
@@ -1539,12 +1543,11 @@
         </div>`;
     }
 
-    const motionCls = lastCardMotion === 'next' ? ' anim-next' : (lastCardMotion === 'prev' ? ' anim-prev' : '');
+    justRevealed = false;
+    const motion = lastCardMotion;
+    const motionCls = motion === 'next' ? ' anim-next' : (motion === 'prev' ? ' anim-prev' : '');
     lastCardMotion = 'fade';
-    const cardCls = `word-card${motionCls}${isCenterFront ? ' is-front-center' : ''}${isPeeking ? ' is-history' : ''}`;
-    wrap.innerHTML = `
-      ${ribbonHtml}
-      <article class="${cardCls}">
+    const bodyInnerHtml = `
         <div class="card-meta-row">
           <div class="meta-left">
             ${phaseChipHtml}
@@ -1565,9 +1568,37 @@
           </div>
         </div>
         ${frontHtml}
-        ${answerHtml}
-      </article>
-      ${actionsHtml}`;
+        ${answerHtml}`;
+
+    // Reuse existing paper card shell in place so background/border/shadow NEVER tear down or flash
+    const existingCard = wrap.querySelector('article.word-card');
+    const existingBody = existingCard ? existingCard.querySelector('.word-card-body') : null;
+    const ribbonSlot = wrap.querySelector('.study-ribbon-slot');
+    const actionsSlot = wrap.querySelector('.study-actions-slot');
+    if (existingCard && existingBody && ribbonSlot && actionsSlot) {
+      if (ribbonSlot.innerHTML !== ribbonHtml) ribbonSlot.innerHTML = ribbonHtml;
+      existingCard.classList.toggle('is-front-center', isCenterFront);
+      existingCard.classList.toggle('is-history', isPeeking);
+      existingCard.classList.remove('swiping');
+      existingCard.style.transform = '';
+      existingBody.innerHTML = bodyInnerHtml;
+      actionsSlot.innerHTML = actionsHtml;
+      existingBody.classList.remove('anim-next', 'anim-prev');
+      if (motion === 'next' || motion === 'prev') {
+        void existingBody.offsetWidth;
+        existingBody.classList.add(motion === 'next' ? 'anim-next' : 'anim-prev');
+      }
+    } else {
+      const cardCls = `word-card${isCenterFront ? ' is-front-center' : ''}${isPeeking ? ' is-history' : ''}`;
+      wrap.innerHTML = `
+        <div class="study-ribbon-slot">${ribbonHtml}</div>
+        <article class="${cardCls}">
+          <div class="word-card-body${motionCls}">
+            ${bodyInnerHtml}
+          </div>
+        </article>
+        <div class="study-actions-slot">${actionsHtml}</div>`;
+    }
 
     bindStudyCardEvents(word);
 
@@ -1705,6 +1736,7 @@
     revealRtMs = Math.max(200, Date.now() - cardShownAt);
     flippedReason = reason;
     cardFlipped = true;
+    justRevealed = true;
     playQuietSound('reveal');
     renderStudyCard();
   }
@@ -1857,15 +1889,13 @@
     if (completedCycle) {
       playQuietSound('complete');
       androidHaptic('success');
-      triggerLiquidWave(0.5, 0.82, 1.15);
+      triggerLiquidWave(0.5, 0.82, 0.85);
     } else if (rating === 1 || opts.markedHard) {
       playQuietSound('hard');
       androidHaptic(rating === 1 ? 'soft' : 'light');
-      triggerLiquidWave(rating === 1 ? 0.22 : 0.45, 0.86, 0.72);
     } else {
       playQuietSound('next');
       androidHaptic('medium');
-      triggerLiquidWave(0.72, 0.86, 0.95);
     }
 
     persistState();

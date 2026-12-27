@@ -236,11 +236,11 @@
 
 /* ==================== CLICK & MOTION FEEL PRESETS ==================== */
 /* crisp: snappier spring press + crisp glide + subtle tactile press shadow */
-[data-feel="crisp"] .word-card.anim-next {
-  animation: cardSlideNext 0.16s cubic-bezier(0.2, 0.9, 0.3, 1);
+[data-feel="crisp"] .word-card-body.anim-next {
+  animation: cardSlideNext 0.11s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
-[data-feel="crisp"] .word-card.anim-prev {
-  animation: cardSlidePrev 0.16s cubic-bezier(0.2, 0.9, 0.3, 1);
+[data-feel="crisp"] .word-card-body.anim-prev {
+  animation: cardSlidePrev 0.11s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 [data-feel="crisp"] .btn-good-direct:active,
 [data-feel="crisp"] .btn-primary:active,
@@ -261,7 +261,9 @@
 /* quiet: zero card/button motion for instant speed-drilling */
 [data-feel="quiet"] .word-card,
 [data-feel="quiet"] .word-card::before,
-[data-feel="quiet"] .answer-panel > *,
+[data-feel="quiet"] .word-card-body,
+[data-feel="quiet"] .answer-panel,
+[data-feel="quiet"] .confuse-grid,
 [data-feel="quiet"] .ambient-breath {
   animation: none !important;
 }
@@ -876,6 +878,15 @@ button {
   gap: clamp(14px, 1.8vh, 22px);
 }
 
+.study-ribbon-slot:empty {
+  display: none;
+}
+
+.study-actions-slot {
+  flex-shrink: 0;
+}
+
+/* Static Paper Shell — stays permanently opaque (opacity: 1) so word switching never flashes dark-to-bright */
 .word-card {
   position: relative;
   overflow: hidden;
@@ -888,9 +899,15 @@ button {
   padding: clamp(28px, 3.6vh, 52px) clamp(36px, 5vw, 92px) clamp(28px, 3.6vh, 52px);
   display: flex;
   flex-direction: column;
-  gap: clamp(20px, 2.6vh, 38px);
-  animation: cardEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   transition: background 0.32s ease, border-color 0.24s ease, box-shadow 0.28s ease;
+}
+
+.word-card-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 2.6vh, 38px);
 }
 
 .word-card .word-hero {
@@ -901,7 +918,7 @@ button {
   margin-top: auto;
 }
 
-.word-card::after {
+.word-card-body::after {
   content: "";
   flex: 1;
   min-height: 4px;
@@ -909,12 +926,12 @@ button {
   pointer-events: none;
 }
 
-.word-card.anim-next {
-  animation: cardSlideNext 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+.word-card-body.anim-next {
+  animation: cardSlideNext 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.word-card.anim-prev {
-  animation: cardSlidePrev 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+.word-card-body.anim-prev {
+  animation: cardSlidePrev 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Editorial Folio Spine Accent — quiet centered vermilion/celadon hairline with gentle breath */
@@ -1019,13 +1036,13 @@ button {
 }
 
 @keyframes cardSlideNext {
-  from { opacity: 0.18; transform: translateX(14px) scale(0.994); }
-  to { opacity: 1; transform: translateX(0) scale(1); }
+  from { opacity: 0.88; transform: translate3d(10px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes cardSlidePrev {
-  from { opacity: 0.18; transform: translateX(-14px) scale(0.994); }
-  to { opacity: 1; transform: translateX(0) scale(1); }
+  from { opacity: 0.88; transform: translate3d(-10px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes soundRipple {
@@ -1135,8 +1152,8 @@ button {
 }
 
 @keyframes cardEnter {
-  from { opacity: 0.35; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0.94; transform: translate3d(0, 2px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .tag-chip.phase-new {
@@ -1445,25 +1462,20 @@ button {
   margin: 2px 0;
 }
 
-/* Answer Reveal Block — editorial ink-bloom staggered flow */
+/* Answer Reveal Block — silky high-floor ink glide (no opacity: 0 blank flash) */
 .answer-panel {
   display: flex;
   flex-direction: column;
   gap: 17px;
 }
 
-.answer-panel > * {
-  animation: inkBloom 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+.answer-panel.is-just-revealed {
+  animation: inkBloom 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.answer-panel > *:nth-child(2) { animation-delay: 0.035s; }
-.answer-panel > *:nth-child(3) { animation-delay: 0.07s; }
-.answer-panel > *:nth-child(4) { animation-delay: 0.105s; }
-.answer-panel > *:nth-child(5) { animation-delay: 0.14s; }
-.answer-panel > *:nth-child(6) { animation-delay: 0.175s; }
 
 @keyframes inkBloom {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0.88; transform: translate3d(0, 4px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .meaning-block {
@@ -1602,7 +1614,7 @@ button {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 11px;
   margin-top: 10px;
-  animation: inkBloom 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: inkBloom 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .confuse-card {
@@ -2573,8 +2585,8 @@ button {
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0.86; transform: translate3d(0, 3px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 /* ==================== PASSAGES & LONG-SENTENCE STUDIO ==================== */
@@ -2808,7 +2820,7 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ambient-breath, .word-card, .word-card::before, .answer-panel > *, .speak-circle.speaking::after {
+  .ambient-breath, .word-card, .word-card::before, .word-card-body, .answer-panel, .confuse-grid, .speak-circle.speaking::after {
     animation: none !important;
   }
   * { transition-duration: 0.01ms !important; }
@@ -3043,21 +3055,24 @@ button {
     min-height: 100%;
   }
 
-  /* Alma PersonalGlass mobile card material — allow full vertical expansion without clipping confusables (fixes U09) */
+  /* Alma luminous mobile card material — opaque high-floor surface avoids WebView backdrop-filter dark-frame flash */
   .word-card,
   .pas-card,
   .lex-detail {
     border-radius: 22px;
     padding: 18px 16px 20px;
-    gap: 14px;
     overflow: visible;
     flex: 0 0 auto;
     min-height: auto;
-    background: rgba(255, 253, 249, 0.86);
-    backdrop-filter: blur(20px) saturate(1.2);
-    -webkit-backdrop-filter: blur(20px) saturate(1.2);
-    border: 0.5px solid rgba(255, 255, 255, 0.82);
-    box-shadow: 0 16px 36px -14px rgba(56, 34, 16, 0.15), 0 2px 6px rgba(56, 34, 16, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    background: rgba(255, 253, 249, 0.96);
+    border: 0.5px solid rgba(255, 255, 255, 0.88);
+    box-shadow: 0 14px 32px -14px rgba(56, 34, 16, 0.14), 0 2px 6px rgba(56, 34, 16, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  .pas-card,
+  .lex-detail,
+  .word-card-body {
+    gap: 14px;
   }
 
   .word-card::before {
@@ -3067,9 +3082,9 @@ button {
   [data-theme="midnight"] .word-card,
   [data-theme="midnight"] .pas-card,
   [data-theme="midnight"] .lex-detail {
-    background: rgba(26, 32, 40, 0.82);
-    border: 0.5px solid rgba(255, 255, 255, 0.11);
-    box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    background: rgba(26, 32, 40, 0.95);
+    border: 0.5px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
   .word-title {
@@ -3173,12 +3188,12 @@ button {
 
   .lex-layout.mobile-detail-open .lex-right {
     display: block;
-    animation: mobileSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: mobileSlideIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   @keyframes mobileSlideIn {
-    from { opacity: 0; transform: translateX(16px); }
-    to { opacity: 1; transform: translateX(0); }
+    from { opacity: 0.88; transform: translate3d(10px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 
   .mobile-back-bar {
@@ -4551,7 +4566,7 @@ window.MEDINK_PASSAGES = {"meta":{"name":"顶刊长难句与摘要精译库","ve
   const IS_MOBILE_UI = () => (typeof window !== 'undefined' && window.matchMedia)
     ? window.matchMedia(MOBILE_MQ).matches
     : IS_ANDROID;
-  const APP_VERSION = '3.1.0';
+  const APP_VERSION = '3.1.1';
   const GITHUB_RELEASE_API = 'https://api.github.com/repos/benweilu316/MedInk/releases/latest';
   const GITHUB_RELEASE_PAGE = 'https://github.com/benweilu316/MedInk/releases/latest';
   const STORAGE_KEY = 'medink_state_v1';
@@ -4622,6 +4637,7 @@ window.MEDINK_PASSAGES = {"meta":{"name":"顶刊长难句与摘要精译库","ve
   let quietAudioCtx = null;     // lazy Web Audio synth for gentle study-desk acoustics
 
   let cardFlipped = false;
+  let justRevealed = false;
   let showConfusableDetail = false; // Confusable explanations stay collapsed by default until user expands
   let flippedReason = '';       // '' | 'again' | 'hard' | 'good'
   let cardShownAt = Date.now();
@@ -4752,11 +4768,11 @@ window.MEDINK_PASSAGES = {"meta":{"name":"顶刊长难句与摘要精译库","ve
       const strokeRgb = isDark ? '124,214,201' : '255,255,255';
       const shadeRgb = isDark ? '255,255,255' : '156,47,27';
 
-      wakes = wakes.filter(p => now - p.t < 480);
+      wakes = wakes.filter(p => now - p.t < 420);
       for (const p of wakes) {
-        const k = (now - p.t) / 480;
-        const r = (14 + k * 42) * dpr;
-        const a = (1 - k) * (1 - k) * (isDark ? 0.14 : 0.24);
+        const k = (now - p.t) / 420;
+        const r = (14 + k * 38) * dpr;
+        const a = (1 - k) * (1 - k) * (isDark ? 0.10 : 0.14);
         const grad = ctx.createRadialGradient(p.x * dpr, p.y * dpr, r * 0.25, p.x * dpr, p.y * dpr, r);
         grad.addColorStop(0, `rgba(${strokeRgb},0)`);
         grad.addColorStop(0.68, `rgba(${strokeRgb},${a})`);
@@ -4767,23 +4783,23 @@ window.MEDINK_PASSAGES = {"meta":{"name":"顶刊长难句与摘要精译库","ve
         ctx.fill();
       }
 
-      ripples = ripples.filter(rp => now - rp.t < 900);
+      ripples = ripples.filter(rp => now - rp.t < 580);
       for (const rp of ripples) {
-        const k = (now - rp.t) / 900;
+        const k = (now - rp.t) / 580;
         const ease = 1 - Math.pow(1 - k, 3);
-        const maxR = Math.hypot(window.innerWidth, window.innerHeight) * (0.45 + 0.35 * rp.str);
+        const maxR = Math.hypot(window.innerWidth, window.innerHeight) * (0.42 + 0.28 * rp.str);
         const r = (24 + ease * maxR) * dpr;
-        const alpha = (1 - k) * (1 - k) * (isDark ? 0.22 : 0.32);
+        const alpha = (1 - k) * (1 - k) * (isDark ? 0.11 : 0.13);
         ctx.strokeStyle = `rgba(${strokeRgb},${alpha})`;
-        ctx.lineWidth = (2.5 + (1 - k) * 6) * dpr;
+        ctx.lineWidth = (1.6 + (1 - k) * 2.8) * dpr;
         ctx.beginPath();
         ctx.arc(rp.x * dpr, rp.y * dpr, r, 0, Math.PI * 2);
         ctx.stroke();
         if (r > 26 * dpr) {
-          ctx.strokeStyle = `rgba(${shadeRgb},${alpha * 0.28})`;
-          ctx.lineWidth = (1.5 + (1 - k) * 3) * dpr;
+          ctx.strokeStyle = `rgba(${shadeRgb},${alpha * 0.24})`;
+          ctx.lineWidth = (1.0 + (1 - k) * 1.8) * dpr;
           ctx.beginPath();
-          ctx.arc(rp.x * dpr, rp.y * dpr, r - 14 * dpr, 0, Math.PI * 2);
+          ctx.arc(rp.x * dpr, rp.y * dpr, r - 12 * dpr, 0, Math.PI * 2);
           ctx.stroke();
         }
       }
@@ -5539,6 +5555,7 @@ window.MEDINK_PASSAGES = {"meta":{"name":"顶刊长难句与摘要精译库","ve
 
   function resetCurrentCardUi() {
     cardFlipped = false;
+    justRevealed = false;
     showConfusableDetail = false;
     flippedReason = '';
     cardShownAt = Date.now();
@@ -5948,9 +5965,11 @@ window.MEDINK_PASSAGES = {"meta":{"name":"顶刊长难句与摘要精译库","ve
           }).join('')}
         </div>` : '';
 
+      const didJustReveal = justRevealed;
+      justRevealed = false;
       answerHtml = `
         <div class="card-divider"></div>
-        <div class="answer-panel">
+        <div class="answer-panel${didJustReveal ? ' is-just-revealed' : ''}">
           ${studyMode !== 'recall' && !isPeeking ? `
             <div class="word-line" style="margin-bottom:-4px;">
               <span style="font-family:var(--font-word);font-size:clamp(28px,2.2vw,38px);font-weight:600;" class="selectable">${esc(word.word)}</span>
@@ -6075,12 +6094,11 @@ window.MEDINK_PASSAGES = {"meta":{"name":"顶刊长难句与摘要精译库","ve
         </div>`;
     }
 
-    const motionCls = lastCardMotion === 'next' ? ' anim-next' : (lastCardMotion === 'prev' ? ' anim-prev' : '');
+    justRevealed = false;
+    const motion = lastCardMotion;
+    const motionCls = motion === 'next' ? ' anim-next' : (motion === 'prev' ? ' anim-prev' : '');
     lastCardMotion = 'fade';
-    const cardCls = `word-card${motionCls}${isCenterFront ? ' is-front-center' : ''}${isPeeking ? ' is-history' : ''}`;
-    wrap.innerHTML = `
-      ${ribbonHtml}
-      <article class="${cardCls}">
+    const bodyInnerHtml = `
         <div class="card-meta-row">
           <div class="meta-left">
             ${phaseChipHtml}
@@ -6101,9 +6119,37 @@ window.MEDINK_PASSAGES = {"meta":{"name":"顶刊长难句与摘要精译库","ve
           </div>
         </div>
         ${frontHtml}
-        ${answerHtml}
-      </article>
-      ${actionsHtml}`;
+        ${answerHtml}`;
+
+    // Reuse existing paper card shell in place so background/border/shadow NEVER tear down or flash
+    const existingCard = wrap.querySelector('article.word-card');
+    const existingBody = existingCard ? existingCard.querySelector('.word-card-body') : null;
+    const ribbonSlot = wrap.querySelector('.study-ribbon-slot');
+    const actionsSlot = wrap.querySelector('.study-actions-slot');
+    if (existingCard && existingBody && ribbonSlot && actionsSlot) {
+      if (ribbonSlot.innerHTML !== ribbonHtml) ribbonSlot.innerHTML = ribbonHtml;
+      existingCard.classList.toggle('is-front-center', isCenterFront);
+      existingCard.classList.toggle('is-history', isPeeking);
+      existingCard.classList.remove('swiping');
+      existingCard.style.transform = '';
+      existingBody.innerHTML = bodyInnerHtml;
+      actionsSlot.innerHTML = actionsHtml;
+      existingBody.classList.remove('anim-next', 'anim-prev');
+      if (motion === 'next' || motion === 'prev') {
+        void existingBody.offsetWidth;
+        existingBody.classList.add(motion === 'next' ? 'anim-next' : 'anim-prev');
+      }
+    } else {
+      const cardCls = `word-card${isCenterFront ? ' is-front-center' : ''}${isPeeking ? ' is-history' : ''}`;
+      wrap.innerHTML = `
+        <div class="study-ribbon-slot">${ribbonHtml}</div>
+        <article class="${cardCls}">
+          <div class="word-card-body${motionCls}">
+            ${bodyInnerHtml}
+          </div>
+        </article>
+        <div class="study-actions-slot">${actionsHtml}</div>`;
+    }
 
     bindStudyCardEvents(word);
 
@@ -6241,6 +6287,7 @@ window.MEDINK_PASSAGES = {"meta":{"name":"顶刊长难句与摘要精译库","ve
     revealRtMs = Math.max(200, Date.now() - cardShownAt);
     flippedReason = reason;
     cardFlipped = true;
+    justRevealed = true;
     playQuietSound('reveal');
     renderStudyCard();
   }
@@ -6393,15 +6440,13 @@ window.MEDINK_PASSAGES = {"meta":{"name":"顶刊长难句与摘要精译库","ve
     if (completedCycle) {
       playQuietSound('complete');
       androidHaptic('success');
-      triggerLiquidWave(0.5, 0.82, 1.15);
+      triggerLiquidWave(0.5, 0.82, 0.85);
     } else if (rating === 1 || opts.markedHard) {
       playQuietSound('hard');
       androidHaptic(rating === 1 ? 'soft' : 'light');
-      triggerLiquidWave(rating === 1 ? 0.22 : 0.45, 0.86, 0.72);
     } else {
       playQuietSound('next');
       androidHaptic('medium');
-      triggerLiquidWave(0.72, 0.86, 0.95);
     }
 
     persistState();
