@@ -1,0 +1,1833 @@
+{
+  "meta": {
+    "name": "复旦临床考博·顶刊长难句与摘要精译库",
+    "version": "1.0.0",
+    "total_count": 24,
+    "examiner_playbook": [
+      {
+        "title": "命题人最爱的 5 类选材池",
+        "detail": "NEJM/Lancet 临床试验结论与社论、Nature Medicine/Cell 转化机制导言、肿瘤免疫耐药与微环境重塑综述、精准医学与多组学临床落地痛点、公共卫生与慢性病临床策略。"
+      },
+      {
+        "title": "英译中 15 分最致命的 4 类扣分陷阱",
+        "detail": "① 医学熟词僻义直译（如 plasticity/niche/naive/presentation/refractory/challenge/compartment）；② 多重后置定语生硬倒装成“的…的…的”翻译腔；③ 英语静态抽象名词未转译为中文动态谓语；④ 被动语态与否定/让步重心（albeit/whereas/at the expense of）逻辑颠倒。"
+      },
+      {
+        "title": "出题人如何挑一句“杀伤力最大”的长难句",
+        "detail": "往往挑转折句（Despite/Although/Whereas）或机制总结句：前半句铺垫已知临床进展，后半句借分词/定语从句嵌入深层分子机制与尚未解决的耐药瓶颈，一题同时考专业词、句法骨架与逻辑转折。"
+      }
+    ]
+  },
+  "topics": [
+    {
+      "id": "csc_time",
+      "label": "肿瘤干细胞与可塑性"
+    },
+    {
+      "id": "tumor_immuno",
+      "label": "肿瘤免疫与微环境"
+    },
+    {
+      "id": "clinical_general",
+      "label": "NEJM/Lancet 临床综合"
+    }
+  ],
+  "items": [
+    {
+      "id": "p_csc_01",
+      "type": "sentence",
+      "topic": "csc_time",
+      "topic_label": "肿瘤干细胞与可塑性",
+      "title": "清除 LGR5 阳性细胞后，谁能重建干细胞群",
+      "journal_style": "Cell / Cancer Cell 综述风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "rather than 前置对比",
+        "嵌套定语从句",
+        "过去分词后置定语",
+        "抽象名词动译"
+      ],
+      "en": "Rather than marking an immutable lineage, LGR5 expression in colorectal cancer may identify a stem-like state that differentiated cells previously thought to have lost the capacity for self-renewal can re-enter through dedifferentiation after the LGR5-positive cancer stem cells that originally sustained tumour growth have been selectively depleted, illustrating how phenotypic plasticity can undermine therapies directed at a single cell population.",
+      "skeleton": [
+        {
+          "role": "对照起笔",
+          "text": "Rather than marking an immutable lineage,",
+          "note": "mark 的主语在逗号后。先把它还原为 LGR5 expression marks，再译出作者舍弃的解释。"
+        },
+        {
+          "role": "主句主干",
+          "text": "LGR5 expression in colorectal cancer may identify a stem-like state",
+          "note": "主语是 LGR5 的表达，宾语是细胞所处的状态。may 给这一解释留下余地。"
+        },
+        {
+          "role": "状态的可逆性",
+          "text": "that differentiated cells previously thought to have lost the capacity for self-renewal can re-enter through dedifferentiation",
+          "note": "that 指代 state，作 re-enter 的宾语。previously thought 后置修饰 cells，译成“过去认为这些细胞已……”。"
+        },
+        {
+          "role": "时间条件",
+          "text": "after the LGR5-positive cancer stem cells that originally sustained tumour growth have been selectively depleted,",
+          "note": "内层 that 限定被清除的那批细胞。after 管的是重新进入干性样状态的时间。"
+        },
+        {
+          "role": "结果与概括",
+          "text": "illustrating how phenotypic plasticity can undermine therapies directed at a single cell population.",
+          "note": "illustrating 承接整个现象。将 plasticity 的作用说具体，即细胞能改变状态，单独靶向一群细胞的疗效就可能打折扣。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "immutable lineage",
+          "meaning": "固定不变的细胞谱系",
+          "trap": "lineage 讲细胞的祖先与后代关系，勿译成细胞系。"
+        },
+        {
+          "term": "stem-like state",
+          "meaning": "干性样状态",
+          "trap": "state 强调可以进出，译成一类干细胞会抹去可塑性。"
+        },
+        {
+          "term": "dedifferentiation",
+          "meaning": "去分化",
+          "trap": "已分化细胞重新获得较原始的特征，与分化程度进一步提高方向相反。"
+        },
+        {
+          "term": "selectively depleted",
+          "meaning": "被选择性清除",
+          "trap": "选择性针对原先维持肿瘤生长的细胞，不能扩大到所有癌细胞。"
+        },
+        {
+          "term": "phenotypic plasticity",
+          "meaning": "表型可塑性",
+          "trap": "指细胞能改变表型状态，不能擅自推断其已发生新的遗传突变。"
+        },
+        {
+          "term": "cancer stem cells",
+          "meaning": "肿瘤干细胞（CSC）",
+          "trap": "这里指具有干细胞特性的肿瘤细胞，不能倒译为干细胞来源的肿瘤。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "过去认为已经丧失自我更新能力的细胞，恰恰是后文重新获得干性的主语。若把 thought 后的判断译成已证实的事实，末尾关于表型可塑性的解释就会显得自相矛盾。",
+        "scoring_points": [
+          "将 rather than 的两个解释分别落在“固定谱系”和“可重新进入的状态”上。",
+          "交代先清除原先维持肿瘤生长的 LGR5 阳性肿瘤干细胞，再由已分化细胞经去分化重获干性。",
+          "保留 may 的推测语气，不能写成 LGR5 决定细胞命运。",
+          "译出 previously thought 的认识变化，并说明表型可塑性对单一细胞群靶向治疗的影响。"
+        ]
+      },
+      "zh": "在结直肠癌中，LGR5 的表达所标示的可能是一种干性样状态，而非固定不变的细胞谱系。过去认为，一些已分化的细胞已经丧失自我更新能力。然而，当原先维持肿瘤生长的 LGR5 阳性肿瘤干细胞被选择性清除后，这些已分化的细胞仍可通过去分化重新进入干性样状态。这说明表型可塑性可削弱仅针对单一细胞群的治疗效果。"
+    },
+    {
+      "id": "p_csc_02",
+      "type": "sentence",
+      "topic": "csc_time",
+      "topic_label": "肿瘤干细胞与可塑性",
+      "title": "影像学完全缓解后仍可潜伏的微小残留病",
+      "journal_style": "Nature Reviews Clinical Oncology 综述风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "否定副词前置倒装",
+        "同位语从句",
+        "时间状语从句",
+        "分词作结果状语"
+      ],
+      "en": "Rarely does a complete radiographic response rule out the possibility that disseminated tumour cells lodged in the bone marrow remain dormant long after treatment has ended, leaving a reservoir of minimal residual disease from which a late relapse may arise.",
+      "skeleton": [
+        {
+          "role": "倒装主干",
+          "text": "Rarely does a complete radiographic response rule out the possibility",
+          "note": "还原为 a complete radiographic response rarely rules out ...。rarely 限定的是排除某种可能性的能力。"
+        },
+        {
+          "role": "可能性的内容",
+          "text": "that disseminated tumour cells lodged in the bone marrow remain dormant",
+          "note": "that 解释 possibility，lodged in the bone marrow 限定已播散的细胞。"
+        },
+        {
+          "role": "潜伏时长",
+          "text": "long after treatment has ended,",
+          "note": "long after 到这里才交代休眠延续多久，不能读成很久以后才开始休眠。"
+        },
+        {
+          "role": "残留与复发",
+          "text": "leaving a reservoir of minimal residual disease from which a late relapse may arise.",
+          "note": "leaving 承接细胞持续休眠的结果。from which 说明远期复发的潜在来源。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "complete radiographic response",
+          "meaning": "影像学完全缓解",
+          "trap": "影像学检查已看不到病灶，不能增译为病理学完全缓解。"
+        },
+        {
+          "term": "disseminated tumour cells",
+          "meaning": "播散性肿瘤细胞",
+          "trap": "细胞已经播散至远处，不等于已形成临床可见的转移灶。"
+        },
+        {
+          "term": "minimal residual disease",
+          "meaning": "微小残留病（MRD）",
+          "trap": "minimal 指残留病灶的量很小，未说明复发风险很小。"
+        },
+        {
+          "term": "late relapse",
+          "meaning": "远期复发",
+          "trap": "late 修饰复发时间，与肿瘤临床分期无关。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "rarely 和 rule out 连用，若把否定落在复发上，就会把检查手段的局限误读成患者预后良好。末尾的 from which 还能考查复发来源。",
+        "scoring_points": [
+          "译成“即使影像学完全缓解，通常仍不能排除……”。",
+          "交代骨髓这一部位，并译出治疗结束后仍长期休眠。",
+          "把微小残留病与远期复发接起来，保留 may 表示的可能性。"
+        ]
+      },
+      "zh": "即使影像学显示完全缓解，通常也不能排除这样一种可能性，即播散至骨髓的肿瘤细胞在治疗结束后仍长期处于休眠状态。由此形成的微小残留病可能成为远期复发的根源。"
+    },
+    {
+      "id": "p_csc_03",
+      "type": "sentence",
+      "topic": "csc_time",
+      "topic_label": "肿瘤干细胞与可塑性",
+      "title": "缺氧生态位中成纤维细胞对干性与耐药的维持",
+      "journal_style": "Cancer Cell 转化研究导言风格",
+      "difficulty": 4,
+      "grammar_points": [
+        "多重后置定语",
+        "被动语态转主动",
+        "albeit 省略让步",
+        "并列谓语"
+      ],
+      "en": "Within hypoxic niches in experimental tumours, paracrine signals released by cancer-associated fibroblasts can sustain the self-renewal of neighbouring cancer cells and render them refractory to chemotherapy, albeit only for as long as those cells remain in contact with the supporting stroma.",
+      "skeleton": [
+        {
+          "role": "地点前置",
+          "text": "Within hypoxic niches in experimental tumours,",
+          "note": "先把观察范围限定在实验性肿瘤内，再交代缺氧的局部环境。"
+        },
+        {
+          "role": "信号来源",
+          "text": "paracrine signals released by cancer-associated fibroblasts",
+          "note": "中心词是 signals。把 released by 展开为成纤维细胞释放信号。"
+        },
+        {
+          "role": "两项效应",
+          "text": "can sustain the self-renewal of neighbouring cancer cells and render them refractory to chemotherapy,",
+          "note": "sustain 和 render 共用 can。them 就近回指癌细胞，refractory 作宾语补足语。"
+        },
+        {
+          "role": "范围收窄",
+          "text": "albeit only for as long as those cells remain in contact with the supporting stroma.",
+          "note": "albeit 省略了重复的主谓成分，only for as long as 把上述效应限定在接触持续期间。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "hypoxic niches",
+          "meaning": "缺氧生态位",
+          "trap": "niche 包括局部细胞及其周围环境，不单指某个解剖部位。"
+        },
+        {
+          "term": "paracrine signals",
+          "meaning": "旁分泌信号",
+          "trap": "信号作用于邻近细胞，切勿按 autocrine 译成自分泌。"
+        },
+        {
+          "term": "cancer-associated fibroblasts",
+          "meaning": "癌相关成纤维细胞（CAF）",
+          "trap": "associated 表示与癌组织相关，不能把成纤维细胞译成癌细胞。"
+        },
+        {
+          "term": "refractory to chemotherapy",
+          "meaning": "对化疗不敏感",
+          "trap": "refractory 在这里描述治疗反应，不能按物理性质译为耐高温。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "前半句给出两项看似稳定的细胞特性，句尾才交代它们依赖局部间质。省掉最后一层限制，读者就可能把环境依赖的耐药理解为永久耐药。",
+        "scoring_points": [
+          "明确旁分泌信号由 CAF 释放，受作用者是邻近癌细胞。",
+          "并列译出维持自我更新和使癌细胞对化疗不敏感。",
+          "将 albeit only for as long as 译为“不过，这些作用仅在……期间持续”。"
+        ]
+      },
+      "zh": "在实验性肿瘤的缺氧生态位中，癌相关成纤维细胞释放的旁分泌信号可维持邻近癌细胞的自我更新能力，并使其对化疗不敏感。不过，这些作用仅在癌细胞与提供支持的间质保持接触期间持续。"
+    },
+    {
+      "id": "p_csc_04",
+      "type": "sentence",
+      "topic": "csc_time",
+      "topic_label": "肿瘤干细胞与可塑性",
+      "title": "部分上皮间质转化如何兼顾迁移与细胞黏附",
+      "journal_style": "Nature / Science 机制综述风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "whereas 对照从句",
+        "不定式作宾语补足语",
+        "介词与关系代词引导定语从句",
+        "分词作伴随状语"
+      ],
+      "en": "Whereas complete loss of epithelial identity can disrupt cell junctions, a partial epithelial-to-mesenchymal transition may allow carcinoma cells at the invasive front to migrate as cohesive clusters in which individual cells acquire motility while retaining enough adhesion to transmit force to their neighbours.",
+      "skeleton": [
+        {
+          "role": "对照基准",
+          "text": "Whereas complete loss of epithelial identity can disrupt cell junctions,",
+          "note": "先译完全丧失上皮特征的后果。whereas 为下文保留部分特征作铺垫。"
+        },
+        {
+          "role": "主干与状态",
+          "text": "a partial epithelial-to-mesenchymal transition may allow carcinoma cells at the invasive front",
+          "note": "主干是 a partial transition may allow cells。at the invasive front 说明癌细胞的位置。"
+        },
+        {
+          "role": "迁移方式",
+          "text": "to migrate as cohesive clusters in which individual cells acquire motility",
+          "note": "as 交代群体形态，in which 把视角由整个细胞团切换到其中的单个细胞。"
+        },
+        {
+          "role": "伴随保留",
+          "text": "while retaining enough adhesion to transmit force to their neighbours.",
+          "note": "retaining 的主语是 individual cells。enough 与 to transmit 联用，说明保留多少黏附力才够。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "epithelial identity",
+          "meaning": "上皮细胞特征",
+          "trap": "identity 概括表型特征，不能写成细胞的身份证明。"
+        },
+        {
+          "term": "partial epithelial-to-mesenchymal transition",
+          "meaning": "部分上皮间质转化（EMT）",
+          "trap": "partial 指转化程度有限，不能改成只有部分细胞发生了完全转化。"
+        },
+        {
+          "term": "invasive front",
+          "meaning": "浸润前沿",
+          "trap": "指肿瘤向周围组织浸润的边缘，非病程早期。"
+        },
+        {
+          "term": "cohesive clusters",
+          "meaning": "彼此黏连的细胞团",
+          "trap": "这里描述迁移时的实体结构，与单细胞数据中的聚类无关。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "一道题可以同时考程度、位置和观察尺度。若把 partial 安在 cells 前面，或把细胞团的运动与单个细胞的运动能力混为一谈，机制就变了。",
+        "scoring_points": [
+          "保留完全丧失上皮特征与部分 EMT 的对照。",
+          "明确是浸润前沿的癌细胞成团迁移。",
+          "译出获得运动能力的同时仍保留黏附力，并说明其足以在相邻细胞间传递力。"
+        ]
+      },
+      "zh": "完全丧失上皮特征可能破坏细胞间连接，而部分上皮间质转化则可能使浸润前沿的癌细胞彼此黏连、成团迁移。团内的单个细胞在获得运动能力的同时，仍保留足够的黏附力，可将力传递给相邻细胞。"
+    },
+    {
+      "id": "p_csc_05",
+      "type": "abstract",
+      "topic": "csc_time",
+      "topic_label": "肿瘤干细胞与可塑性",
+      "title": "停药后重获敏感性，如何辨认耐受性残存细胞",
+      "journal_style": "Cell / Nature Medicine 研究摘要风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "动名词短语作主语",
+        "whether 引导宾语从句",
+        "时间状语从句",
+        "情态动词完成式"
+      ],
+      "en": "A small fraction of cancer cells can survive drug concentrations that kill most of the cells in a tumour. Finding these survivors enriched for stemness markers leaves open whether treatment selected a resistant clone or induced a reversible state of drug tolerance. In patient-derived organoids, descendants of individual persister cells regained sensitivity to the same drug after several divisions in its absence. Rare resistant clones could still have escaped detection. Testing whether a second agent can prevent tumour regrowth once both drugs have been withdrawn may be more informative than measuring the initial depth of response alone.",
+      "skeleton": [
+        {
+          "role": "临床背景",
+          "text": "A small fraction of cancer cells can survive drug concentrations that kill most of the cells in a tumour.",
+          "note": "that 修饰 concentrations。中文先说这种浓度足以杀灭多数细胞，再转向少数幸存者。"
+        },
+        {
+          "role": "两种解释",
+          "text": "Finding these survivors enriched for stemness markers leaves open whether treatment selected a resistant clone or induced a reversible state of drug tolerance.",
+          "note": "Finding 引出整个观察结果。leaves open 后并列两种尚待区分的机制，第一种涉及选择，第二种涉及诱导。"
+        },
+        {
+          "role": "撤药观察",
+          "text": "In patient-derived organoids, descendants of individual persister cells regained sensitivity to the same drug after several divisions in its absence.",
+          "note": "regained 的主语是 descendants。its 指药物，in its absence 说明后代在无药环境中分裂。"
+        },
+        {
+          "role": "保留异议",
+          "text": "Rare resistant clones could still have escaped detection.",
+          "note": "could have escaped 回看已完成的检测，保留当时有克隆漏检的可能。"
+        },
+        {
+          "role": "转化问题",
+          "text": "Testing whether a second agent can prevent tumour regrowth once both drugs have been withdrawn may be more informative than measuring the initial depth of response alone.",
+          "note": "主语 Testing 和比较对象 measuring 对应。once 引出两药均停用后的观察期。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "enriched for stemness markers",
+          "meaning": "干性标志物富集",
+          "trap": "标志物富集尚不足以认定幸存者全部具有肿瘤起始能力。"
+        },
+        {
+          "term": "drug tolerance",
+          "meaning": "药物耐受",
+          "trap": "此处强调可逆性，应与稳定的克隆性耐药区分。"
+        },
+        {
+          "term": "patient-derived organoids",
+          "meaning": "患者来源的类器官",
+          "trap": "材料取自患者，观察发生在类器官中，勿写成患者停药后的实测疗效。"
+        },
+        {
+          "term": "persister cells",
+          "meaning": "耐受性残存细胞",
+          "trap": "指药物压力下得以存活的细胞，不意味着它们一直维持耐药表型。"
+        },
+        {
+          "term": "depth of response",
+          "meaning": "缓解深度",
+          "trap": "衡量病灶缩小等反应的幅度，与缓解持续时间分属两个维度。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "第三句似乎给出了机制答案，第四句却留下漏检的可能。阅读题可以据此设置“所有幸存细胞均无稳定耐药性”这一过度推断，翻译题则可追问末句比较了哪两种评价方法。",
+        "scoring_points": [
+          "完整列出筛选出耐药克隆和诱导可逆耐受两种解释。",
+          "写清重获敏感性的是单个残存细胞的后代，且经历了数轮无药分裂。",
+          "用“仍可能漏检”译出回顾性推测，不宣称已排除耐药克隆。",
+          "将末句译成评价指标之间的比较，避免写成已证实联合用药有效。"
+        ]
+      },
+      "zh": "即使药物浓度足以杀灭肿瘤中的大多数细胞，仍有少数癌细胞能够存活。发现这些幸存细胞中富集了干性标志物，仍不足以判定治疗究竟是筛选出了耐药克隆，还是诱导了可逆的药物耐受状态。在患者来源的类器官中，单个耐受性残存细胞的后代在无药环境中分裂数轮后，重新对同一种药物敏感。不过，仍可能有罕见的耐药克隆未被检出。与单看初始缓解深度相比，考察加用第二种药物能否防止肿瘤在两种药物都停用后重新生长，或许更有参考价值。"
+    },
+    {
+      "id": "p_csc_06",
+      "type": "abstract",
+      "topic": "csc_time",
+      "topic_label": "肿瘤干细胞与可塑性",
+      "title": "转移前生态位的形成与远处定植的时间顺序",
+      "journal_style": "Nature Reviews Clinical Oncology 导言风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "多层时间从句",
+        "抽象名词动译",
+        "过去分词后置定语",
+        "关系代词指代",
+        "条件句虚拟语气"
+      ],
+      "en": "By the time a metastasis becomes visible on imaging, the tissue in which it arose may have been changing for months. A biopsy taken at diagnosis can seldom establish which changes preceded the arrival of cancer cells and which followed it. In mouse models, extracellular vesicles shed by the primary tumour alter the recruitment of myeloid cells to distant organs before disseminated cells are detectable there. These alterations can create a premetastatic niche in which newly arrived cells are more likely to survive. A blood marker of niche formation would help guide preventive treatment only if it identified patients whose risk of distant relapse could be reduced by intervening at that stage.",
+      "skeleton": [
+        {
+          "role": "背景与时序",
+          "text": "By the time a metastasis becomes visible on imaging, the tissue in which it arose may have been changing for months.",
+          "note": "成像发现是时间参照点。may have been changing 把变化的起点推向此前数月。"
+        },
+        {
+          "role": "取材难题",
+          "text": "A biopsy taken at diagnosis can seldom establish which changes preceded the arrival of cancer cells and which followed it.",
+          "note": "两个 which 都问哪些变化，it 指癌细胞抵达这一事件。"
+        },
+        {
+          "role": "远端信号",
+          "text": "In mouse models, extracellular vesicles shed by the primary tumour alter the recruitment of myeloid cells to distant organs before disseminated cells are detectable there.",
+          "note": "主语为囊泡。before 后接的是可检出性，不能据此断言当时绝无播散细胞。"
+        },
+        {
+          "role": "机制解释",
+          "text": "These alterations can create a premetastatic niche in which newly arrived cells are more likely to survive.",
+          "note": "these alterations 承接募集过程的改变。in which 描述这种环境给后来者带来的生存优势。"
+        },
+        {
+          "role": "临床验证",
+          "text": "A blood marker of niche formation would help guide preventive treatment only if it identified patients whose risk of distant relapse could be reduced by intervening at that stage.",
+          "note": "only if 引出必要条件。whose 把风险归到患者，at that stage 指生态位形成阶段。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "a metastasis",
+          "meaning": "一个转移灶",
+          "trap": "可数名词指实体病灶，此处不能译成转移过程。"
+        },
+        {
+          "term": "extracellular vesicles",
+          "meaning": "细胞外囊泡",
+          "trap": "范围包括多类囊泡，直接译成外泌体会无依据地缩窄范围。"
+        },
+        {
+          "term": "recruitment of myeloid cells",
+          "meaning": "募集髓系细胞",
+          "trap": "recruitment 译成动词后要保留迁移目的地，不能误作招募受试者。"
+        },
+        {
+          "term": "premetastatic niche",
+          "meaning": "转移前生态位",
+          "trap": "pre 指远处转移灶形成之前，不能误读为原发灶附近的侵袭前沿。"
+        },
+        {
+          "term": "distant relapse",
+          "meaning": "远处复发",
+          "trap": "distant 指解剖部位远离原发部位，区别于表示时间的 late。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "第一句和第三句用了两个检测时点，分别是影像可见和细胞可检出。末句又将预测复发推进到识别能从早期干预中获益的人群，适合同时考查时序和必要条件。",
+        "scoring_points": [
+          "把影像学发现之前已持续数月的变化译清，保留 may。",
+          "译出活检难以还原因果先后的局限，并将囊泡证据限定在小鼠模型。",
+          "区分“尚未检出”与“尚未到达”，准确交代髓系细胞被募集至远处器官。",
+          "保留 only if 引出的必要条件，即只有能识别可能受益的人群，标志物才能指导预防性治疗。"
+        ]
+      },
+      "zh": "到影像学上可见转移灶时，病灶所在组织可能早在数月前就已开始发生变化。仅凭确诊时取得的活检标本，通常很难判断哪些变化发生在癌细胞抵达之前，哪些发生在其后。在小鼠模型中，远处器官尚未检出播散性癌细胞时，原发肿瘤释放的细胞外囊泡就会改变髓系细胞向这些器官募集的过程。这些变化可形成转移前生态位，使新近抵达的癌细胞更易存活。要用反映生态位形成的血液标志物来指导预防性治疗，就必须能借此识别出哪些患者在这一阶段接受干预后，远处复发风险有望降低。"
+    },
+    {
+      "id": "p_imm_01",
+      "type": "sentence",
+      "topic": "tumor_immuno",
+      "topic_label": "肿瘤免疫与微环境",
+      "title": "PD-1 阻断后耗竭 T 细胞快速扩增的主要来源",
+      "journal_style": "Immunity / Nature Immunology 研究导言风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "强调句",
+        "插入对比",
+        "两层 that 结构辨析",
+        "时间状语后置"
+      ],
+      "en": "In several tumour models, it is the TCF1+ stem-like subset of exhausted CD8+ T cells, rather than the terminally exhausted cells that predominate in the tumour bed, that accounts for much of the proliferative burst observed among tumour-reactive lymphocytes following PD-1 blockade.",
+      "skeleton": [
+        {
+          "role": "模型与强调对象",
+          "text": "In several tumour models, it is the TCF1+ stem-like subset of exhausted CD8+ T cells,",
+          "note": "去掉 it is 和后文的 that，真正的主语就是 subset，范围限于若干肿瘤模型。"
+        },
+        {
+          "role": "插入排除项",
+          "text": "rather than the terminally exhausted cells that predominate in the tumour bed,",
+          "note": "第一个 that 修饰终末耗竭细胞，说明它们在瘤床中数量占优。"
+        },
+        {
+          "role": "强调句落点",
+          "text": "that accounts for much of the proliferative burst",
+          "note": "第二个 that 接回 it is。accounts for 谈扩增的来源，much of 留有其他来源。"
+        },
+        {
+          "role": "观察对象及时点",
+          "text": "observed among tumour-reactive lymphocytes following PD-1 blockade.",
+          "note": "observed 修饰 burst。following 表示治疗后的观察时点，tumour-reactive 指能识别肿瘤并作出反应。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "TCF1+",
+          "meaning": "TCF1 阳性",
+          "trap": "加号表示检测到该因子表达，不能读成表达量增加。"
+        },
+        {
+          "term": "stem-like subset",
+          "meaning": "干性样亚群",
+          "trap": "描述 T 细胞的自我更新等特征，别把这群免疫细胞当成肿瘤干细胞。"
+        },
+        {
+          "term": "tumour bed",
+          "meaning": "瘤床",
+          "trap": "指肿瘤所在的局部组织区域，并非培养基。"
+        },
+        {
+          "term": "proliferative burst",
+          "meaning": "短时间内迅速扩增",
+          "trap": "burst 形容增殖迅速而集中，不能译作细胞破裂。"
+        },
+        {
+          "term": "PD-1 blockade",
+          "meaning": "PD-1 阻断治疗",
+          "trap": "阻断的是抑制性受体介导的信号，不能写成清除 PD-1 阳性细胞。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "插入语中也有一个 that，容易让人过早结束强调句。阅读题可把“瘤床中数量最多”偷换成“治疗后扩增的主要来源”，两者恰好落在不同亚群上。",
+        "scoring_points": [
+          "找到 it is 与第二个 that 组成的强调结构，将扩增主要归于 TCF1 阳性干性样亚群。",
+          "将“在瘤床占多数”限定于终末耗竭细胞。",
+          "保留若干模型、阻断后及主要贡献这三层限定，不写成唯一来源。"
+        ]
+      },
+      "zh": "在若干肿瘤模型中，PD-1 阻断治疗后出现的肿瘤反应性淋巴细胞快速扩增，主要源于耗竭 CD8+ T 细胞中的 TCF1 阳性干性样亚群，而非瘤床中占多数的终末耗竭细胞。"
+    },
+    {
+      "id": "p_imm_02",
+      "type": "sentence",
+      "topic": "tumor_immuno",
+      "topic_label": "肿瘤免疫与微环境",
+      "title": "胶原纤维的排列方向与肿瘤免疫排斥",
+      "journal_style": "Nature Medicine 转化研究风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "notwithstanding 介词让步",
+        "被动语态转主动",
+        "where 引导地点状语从句",
+        "现在分词作结果状语"
+      ],
+      "en": "Notwithstanding the abundance of cytotoxic T cells in the stroma, access to malignant cell nests may be restricted by the architecture of the extracellular matrix, particularly where collagen fibres are aligned parallel to the tumour boundary, thereby favouring migration along the interface at the expense of penetration into the epithelial compartment.",
+      "skeleton": [
+        {
+          "role": "让步前提",
+          "text": "Notwithstanding the abundance of cytotoxic T cells in the stroma,",
+          "note": "notwithstanding 后接名词短语。将 abundance 动译为“间质中聚集着大量……”。"
+        },
+        {
+          "role": "被动主干",
+          "text": "access to malignant cell nests may be restricted by the architecture of the extracellular matrix,",
+          "note": "把 by 后的细胞外基质结构提作主语，将 access 动译为“T 细胞进入癌巢”。"
+        },
+        {
+          "role": "几何关系",
+          "text": "particularly where collagen fibres are aligned parallel to the tumour boundary,",
+          "note": "where 指特定区域，are aligned 说明其中的胶原纤维如何排列，parallel to 交代与边界的相对方向。"
+        },
+        {
+          "role": "结果与路径",
+          "text": "thereby favouring migration along the interface at the expense of penetration into the epithelial compartment.",
+          "note": "顺着界面走和向内穿行是两种运动方向。将 favouring 和 at the expense of 译成一增一减。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "cytotoxic T cells",
+          "meaning": "细胞毒性 T 细胞",
+          "trap": "cytotoxic 指对靶细胞的杀伤作用，并非 T 细胞自身中毒。"
+        },
+        {
+          "term": "malignant cell nests",
+          "meaning": "癌巢",
+          "trap": "组织学上的细胞簇，切勿与维持细胞状态的生态位混用。"
+        },
+        {
+          "term": "extracellular matrix",
+          "meaning": "细胞外基质（ECM）",
+          "trap": "这里的屏障作用与基质的空间结构有关，不能把 architecture 译成基质总量。"
+        },
+        {
+          "term": "at the expense of",
+          "meaning": "以牺牲……为代价",
+          "trap": "被削弱的是后面的穿入能力，不能把方向倒过来。"
+        },
+        {
+          "term": "epithelial compartment",
+          "meaning": "上皮区",
+          "trap": "compartment 在组织切片上指空间分区，勿译为细胞器或隔室。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "同一张切片上可以同时出现间质富含 T 细胞和癌巢内 T 细胞稀少。把 along 译成“穿过”，整句就会从免疫排斥变成浸润增强。",
+        "scoring_points": [
+          "译出尽管间质中 T 细胞丰富，进入癌巢仍可能受限。",
+          "交代纤维平行于肿瘤边界，不能漏掉方向信息。",
+          "区分沿界面迁移与向上皮区内穿行，明确受到抑制的是后者。"
+        ]
+      },
+      "zh": "尽管间质中有大量细胞毒性 T 细胞，细胞外基质的结构仍可能限制这些细胞进入癌巢，尤其是在胶原纤维与肿瘤边界平行排列的区域。这种排列使 T 细胞更倾向于沿交界面迁移，却较难向上皮区内浸润。"
+    },
+    {
+      "id": "p_imm_03",
+      "type": "sentence",
+      "topic": "tumor_immuno",
+      "topic_label": "肿瘤免疫与微环境",
+      "title": "乳酸、酸化与巨噬细胞免疫抑制性极化",
+      "journal_style": "Cell / Immunity 机制评述风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "让步状语从句",
+        "否定范围",
+        "介词与关系代词",
+        "those 替代复数名词"
+      ],
+      "en": "Although tumour-derived lactate can favour the polarization of macrophages towards an immunosuppressive phenotype, experiments in which lactate accumulation is accompanied by a fall in extracellular pH cannot, on their own, distinguish the effects of the metabolite itself from those of the acidic milieu in which tumour-infiltrating lymphocytes must function.",
+      "skeleton": [
+        {
+          "role": "已知观察",
+          "text": "Although tumour-derived lactate can favour the polarization of macrophages towards an immunosuppressive phenotype,",
+          "note": "将 polarization 动译为“使巨噬细胞向……极化”，保留 can。"
+        },
+        {
+          "role": "证据来源",
+          "text": "experiments in which lactate accumulation is accompanied by a fall in extracellular pH",
+          "note": "主语为 experiments。in which 从句说明实验中乳酸积聚和细胞外酸化同时发生。"
+        },
+        {
+          "role": "主句否定",
+          "text": "cannot, on their own, distinguish the effects of the metabolite itself",
+          "note": "on their own 限制证据来源，作者质疑的是单凭这类实验能否区分效应。"
+        },
+        {
+          "role": "回指与比较",
+          "text": "from those of the acidic milieu in which tumour-infiltrating lymphocytes must function.",
+          "note": "those 代替 effects，第二个 in which 修饰 milieu。先还原两种效应，再补充淋巴细胞身处其中。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "tumour-derived lactate",
+          "meaning": "肿瘤来源的乳酸盐",
+          "trap": "lactate 指乳酸根这一代谢物，不能将它与 pH 下降合并译成一个现象。"
+        },
+        {
+          "term": "polarization of macrophages",
+          "meaning": "巨噬细胞极化",
+          "trap": "这里讨论功能表型的转变，不是细胞膜电位改变。"
+        },
+        {
+          "term": "extracellular pH",
+          "meaning": "细胞外 pH 值",
+          "trap": "pH 下降代表酸性增强，不能译为酸度下降。"
+        },
+        {
+          "term": "acidic milieu",
+          "meaning": "酸性微环境",
+          "trap": "milieu 指细胞所在的周围环境，不能把它限定成细胞质。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "前半句谈生物学效应，后半句改问实验能否把两个共同变化的因素分开。把 cannot 前移到 can 的位置，译文会无端否定开头的观察。",
+        "scoring_points": [
+          "保留乳酸盐可促进巨噬细胞向免疫抑制表型极化这一让步前提。",
+          "解释积聚与细胞外 pH 下降同时发生，勿将 accompanied by 强译为因果。",
+          "还原 those 为效应，译成“仅凭这些实验无法区分代谢物本身与酸性环境的作用”。"
+        ]
+      },
+      "zh": "肿瘤来源的乳酸盐虽可促使巨噬细胞向免疫抑制表型极化，但若实验中乳酸盐积聚伴随细胞外 pH 值下降，仅凭这类实验就无法区分乳酸盐本身的作用与酸性微环境的作用。而肿瘤浸润淋巴细胞恰恰需要在这种酸性微环境中发挥功能。"
+    },
+    {
+      "id": "p_imm_04",
+      "type": "sentence",
+      "topic": "tumor_immuno",
+      "topic_label": "肿瘤免疫与微环境",
+      "title": "抗原仍在，肿瘤细胞为何能逃避 CD8+ T 细胞识别",
+      "journal_style": "Cancer Cell / Nature Immunology 综述风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "方式状语前置",
+        "抽象名词动译",
+        "关系代词引导定语从句",
+        "without 否定伴随"
+      ],
+      "en": "By reducing the number of stable MHC-I complexes displayed on the cell surface, loss of beta-2 microglobulin can impair antigen presentation and render a melanoma cell invisible to cytotoxic CD8+ T cells that would otherwise recognize a mutant peptide, without altering the abundance of the protein from which that peptide is derived.",
+      "skeleton": [
+        {
+          "role": "作用环节",
+          "text": "By reducing the number of stable MHC-I complexes displayed on the cell surface,",
+          "note": "by 加动名词交代逃逸的途径。先找到后文的缺失事件，再组织因果顺序。"
+        },
+        {
+          "role": "主干与后果",
+          "text": "loss of beta-2 microglobulin can impair antigen presentation and render a melanoma cell invisible to cytotoxic CD8+ T cells",
+          "note": "把 loss 动译为“黑色素瘤细胞缺失……”。impair 和 render 并列，invisible 指免疫识别失败。"
+        },
+        {
+          "role": "识别特异性",
+          "text": "that would otherwise recognize a mutant peptide,",
+          "note": "that 修饰 T cells，otherwise 指若未发生上述缺失，T 细胞原本能识别该肽。"
+        },
+        {
+          "role": "未受影响的环节",
+          "text": "without altering the abundance of the protein from which that peptide is derived.",
+          "note": "from which 回指 protein，that peptide 回指突变肽。末尾否定的对象是来源蛋白的丰度变化。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "MHC-I complexes",
+          "meaning": "Ⅰ类主要组织相容性复合体（MHC-I）",
+          "trap": "此处指在细胞表面提呈抗原肽的复合物，不能把 MHC-I 误当成抗原肽本身。"
+        },
+        {
+          "term": "beta-2 microglobulin",
+          "meaning": "β2 微球蛋白",
+          "trap": "它是 MHC-I 复合物的组成部分，不能误作供提呈的突变抗原。"
+        },
+        {
+          "term": "mutant peptide",
+          "meaning": "突变肽",
+          "trap": "指含突变位点的肽段，不能与产生该肽段的完整蛋白互换。"
+        },
+        {
+          "term": "abundance",
+          "meaning": "丰度",
+          "trap": "在这里指蛋白的量，未对来源基因的转录速率作判断。"
+        },
+        {
+          "term": "antigen presentation",
+          "meaning": "抗原提呈",
+          "trap": "presentation 是免疫系统向 T 细胞展示抗原肽的过程，不能译作临床表现。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "本句有三层对象，分别是来源蛋白、突变肽和负责提呈的复合物。若将 without altering 接到复合物上，便解释不了为何抗原仍在而免疫识别已经失败。",
+        "scoring_points": [
+          "把 β2 微球蛋白缺失放在因果链起点，译出细胞表面稳定的 MHC-I 复合物减少。",
+          "把 invisible 和 otherwise 连起来，说明原本能识别突变肽的 T 细胞现在可能无法识别肿瘤细胞。",
+          "准确限定不变的是突变肽来源蛋白的丰度，不能扩大为抗原提呈不变。"
+        ]
+      },
+      "zh": "黑色素瘤细胞缺失 β2 微球蛋白后，细胞表面稳定的 MHC-I 复合物数量减少，抗原提呈可能因此受损，使原本能识别某一突变肽的细胞毒性 CD8+ T 细胞无法再识别该肿瘤细胞。即使该突变肽的来源蛋白丰度不变，也可能发生这种免疫逃逸。"
+    },
+    {
+      "id": "p_imm_05",
+      "type": "abstract",
+      "topic": "tumor_immuno",
+      "topic_label": "肿瘤免疫与微环境",
+      "title": "三级淋巴结构的成熟度与免疫治疗应答",
+      "journal_style": "Immunity / Nature Medicine 研究摘要风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "whether 引导主语从句",
+        "介词加动名词表手段",
+        "比较对象省略",
+        "跨句指代"
+      ],
+      "en": "B cells are often abundant in tumours that respond to immune checkpoint blockade, yet their distribution varies considerably between patients. Whether the spatial organisation of these cells within the tumour immune microenvironment adds information beyond a simple cell count remains unclear. By integrating spatial transcriptomics with multiplex protein imaging, we distinguished mature tertiary lymphoid structures containing germinal centres from loose aggregates of B cells. Among patients with similar intratumoural B cell densities, responses were more frequent in those whose biopsies contained the mature structures. Because a needle biopsy can miss these focal structures, investigators selecting patients for trials should interpret their apparent absence in a single core with caution.",
+      "skeleton": [
+        {
+          "role": "临床线索",
+          "text": "B cells are often abundant in tumours that respond to immune checkpoint blockade, yet their distribution varies considerably between patients.",
+          "note": "that respond 修饰 tumours。yet 把焦点从 B 细胞数量转向不同患者肿瘤内的分布。"
+        },
+        {
+          "role": "待解问题",
+          "text": "Whether the spatial organisation of these cells within the tumour immune microenvironment adds information beyond a simple cell count remains unclear.",
+          "note": "Whether 引出整个主语从句。beyond 指在已知计数后还能否提供额外信息。"
+        },
+        {
+          "role": "空间解析",
+          "text": "By integrating spatial transcriptomics with multiplex protein imaging, we distinguished mature tertiary lymphoid structures containing germinal centres from loose aggregates of B cells.",
+          "note": "分清 distinguish A from B 的两端。containing 作后置定语，只限定成熟结构。"
+        },
+        {
+          "role": "分层比较",
+          "text": "Among patients with similar intratumoural B cell densities, responses were more frequent in those whose biopsies contained the mature structures.",
+          "note": "先固定 B 细胞密度相近这一条件。those 指患者，比较对象是活检中未见成熟结构者。"
+        },
+        {
+          "role": "取样限制",
+          "text": "Because a needle biopsy can miss these focal structures, investigators selecting patients for trials should interpret their apparent absence in a single core with caution.",
+          "note": "because 给出取样限制。apparent 把缺失限定为这条组织中未观察到。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "immune checkpoint blockade",
+          "meaning": "免疫检查点阻断治疗",
+          "trap": "respond 在此指治疗应答，不能译成免疫细胞对刺激的反应。"
+        },
+        {
+          "term": "spatial transcriptomics",
+          "meaning": "空间转录组学",
+          "trap": "保留组织空间定位信息，不能简写成普通转录组测序。"
+        },
+        {
+          "term": "tertiary lymphoid structures",
+          "meaning": "三级淋巴结构（TLS）",
+          "trap": "tertiary 属于免疫组织命名，不表示肿瘤Ⅲ期。"
+        },
+        {
+          "term": "germinal centres",
+          "meaning": "生发中心",
+          "trap": "是淋巴滤泡中的特定微区，切勿按肿瘤发生中心理解。"
+        },
+        {
+          "term": "a single core",
+          "meaning": "一条穿刺组织标本",
+          "trap": "core 在这里是穿刺取得的条状组织，不指肿瘤中央。"
+        },
+        {
+          "term": "tumour immune microenvironment",
+          "meaning": "肿瘤免疫微环境（TIME）",
+          "trap": "这里强调肿瘤局部的免疫细胞及其周围环境，不能扩大到全身免疫状态。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "题干先给出 B 细胞丰富这一线索，再把细胞密度控制在相近水平，最后追问一条穿刺组织能代表多少。考生需要识别真正的比较变量，还要读懂阴性结果的取样限制。",
+        "scoring_points": [
+          "交代研究所问的是空间组织能否在单纯计数之外增加信息。",
+          "把两种空间技术、含生发中心的成熟 TLS 和松散细胞聚集分别译全。",
+          "保留 B 细胞密度相近的前提，结果译为“应答比例较高”，不写成 TLS 保证应答。",
+          "将 apparent absence 译成单条标本中未见，不能据此断定整个肿瘤均无 TLS。"
+        ]
+      },
+      "zh": "对免疫检查点阻断治疗有应答的肿瘤中常有大量 B 细胞，但这些细胞在肿瘤内的分布因人而异。除了单纯计数，B 细胞在肿瘤免疫微环境中的空间组织方式能否提供额外信息，尚不清楚。我们结合空间转录组学和多重蛋白成像，区分了含生发中心的成熟三级淋巴结构与松散的 B 细胞聚集。在肿瘤内 B 细胞密度相近的患者中，活检可见成熟三级淋巴结构者的治疗应答比例较高。由于穿刺活检可能漏掉这些局灶性结构，筛选试验受试者时，若单条穿刺标本中未见此类结构，应谨慎解读这一结果。"
+    },
+    {
+      "id": "p_imm_06",
+      "type": "abstract",
+      "topic": "tumor_immuno",
+      "topic_label": "肿瘤免疫与微环境",
+      "title": "治疗后新检出的 T 细胞克隆来自哪里",
+      "journal_style": "Nature / Nature Immunology 机制研究风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "名词化结构拆译",
+        "whether 与 or 并列",
+        "过去分词后置定语",
+        "并列谓语的证据强度"
+      ],
+      "en": "After immunotherapy, an increase in the number of T cells within a tumour is often taken as evidence of local proliferation, yet cell counts alone cannot tell us whether the expanding population was already present in the lesion or entered it from the circulation. We compared T cell receptor sequences in blood and tumour samples obtained from the same patients before and during treatment. Several clonotypes first detected in the tumour during treatment were already detectable in blood at baseline. These observations support a contribution from circulating cells but leave open the possibility that rare resident clones were missed in the initial biopsy. Monitoring both compartments in clinical trials could help distinguish these explanations.",
+      "skeleton": [
+        {
+          "role": "现象",
+          "text": "After immunotherapy, an increase in the number of T cells within a tumour is often taken as evidence of local proliferation,",
+          "note": "is taken as 表示常见解读。不要把这种解读直接当作实验证实的机制。"
+        },
+        {
+          "role": "来源疑问",
+          "text": "yet cell counts alone cannot tell us whether the expanding population was already present in the lesion or entered it from the circulation.",
+          "note": "whether 后的两个谓语共用 population。it 指 lesion，译成“从血循环进入病灶”。"
+        },
+        {
+          "role": "配对追踪",
+          "text": "We compared T cell receptor sequences in blood and tumour samples obtained from the same patients before and during treatment.",
+          "note": "obtained 后的患者与时间限定同时覆盖血液和肿瘤样本。"
+        },
+        {
+          "role": "时序证据",
+          "text": "Several clonotypes first detected in the tumour during treatment were already detectable in blood at baseline.",
+          "note": "先找到谓语 were already detectable，再将 first detected 只连到肿瘤这个部位。"
+        },
+        {
+          "role": "证据边界",
+          "text": "These observations support a contribution from circulating cells but leave open the possibility that rare resident clones were missed in the initial biopsy.",
+          "note": "support 和 leave open 共用主语。本句既说明证据支持的来源，也保留初次活检漏检的可能。"
+        },
+        {
+          "role": "临床监测",
+          "text": "Monitoring both compartments in clinical trials could help distinguish these explanations.",
+          "note": "both compartments 指血液和肿瘤组织两处。could help 表示可能有助于辨别来源。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "local proliferation",
+          "meaning": "局部增殖",
+          "trap": "指细胞在病灶内分裂，外周细胞流入同样会使计数增加。"
+        },
+        {
+          "term": "T cell receptor sequences",
+          "meaning": "T 细胞受体序列",
+          "trap": "用于辨认克隆型，不能译成受体表达量。"
+        },
+        {
+          "term": "clonotypes",
+          "meaning": "克隆型",
+          "trap": "以受体序列等特征界定的细胞群，不能按几个单独的 T 细胞来翻译。"
+        },
+        {
+          "term": "at baseline",
+          "meaning": "在基线时",
+          "trap": "时间参照为开始治疗之前，与测量的最低值无关。"
+        },
+        {
+          "term": "resident clones",
+          "meaning": "组织驻留克隆",
+          "trap": "resident 表示已在组织内驻留，不能扩译成所有克隆都来自组织内部。"
+        },
+        {
+          "term": "both compartments",
+          "meaning": "血液和肿瘤组织这两个部位",
+          "trap": "此处按取样部位划分，不能把两个部位误认作两个治疗组。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "同一克隆型在两个部位的首次检出时间不同，恰好能考 first 和 already 的管辖范围。阅读干扰项可以把治疗中首次检出偷换成治疗诱导产生。",
+        "scoring_points": [
+          "先区分肿瘤内原有细胞扩增和外周循环细胞进入病灶。",
+          "写明来自同一患者、两种样本和治疗前及治疗中两个时间点。",
+          "准确对应治疗中肿瘤内首次检出与基线血中已检出。",
+          "保留驻留克隆可能漏检的解释，不能将证据写成直接追踪到了迁移过程。"
+        ]
+      },
+      "zh": "免疫治疗后，肿瘤内 T 细胞数量增加常被视为这些细胞在局部增殖的证据。仅凭细胞计数，无法判断扩增的细胞群是早已存在于病灶中，还是从血液循环进入了病灶。我们比较了同一批患者在治疗前和治疗期间采集的血液及肿瘤样本中的 T 细胞受体序列。有几种克隆型在治疗期间才首次在肿瘤中检出，但在基线血样中就已能检出。这些观察结果支持循环中的 T 细胞也参与了这一过程，但仍不能排除初次活检漏掉了少量驻留克隆的可能。在临床试验中同时监测血液和肿瘤组织，或有助于区分这两种解释。"
+    },
+    {
+      "id": "p_clin_01",
+      "type": "sentence",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "替代终点能否预示患者活得更久",
+      "journal_style": "NEJM 临床试验述评风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "that 引导主语从句",
+        "否定谓语的作用域",
+        "that 引导宾语从句",
+        "even when 让步"
+      ],
+      "en": "That patients with lower biomarker concentrations at the time of diagnosis live longer than those with higher concentrations does not establish that a treatment which lowers the biomarker will prolong survival, even when its effect on this putative surrogate endpoint has been reproduced in several randomized controlled trials enrolling patients at high risk of death.",
+      "skeleton": [
+        {
+          "role": "观察事实",
+          "text": "That patients with lower biomarker concentrations at the time of diagnosis live longer than those with higher concentrations",
+          "note": "句首 That 把整个观察结果变成主语。those 指确诊时指标较高的患者，比较的是两组人的预后。"
+        },
+        {
+          "role": "主句判断",
+          "text": "does not establish that a treatment which lowers the biomarker will prolong survival,",
+          "note": "does not establish 是否定推论的充分性，第二个 that 引出有待证实的治疗效果。"
+        },
+        {
+          "role": "验证条件",
+          "text": "even when its effect on this putative surrogate endpoint",
+          "note": "its 指治疗，putative 表明这个指标能否替代生存终点仍有待验证。"
+        },
+        {
+          "role": "试验范围",
+          "text": "has been reproduced in several randomized controlled trials enrolling patients at high risk of death.",
+          "note": "被重复观察到的只是治疗对指标的影响。enrolling 修饰 trials，说明试验纳入的人群。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "biomarker concentrations",
+          "meaning": "生物标志物浓度",
+          "trap": "lower 描述患者之间的差异，lowers 才表示治疗使指标下降。"
+        },
+        {
+          "term": "prolong survival",
+          "meaning": "延长生存期",
+          "trap": "不可换成提高某个未指定时间点的生存率。"
+        },
+        {
+          "term": "putative surrogate endpoint",
+          "meaning": "拟用作替代终点的指标",
+          "trap": "putative 表明替代关系尚未确立，切勿漏译。"
+        },
+        {
+          "term": "randomized controlled trials",
+          "meaning": "随机对照试验（RCT）",
+          "trap": "随机的是治疗分配，不能据此把指标与生存的所有关联都解释为因果。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "lower 和 lowers 分属不同问题。一个在患者之间比较预后，另一个问主动改变指标能否改善预后。句末的随机对照试验很容易让考生误以为已有生存获益证据。",
+        "scoring_points": [
+          "把句首 That 从句处理为一项观察事实，并找到主句谓语 does not establish。",
+          "区分指标水平较低者生存更久与治疗降低指标后延长生存这两层含义。",
+          "明确多项试验重复观察到的是对拟议替代终点的效应，保留死亡高风险这一入组条件。"
+        ]
+      },
+      "zh": "确诊时生物标志物浓度较低的患者比浓度较高者生存期更长。这并不足以证明降低该指标的治疗也能延长生存期。即使多项纳入死亡高风险患者的随机对照试验反复观察到治疗对这一候选替代终点的影响，也不能据此断定患者就能活得更久。"
+    },
+    {
+      "id": "p_clin_02",
+      "type": "sentence",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "随机分组后按依从性筛选引入的混杂",
+      "journal_style": "JAMA / BMJ 循证医学方法风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "动名词作主语",
+        "嵌套定语从句",
+        "并列宾语",
+        "被动结构动译"
+      ],
+      "en": "Restricting the analysis of a randomized trial to participants who adhered to their assigned regimen can reintroduce confounding if early signs of clinical deterioration influence both the decision to discontinue treatment and the risk of the outcome the treatment was intended to prevent.",
+      "skeleton": [
+        {
+          "role": "分析操作",
+          "text": "Restricting the analysis of a randomized trial to participants who adhered to their assigned regimen",
+          "note": "把 Restricting 到 regimen 整体当作主语。to 标明分析仅保留哪一部分受试者。"
+        },
+        {
+          "role": "主要风险",
+          "text": "can reintroduce confounding",
+          "note": "can 表示可能，reintroduce 强调分析阶段可能重新引入混杂。"
+        },
+        {
+          "role": "共同原因",
+          "text": "if early signs of clinical deterioration influence both the decision to discontinue treatment",
+          "note": "if 说明在何种情形下有这个风险。both 后的第一项是停用治疗的决定。"
+        },
+        {
+          "role": "第二个受影响因素",
+          "text": "and the risk of the outcome the treatment was intended to prevent.",
+          "note": "and 并列的是 decision 和 risk。outcome 后省略了作 prevent 宾语的关系代词。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "adhered to",
+          "meaning": "依从、遵循",
+          "trap": "指实际遵照分配的方案接受治疗，单纯被分入某组尚不满足此条件。"
+        },
+        {
+          "term": "assigned regimen",
+          "meaning": "随机分配的治疗方案",
+          "trap": "regimen 指整套治疗安排，不宜只译成给药剂量。"
+        },
+        {
+          "term": "confounding",
+          "meaning": "混杂",
+          "trap": "早期恶化同时影响停药与结局风险，不能泛译为数据混乱。"
+        },
+        {
+          "term": "clinical deterioration",
+          "meaning": "临床病情恶化",
+          "trap": "此处是随访早期出现的信号，不能改成基线病情严重。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "句子直到 both 后面才给出混杂的两条路径。若把 and 后的 risk 接成“决定停药和决定风险”，既破坏语法，也解释不了随机试验为何仍会受到混杂影响。",
+        "scoring_points": [
+          "译出分析被限制在遵循原分配方案的受试者中。",
+          "明确病情早期恶化同时影响停药决定和目标结局的发生风险。",
+          "保留 if 和 can 两层条件，不把所有依从性分析一概判为无效。"
+        ]
+      },
+      "zh": "在随机试验中，病情恶化的早期征象可能既影响患者是否停用治疗，也影响某一不良结局的发生风险，而预防这一结局正是治疗的目的。在这种情况下，若仅分析遵循原分配方案的受试者，就可能重新引入混杂。"
+    },
+    {
+      "id": "p_clin_03",
+      "type": "sentence",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "筛查后的生存期延长与提前诊断偏倚",
+      "journal_style": "The Lancet 肿瘤早筛社论风格",
+      "difficulty": 4,
+      "grammar_points": [
+        "介词短语表手段",
+        "过去分词作后置定语",
+        "even if 让步",
+        "独立主格结构"
+      ],
+      "en": "By advancing the date on which an otherwise occult cancer is diagnosed, screening can lengthen survival measured from diagnosis even if the date of death remains unchanged, the apparent gain reflecting lead time rather than any reduction in cancer mortality.",
+      "skeleton": [
+        {
+          "role": "时间变化",
+          "text": "By advancing the date on which an otherwise occult cancer is diagnosed,",
+          "note": "advance 在这里把日期往前移。otherwise 表示若没有筛查，肿瘤本来还不会被发现。"
+        },
+        {
+          "role": "表观获益",
+          "text": "screening can lengthen survival measured from diagnosis",
+          "note": "measured from diagnosis 限定计时起点。先确定从哪一天开始算生存期。"
+        },
+        {
+          "role": "反事实前提",
+          "text": "even if the date of death remains unchanged,",
+          "note": "even if 提出死亡日期完全相同的情形，说明无需推迟死亡也能产生上述现象。"
+        },
+        {
+          "role": "补充说明",
+          "text": "the apparent gain reflecting lead time rather than any reduction in cancer mortality.",
+          "note": "gain 有自己的逻辑谓语 reflecting。中文可拆开解释这段额外时间从何而来。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "occult cancer",
+          "meaning": "隐匿性癌",
+          "trap": "指尚未被发现的癌，不等同于原发部位不明的转移癌。"
+        },
+        {
+          "term": "survival measured from diagnosis",
+          "meaning": "从确诊时起计算的生存期",
+          "trap": "起点是确诊日，切忌省略后笼统译成患者寿命。"
+        },
+        {
+          "term": "lead time",
+          "meaning": "诊断提前的时间",
+          "trap": "指筛查使确诊提前的这段时间，由此产生的生存比较偏差称为提前诊断偏倚。"
+        },
+        {
+          "term": "cancer mortality",
+          "meaning": "癌症死亡率",
+          "trap": "按相应人群计算，不能偷换为确诊患者中的病死率。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "把确诊日和死亡日画在同一条时间轴上，就能看出为什么多出来的生存时间未必来自治疗。命题时只需删掉 from diagnosis，就能造出一个极具迷惑性的错误选项。",
+        "scoring_points": [
+          "把 advancing the date 译为提前确诊，勿按疾病进展理解。",
+          "准确交代死亡日期可保持不变，而从确诊日起算的生存期可以延长。",
+          "另起一句解释表观增益来自诊断提前，不能据此推断人群癌症死亡率下降。"
+        ]
+      },
+      "zh": "筛查可以使本来尚未被发现的癌症提前确诊。即使死亡日期不变，从确诊之日起计算的生存期也可能因此延长。此时，表面上多出来的生存时间反映的是诊断提前了多久，并不意味着癌症死亡率有所下降。"
+    },
+    {
+      "id": "p_clin_04",
+      "type": "sentence",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "指南更新为何给出有条件推荐",
+      "journal_style": "BMJ / JAMA 临床指南解读风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "让步从句",
+        "抽象名词动译",
+        "宾语补足语",
+        "whereas 对照"
+      ],
+      "en": "Although the panel judged the evidence for a relative reduction in stroke risk to be of high certainty, it issued a conditional recommendation in the updated guideline because patients at low baseline risk stood to gain little in absolute terms, whereas the importance attached to avoiding major bleeding varied substantially among patients.",
+      "skeleton": [
+        {
+          "role": "证据确定性",
+          "text": "Although the panel judged the evidence for a relative reduction in stroke risk to be of high certainty,",
+          "note": "judge A to be B 说明评价对象是证据。high 修饰确定性，与相对降幅大小无关。"
+        },
+        {
+          "role": "推荐强度",
+          "text": "it issued a conditional recommendation in the updated guideline",
+          "note": "it 指指南制定小组。conditional 放在推荐上，不要沿用前半句的确定性分级。"
+        },
+        {
+          "role": "低风险人群",
+          "text": "because patients at low baseline risk stood to gain little in absolute terms,",
+          "note": "stood to gain 表示预期获益，in absolute terms 提示从相对效应切换到绝对效应。"
+        },
+        {
+          "role": "偏好差异",
+          "text": "whereas the importance attached to avoiding major bleeding varied substantially among patients.",
+          "note": "importance 后的 attached to 说明患者重视什么。varied 的主语是重视程度。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "high certainty",
+          "meaning": "高确定性",
+          "trap": "评价的是支持相对效应的证据，不表示每位患者必然获益。"
+        },
+        {
+          "term": "conditional recommendation",
+          "meaning": "有条件推荐",
+          "trap": "属于推荐强度的表述，不能翻译成指南尚未正式批准。"
+        },
+        {
+          "term": "baseline risk",
+          "meaning": "基线风险",
+          "trap": "这里指未采取该项干预时预期的卒中风险，不能当作治疗后的残余风险。"
+        },
+        {
+          "term": "major bleeding",
+          "meaning": "大出血",
+          "trap": "此处用作临床安全性结局，不能译成主要出血部位。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "同一句并置了证据确定性、推荐强度和患者偏好三种不同判断。题眼在于理解为什么证据确定性高，推荐依然可以是有条件的。",
+        "scoring_points": [
+          "把高确定性准确归给卒中风险相对降低的证据，把有条件归给推荐。",
+          "译清低基线风险者的绝对获益有限，不能写成相对效果很差。",
+          "明确因人而异的是患者对避免大出血的重视程度，不能改成出血发生率差异。"
+        ]
+      },
+      "zh": "指南制定小组认为，有高确定性的证据表明干预能降低卒中的相对风险。尽管如此，小组在更新后的指南中仍只给出了有条件推荐。这是因为基线风险较低的患者预期绝对获益有限，而不同患者对避免大出血的重视程度又相差很大。"
+    },
+    {
+      "id": "p_clin_05",
+      "type": "sentence",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "炎性衰老与心肌代谢灵活性的判读",
+      "journal_style": "Nature / Cell 心血管代谢综述风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "同位语插入",
+        "否定谓语",
+        "whether 引导宾语从句",
+        "分词后置定语"
+      ],
+      "en": "In older adults with inflammaging, the chronic low-grade inflammation that often accompanies ageing, a shift towards glucose oxidation in the resting heart does not by itself establish whether the myocardium has lost the metabolic flexibility required to switch between fuels as workload increases.",
+      "skeleton": [
+        {
+          "role": "观察条件",
+          "text": "In older adults with inflammaging, the chronic low-grade inflammation that often accompanies ageing,",
+          "note": "第二个逗号前的名词短语解释 inflammaging。先将二者合译，再回到老年人这一人群。"
+        },
+        {
+          "role": "静态指标",
+          "text": "a shift towards glucose oxidation in the resting heart",
+          "note": "中心词是 shift，towards 给出转变方向，resting 限定观察条件。"
+        },
+        {
+          "role": "判断边界",
+          "text": "does not by itself establish whether the myocardium has lost the metabolic flexibility",
+          "note": "by itself 限制单项证据的解释力。whether 后的命题仍未定论。"
+        },
+        {
+          "role": "动态能力",
+          "text": "required to switch between fuels as workload increases.",
+          "note": "required 修饰 flexibility。as 引出心脏负荷增加时才需要考察的动态过程。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "inflammaging",
+          "meaning": "炎性衰老（衰老相关慢性低度炎症）",
+          "trap": "这是衰老相关的炎症状态，不能望文生义地译为炎症引起了衰老。"
+        },
+        {
+          "term": "glucose oxidation",
+          "meaning": "葡萄糖氧化",
+          "trap": "不可直接替换为糖酵解，两者描述的代谢过程不同。"
+        },
+        {
+          "term": "myocardium",
+          "meaning": "心肌",
+          "trap": "这里评价心肌的底物利用，不能把范围扩展到全身代谢。"
+        },
+        {
+          "term": "metabolic flexibility",
+          "meaning": "代谢灵活性",
+          "trap": "强调随需求改变而切换供能底物的能力，不能译作某一种底物的消耗量。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "把 resting 与 as workload increases 分隔在句子两端，正好可以检验考生是否区分了静息时偏好哪种底物和负荷增加时能否切换底物。",
+        "scoring_points": [
+          "将同位语译为对炎性衰老的解释，保留慢性和低度两个特征。",
+          "说明静息心脏更倾向于氧化葡萄糖，勿误译为血糖升高。",
+          "用“单凭……无法判断是否……”保留不确定性，并译出负荷增加时切换供能底物的能力。"
+        ]
+      },
+      "zh": "衰老常伴有慢性低度炎症，这种状态称为炎性衰老。在出现炎性衰老的老年人中，静息时心脏供能可能更偏向于氧化葡萄糖。单凭这一变化，无法判断心肌是否已丧失代谢灵活性，即在心脏负荷增加时切换供能底物的能力。"
+    },
+    {
+      "id": "p_clin_06",
+      "type": "sentence",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "神经退行性病变中小胶质细胞清除的究竟是什么",
+      "journal_style": "Science / Nature 神经科学导言风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "only 前置引发部分倒装",
+        "名词化动译",
+        "between 与 and 平行结构",
+        "时间从句与过去完成时"
+      ],
+      "en": "Only by determining when synapses lose function relative to their engulfment by microglia can we distinguish, in models of neurodegeneration, between the removal of viable connections tagged by complement and the clearance of debris left after those connections had already ceased to transmit signals.",
+      "skeleton": [
+        {
+          "role": "必要的时间信息",
+          "text": "Only by determining when synapses lose function relative to their engulfment by microglia",
+          "note": "only 强调一个必要条件。relative to 要译成两个事件的时间先后，their 指突触。"
+        },
+        {
+          "role": "倒装主句",
+          "text": "can we distinguish, in models of neurodegeneration,",
+          "note": "还原 we can distinguish。插入语把推论范围限定在神经退行性病变模型。"
+        },
+        {
+          "role": "第一种机制",
+          "text": "between the removal of viable connections tagged by complement",
+          "note": "between 引出第一项，tagged by complement 修饰尚有功能的突触连接。"
+        },
+        {
+          "role": "第二种机制",
+          "text": "and the clearance of debris left after those connections had already ceased to transmit signals.",
+          "note": "and 引出与 removal 并列的 clearance。had already ceased 表明信号传递在清除前就已停止。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "engulfment by microglia",
+          "meaning": "小胶质细胞的吞噬",
+          "trap": "by 引出执行吞噬的细胞，被吞噬的是突触，主客体不能翻转。"
+        },
+        {
+          "term": "viable connections",
+          "meaning": "仍有活性的突触连接",
+          "trap": "viable 在此指连接仍可发挥功能，并非方案在操作上可行。"
+        },
+        {
+          "term": "tagged by complement",
+          "meaning": "被补体标记",
+          "trap": "complement 是免疫学术语，tagged 在这里也不意味着做了人工荧光标记。"
+        },
+        {
+          "term": "clearance of debris",
+          "meaning": "清除残骸",
+          "trap": "clearance 在吞噬语境中是清除过程，不是药代动力学的清除率。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "同样的吞噬图像可能对应两种时序。命题人可以让考生判断小胶质细胞吞噬时突触是否仍有功能，进而检验其能否从倒装和过去完成时还原事件顺序。",
+        "scoring_points": [
+          "用“只有查明……才能区分……”还原倒装，点明需比较哪两个时点。",
+          "第一种情况要译出突触连接仍有活性且已被补体标记。",
+          "第二种情况要写清信号传递先停止，随后才清除残骸，结论限于模型。"
+        ]
+      },
+      "zh": "在神经退行性病变模型中，只有查明突触丧失功能与小胶质细胞吞噬突触的先后顺序，才能区分两种情况。一种是小胶质细胞移除了经补体标记但仍有活性的突触连接，另一种是这些连接早已停止传递信号，小胶质细胞随后清除了残骸。"
+    },
+    {
+      "id": "p_clin_07",
+      "type": "sentence",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "粪便与肿瘤中检出同一菌种，能推断什么",
+      "journal_style": "Science / Cell 微生态研究述评风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "动名词短语作主语",
+        "让步插入语",
+        "neither 与 nor 并列",
+        "指代消歧"
+      ],
+      "en": "Detecting the same bacterial species in stool and tumour tissue from patients receiving immunotherapy, even when its intratumoural abundance correlates with the density of activated T cells, establishes neither that the organisms reached the tumour from the gut nor that they were responsible for the local immune response.",
+      "skeleton": [
+        {
+          "role": "观察事实",
+          "text": "Detecting the same bacterial species in stool and tumour tissue from patients receiving immunotherapy,",
+          "note": "Detecting 引出观察事实，receiving immunotherapy 修饰 patients。先译两个取材部位。"
+        },
+        {
+          "role": "加强证据",
+          "text": "even when its intratumoural abundance correlates with the density of activated T cells,",
+          "note": "its 指该菌种。相关性涉及瘤内丰度，不能擅自换成粪便中的丰度。"
+        },
+        {
+          "role": "第一层否定",
+          "text": "establishes neither that the organisms reached the tumour from the gut",
+          "note": "主句谓语是 establishes。neither 后的第一项是细菌从肠道进入肿瘤这一传播方向。"
+        },
+        {
+          "role": "第二层否定",
+          "text": "nor that they were responsible for the local immune response.",
+          "note": "nor 并列另一个 that 从句。they 指细菌，第二项否定的是因果推断的充分性。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "bacterial species",
+          "meaning": "菌种",
+          "trap": "species 是物种层级，同种细菌未必属于同一菌株。"
+        },
+        {
+          "term": "intratumoural abundance",
+          "meaning": "瘤内丰度",
+          "trap": "intratumoural 限定检测部位，原文没有说明是绝对丰度还是相对丰度。"
+        },
+        {
+          "term": "activated T cells",
+          "meaning": "活化的 T 细胞",
+          "trap": "activated 指细胞所处状态，不可增译成已证实由该菌激活。"
+        },
+        {
+          "term": "were responsible for",
+          "meaning": "引发了、促成了",
+          "trap": "这里讨论因果归属，受 nor 管辖，不能直接写成细菌诱导了免疫应答。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "此题把分类学、传播方向和功能因果放在同一句。阅读选项只需把 species 悄悄换成 strain，或把相关改成激活，结论就会超出原文。",
+        "scoring_points": [
+          "保留粪便和肿瘤组织中的同种细菌这一观察，勿擅自提高到同一菌株。",
+          "明确相关的两个量是瘤内细菌丰度与活化 T 细胞密度。",
+          "用“既不足以证明……也不足以证明……”分别处理肠道来源和局部免疫效应。"
+        ]
+      },
+      "zh": "在接受免疫治疗的患者中，即使从粪便和肿瘤组织中检出了同一种细菌，且该菌的瘤内丰度与活化 T 细胞密度相关，这些发现也不足以证明细菌从肠道进入了肿瘤，同样不足以证明局部免疫应答由这些细菌引发。"
+    },
+    {
+      "id": "p_clin_08",
+      "type": "sentence",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "基因编辑细胞治疗的近期获益与迟发安全风险",
+      "journal_style": "NEJM / Nature Medicine 临床转化述评风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "分词作后置定语",
+        "被动语态动译",
+        "too … to 隐含否定",
+        "嵌套定语从句"
+      ],
+      "en": "The early clinical benefit observed in patients receiving gene-edited autologous stem cells must be weighed against the possibility of delayed adverse events, particularly when follow-up is too short to exclude the emergence of a clone whose growth advantage stems from an unintended genomic alteration.",
+      "skeleton": [
+        {
+          "role": "获益与人群",
+          "text": "The early clinical benefit observed in patients receiving gene-edited autologous stem cells",
+          "note": "中心词是 benefit。observed 修饰获益，receiving 再限定患者，将两层修饰语分开译。"
+        },
+        {
+          "role": "临床权衡",
+          "text": "must be weighed against the possibility of delayed adverse events,",
+          "note": "weigh A against B 转为主动表达，把近期获益和迟发风险放在同一判断中。"
+        },
+        {
+          "role": "随访限制",
+          "text": "particularly when follow-up is too short to exclude the emergence of a clone",
+          "note": "too short to exclude 的否定落在排除能力上，不能反推出此类克隆已经出现。"
+        },
+        {
+          "role": "风险机制",
+          "text": "whose growth advantage stems from an unintended genomic alteration.",
+          "note": "whose 指该克隆，stems from 说明生长优势的来源。别把 stems 与句首的干细胞混读。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "gene-edited autologous stem cells",
+          "meaning": "经基因编辑的自体干细胞",
+          "trap": "autologous 指细胞来自受者本人，与异基因供者来源不同。"
+        },
+        {
+          "term": "delayed adverse events",
+          "meaning": "迟发性不良事件",
+          "trap": "delayed 指事件出现较晚，并非延迟报告。事件本身也未必已判定与治疗有因果关系。"
+        },
+        {
+          "term": "growth advantage",
+          "meaning": "生长优势",
+          "trap": "描述细胞克隆相对于其他克隆的扩增特点，不能直接译成恶性转化。"
+        },
+        {
+          "term": "unintended genomic alteration",
+          "meaning": "非预期的基因组改变",
+          "trap": "非预期改变也可能发生在靶位点，不能一律缩译为脱靶突变。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "主语到谓语之间嵌了两层修饰，句尾还藏着一层风险来源。以 too short to exclude 设题，可以区分“尚无力排除”和“已经证实发生”这两个判断。",
+        "scoring_points": [
+          "译清自体干细胞接受过基因编辑，早期获益是在患者中观察到的。",
+          "将 must be weighed against 译为必须同时权衡早期获益与迟发不良事件的可能性。",
+          "保留随访过短的限制，说明非预期基因组改变可能赋予某个克隆生长优势。"
+        ]
+      },
+      "zh": "对于接受基因编辑自体干细胞治疗的患者，必须权衡已观察到的早期临床获益与迟发性不良事件的风险。非预期的基因组改变可能使某一细胞克隆获得生长优势。若随访时间太短，尚无法排除这类克隆的出现，就尤其需要权衡上述利弊。"
+    },
+    {
+      "id": "p_clin_09",
+      "type": "abstract",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "出血减少，能否判定缩短抗血小板疗程非劣效",
+      "journal_style": "NEJM 随机对照试验摘要风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "动名词作主语",
+        "被动语态转换",
+        "插入语限定差值方向",
+        "让步与否定范围"
+      ],
+      "en": "Shortening the duration of dual antiplatelet therapy after coronary stenting may reduce bleeding at the cost of an increase in ischemic events. Patients who remained free of ischemic events during the first month were randomly assigned to stop one agent or to continue both. Major bleeding occurred less often in the group assigned to the shorter course. For the absolute difference in ischemic event rates, calculated as the rate with shorter therapy minus that with standard therapy, the upper confidence limit exceeded the prespecified noninferiority margin. Thus, although major bleeding was less frequent, the trial did not establish noninferiority of the shorter regimen with respect to ischemic events.",
+      "skeleton": [
+        {
+          "role": "临床矛盾",
+          "text": "Shortening the duration of dual antiplatelet therapy after coronary stenting may reduce bleeding at the cost of an increase in ischemic events.",
+          "note": "先找干预动作 Shortening，再分清获益是减少出血，潜在代价是缺血事件增加。"
+        },
+        {
+          "role": "随机比较",
+          "text": "Patients who remained free of ischemic events during the first month were randomly assigned to stop one agent or to continue both.",
+          "note": "who 限定随机人群。两组从首月后才开始采取不同方案，one agent 和 both 不能漏译。"
+        },
+        {
+          "role": "安全性结果",
+          "text": "Major bleeding occurred less often in the group assigned to the shorter course.",
+          "note": "the shorter course 回指较早停用其中一种药物，不能译为所有抗血小板治疗提前结束。"
+        },
+        {
+          "role": "疗效界值",
+          "text": "For the absolute difference in ischemic event rates, calculated as the rate with shorter therapy minus that with standard therapy, the upper confidence limit exceeded the prespecified noninferiority margin.",
+          "note": "插入语定义减法方向。主语是置信区间上限，超过界值的并非一定是点估计。"
+        },
+        {
+          "role": "结论边界",
+          "text": "Thus, although major bleeding was less frequent, the trial did not establish noninferiority of the shorter regimen with respect to ischemic events.",
+          "note": "although 让步后落到 did not establish。with respect to 明确是哪一项结局未达到非劣效判据。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "dual antiplatelet therapy",
+          "meaning": "双联抗血小板治疗",
+          "trap": "dual 指联合使用两种抗血小板药物，切勿译成双倍剂量。"
+        },
+        {
+          "term": "coronary stenting",
+          "meaning": "冠状动脉支架置入术",
+          "trap": "stenting 指置入支架的操作，非冠状动脉旁路移植术。"
+        },
+        {
+          "term": "absolute difference",
+          "meaning": "绝对差值（率差）",
+          "trap": "比较的是两个率相减，按文中规定保留正负方向，不能自行取绝对值。"
+        },
+        {
+          "term": "upper confidence limit",
+          "meaning": "置信区间上限",
+          "trap": "指区间的上端点，不能与估计效应的最大观测值混用。"
+        },
+        {
+          "term": "noninferiority margin",
+          "meaning": "非劣效界值",
+          "trap": "这是预先规定可接受的疗效损失界限，与统计显著性水平不是一回事。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "前一句给出了易懂的出血获益，后一句插入减法定义，真正决定结论的却是区间上限。可用“已证实短疗程更差”和“两方案等效”同时设置干扰项。",
+        "scoring_points": [
+          "保留术后首月无缺血事件这一随机入组条件，写清停一种与继续两种的对照。",
+          "写明短疗程组大出血较少，不能把安全性优势移到缺血终点。",
+          "按短疗程组减标准疗程组计算率差，译出置信区间上限超过预设界值。",
+          "结论限定为未能证实缺血结局非劣效，不等同于已经证实劣效。"
+        ]
+      },
+      "zh": "冠状动脉支架置入术后缩短双联抗血小板治疗疗程，可能减少出血，但也可能增加缺血事件。术后首月未发生缺血事件的患者被随机分为两组，一组停用其中一种药物，另一组继续使用两种药物。短疗程组的大出血发生率较低。以短疗程组的缺血事件发生率减去标准疗程组的发生率，所得率差的置信区间上限超过了预设的非劣效界值。因此，尽管短疗程组大出血较少，该试验仍未能证实短疗程方案在缺血事件这一结局上非劣于标准方案。"
+    },
+    {
+      "id": "p_clin_10",
+      "type": "abstract",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "社区高血压防控中失访者如何改变结论",
+      "journal_style": "The Lancet 基层医疗研究摘要风格",
+      "difficulty": 4,
+      "grammar_points": [
+        "疑问词引导主语从句",
+        "以机构为主语的被动句",
+        "过去分词后置定语",
+        "分母切换与指代"
+      ],
+      "en": "Community screening can identify adults with hypertension who seldom attend primary care clinics, but how many of those identified subsequently achieve sustained blood pressure control is harder to determine. In a cluster-randomised trial, clinics were assigned to offer scheduled home visits by outreach teams or to provide usual care after referral. Control rates were similar among adults reassessed at one year, but the proportion of all eligible adults who underwent reassessment was substantially higher in the outreach group. Reporting the proportion of all eligible adults with documented control would therefore capture differences in follow-up that a comparison confined to patients who underwent reassessment would miss.",
+      "skeleton": [
+        {
+          "role": "防控背景",
+          "text": "Community screening can identify adults with hypertension who seldom attend primary care clinics,",
+          "note": "who 描述平时很少到基层门诊就诊的成人，不是说筛查发现的患者很少。"
+        },
+        {
+          "role": "实施难点",
+          "text": "but how many of those identified subsequently achieve sustained blood pressure control is harder to determine.",
+          "note": "how many 引导主语从句。those identified 回指筛查发现的全部高血压患者。"
+        },
+        {
+          "role": "整群比较",
+          "text": "In a cluster-randomised trial, clinics were assigned to offer scheduled home visits by outreach teams or to provide usual care after referral.",
+          "note": "随机分配单位是 clinics。两组分别提供外展服务团队定期上门随访和转诊后常规照护。"
+        },
+        {
+          "role": "分母切换",
+          "text": "Control rates were similar among adults reassessed at one year, but the proportion of all eligible adults who underwent reassessment was substantially higher in the outreach group.",
+          "note": "两个比例的分母依次为接受复测者和全部符合条件者。后一比例较高，不能说成前一比例较高。"
+        },
+        {
+          "role": "评价意义",
+          "text": "Reporting the proportion of all eligible adults with documented control would therefore capture differences in follow-up that a comparison confined to patients who underwent reassessment would miss.",
+          "note": "of all eligible adults 定义分母。documented 只承认有记录可核实的达标，末尾 that 修饰 differences。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "primary care clinics",
+          "meaning": "基层医疗门诊",
+          "trap": "primary 描述医疗服务层级，不指首次就诊。"
+        },
+        {
+          "term": "cluster-randomised trial",
+          "meaning": "整群随机试验",
+          "trap": "按机构分配干预，不能改成逐个患者随机分组。"
+        },
+        {
+          "term": "home visits by outreach teams",
+          "meaning": "外展服务团队上门随访",
+          "trap": "服务提供方主动接触患者，勿译成患者主动返院。"
+        },
+        {
+          "term": "usual care",
+          "meaning": "常规照护",
+          "trap": "对照组仍接受常规服务，不宜译为不治疗。"
+        },
+        {
+          "term": "documented control",
+          "meaning": "有记录证实血压达标",
+          "trap": "缺记录者的真实控制状况未知，不能直接判为血压失控。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "同一段出现三个不同的问题，分别是谁被筛出来、谁接受了复测、谁有记录证实达标。若把分母一直译成“患者”，就会漏掉基层防控方案对随访覆盖的影响。",
+        "scoring_points": [
+          "指出筛查可发现平时很少就诊的高血压患者，持续控制仍难评估。",
+          "译清按门诊机构随机分配，区分主动随访与转诊后常规照护。",
+          "把达标率相近限定在一年时接受复测的人群，同时说明主动随访组的复测比例更高。",
+          "末句改用全部符合条件者作分母，区分有记录达标和真实控制状况。"
+        ]
+      },
+      "zh": "社区筛查可发现平时很少到基层门诊就诊的成年高血压患者。至于筛查发现的人中有多少后来能持续控制血压，则较难确定。一项整群随机试验将基层门诊随机分组，一组由外展服务团队定期上门随访，另一组在转诊后提供常规照护。在一年后接受复测的成人中，两组血压达标率相近，但若以全部符合条件的成人为分母，主动随访组的复测比例则高得多。因此，若报告全部符合条件的成人中有记录证实血压达标者的比例，就能体现两组在随访覆盖方面的差异。仅比较接受复测者会漏掉这种差异。"
+    },
+    {
+      "id": "p_clin_11",
+      "type": "abstract",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "耐药菌株占比下降能否说明感染负担减轻",
+      "journal_style": "The Lancet 公共卫生述评风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "过去分词后置定语",
+        "条件从句与让步从句",
+        "比较结构省略",
+        "抽象名词动译"
+      ],
+      "en": "Hospital networks often track antibiotic resistance by reporting the proportion of bloodstream isolates resistant to a given drug, yet wider access to diagnostic services can change the mix of patients from whom blood cultures are obtained. If testing initially favours patients in whom empirical treatment has failed, extending it to those with milder illness may add more susceptible than resistant isolates to the denominator. The reported percentage could then fall even if the incidence of resistant infections in the community remained unchanged. Assessments of prevention programmes should therefore pair these percentages with population-based incidence estimates and information on who was tested.",
+      "skeleton": [
+        {
+          "role": "常用指标",
+          "text": "Hospital networks often track antibiotic resistance by reporting the proportion of bloodstream isolates resistant to a given drug,",
+          "note": "resistant 后置修饰 isolates。先确定分母为血培养分离株，再说其中对某种药物耐药的比例。"
+        },
+        {
+          "role": "监测盲点",
+          "text": "yet wider access to diagnostic services can change the mix of patients from whom blood cultures are obtained.",
+          "note": "from whom 指接受血培养检查的患者。the mix of patients 要译成受检人群构成。"
+        },
+        {
+          "role": "变化机制",
+          "text": "If testing initially favours patients in whom empirical treatment has failed, extending it to those with milder illness may add more susceptible than resistant isolates to the denominator.",
+          "note": "it 回指 testing。more susceptible than resistant isolates 在此比较新增的两类菌株数量。"
+        },
+        {
+          "role": "表观趋势",
+          "text": "The reported percentage could then fall even if the incidence of resistant infections in the community remained unchanged.",
+          "note": "then 承接检测范围扩大。even if 说明人群发病率不变时，报告的百分比仍可能下降。"
+        },
+        {
+          "role": "政策评价",
+          "text": "Assessments of prevention programmes should therefore pair these percentages with population-based incidence estimates and information on who was tested.",
+          "note": "把 Assessments 动译为“评估……时”。pair A with B and C 要保留两项配套信息。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "bloodstream isolates",
+          "meaning": "血培养分离株",
+          "trap": "isolate 在此是分离出的菌株，计数单位未必等同于患者人数。"
+        },
+        {
+          "term": "empirical treatment",
+          "meaning": "经验性治疗",
+          "trap": "临床上通常指在尚未取得明确病原学或药敏结果时选择的治疗。"
+        },
+        {
+          "term": "susceptible",
+          "meaning": "对该药敏感的",
+          "trap": "药敏语境下主语是菌株，不能按宿主容易感染来译。"
+        },
+        {
+          "term": "denominator",
+          "meaning": "分母",
+          "trap": "这里是纳入统计的全部相关分离株，不能换成社区总人口。"
+        },
+        {
+          "term": "population-based incidence estimates",
+          "meaning": "基于人群的发病率估计值",
+          "trap": "incidence 关注一定时期内新发生的感染，区别于既有病例占比。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "more susceptible than resistant isolates 容易被读成某个菌株“更加敏感”，实际比较的是两类菌株的数量。报告的耐药比例可能下降，社区发病率却可保持不变，两个分母分别是什么，正是阅读题的考点。",
+        "scoring_points": [
+          "明确报告比例为血培养分离株中对指定抗生素耐药者所占的比例。",
+          "保留起初偏向检测经验性治疗失败者，之后将检测扩展到较轻患者的顺序。",
+          "把 more 译为新增敏感株数量多于新增耐药株。",
+          "指出报告比例下降时社区发病率仍可不变，评价防控项目还需人群发病率和受检人群信息。"
+        ]
+      },
+      "zh": "医院监测网络常通过报告血培养分离株中对某种抗生素耐药的菌株所占比例，追踪抗生素耐药情况。随着诊断服务覆盖面扩大，接受血培养检查的患者构成可能发生变化。如果起初主要检测经验性治疗失败的患者，后来将检测扩展至病情较轻者，计入分母的新增敏感株就可能多于新增耐药株。这样一来，即使社区耐药菌感染的发病率保持不变，报告的耐药比例也可能下降。因此，评估防控项目时，应结合这些比例、基于人群的发病率估计值以及受检人群的相关信息作出判断。"
+    },
+    {
+      "id": "p_clin_12",
+      "type": "abstract",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "外部验证中风险排序准确，临床警报为何仍会过多",
+      "journal_style": "BMJ / Nature Medicine 医学 AI 研究摘要风格",
+      "difficulty": 5,
+      "grammar_points": [
+        "过去分词作后置定语",
+        "whether 引导主语从句",
+        "并列谓语转折",
+        "限制性定语从句"
+      ],
+      "en": "A machine learning model developed to predict clinical deterioration can rank hospital patients accurately even when its estimates of absolute risk are unreliable. Whether that distinction matters depends on how the predictions are used. On external validation in hospitals with lower event rates, the model retained good discrimination but systematically overestimated risk. At the original alert threshold, this miscalibration prompted reviews of many patients who did not subsequently deteriorate. Before deployment, a prospective evaluation should establish whether acting on recalibrated predictions improves outcomes enough to justify the additional workload.",
+      "skeleton": [
+        {
+          "role": "模型用途",
+          "text": "A machine learning model developed to predict clinical deterioration can rank hospital patients accurately even when its estimates of absolute risk are unreliable.",
+          "note": "developed 限定模型用途。rank 是按风险排序，even when 引出排序与具体风险数值之间的差别。"
+        },
+        {
+          "role": "使用场景",
+          "text": "Whether that distinction matters depends on how the predictions are used.",
+          "note": "that distinction 回指排序准确与绝对风险估计准确的区别，how 从句引出实际用途。"
+        },
+        {
+          "role": "外部验证",
+          "text": "On external validation in hospitals with lower event rates, the model retained good discrimination but systematically overestimated risk.",
+          "note": "retained 和 overestimated 共用 model。验证医院中结局发生率较低，but 之后才是校准问题。"
+        },
+        {
+          "role": "阈值后果",
+          "text": "At the original alert threshold, this miscalibration prompted reviews of many patients who did not subsequently deteriorate.",
+          "note": "this miscalibration 指前句系统性高估风险。who 限定后来没有恶化的那部分被评估者。"
+        },
+        {
+          "role": "落地检验",
+          "text": "Before deployment, a prospective evaluation should establish whether acting on recalibrated predictions improves outcomes enough to justify the additional workload.",
+          "note": "acting on 是据预测采取行动。enough to justify 关注患者获益是否足以抵偿额外工作量。"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "absolute risk",
+          "meaning": "绝对风险",
+          "trap": "这里是患者发生结局的预测概率，不能译成其风险排序。"
+        },
+        {
+          "term": "external validation",
+          "meaning": "外部验证",
+          "trap": "用开发数据之外的独立数据考察模型，此处为其他医院的数据。"
+        },
+        {
+          "term": "discrimination",
+          "meaning": "区分度",
+          "trap": "表示模型区分发生与未发生结局者的能力，不能直译为歧视或泛化为准确率。"
+        },
+        {
+          "term": "miscalibration",
+          "meaning": "校准偏差",
+          "trap": "预测概率与实际发生频率不符，即使风险排序良好也可能存在。"
+        },
+        {
+          "term": "alert threshold",
+          "meaning": "预警阈值",
+          "trap": "用于触发临床评估的风险界值，不是统计检验的显著性水平。"
+        },
+        {
+          "term": "deployment",
+          "meaning": "部署应用",
+          "trap": "指纳入实际临床工作流程，不能译成模型训练完成。"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "模型可以把高危者排在前面，同时又高估许多人的风险。把这两件事译成同一个“准确率”，就无法解释第四句多出来的评估工作，也答不出末句要求前瞻性验证什么。",
+        "scoring_points": [
+          "分别译出风险排序和绝对风险估计，不能合并为模型预测准确。",
+          "写明外部医院事件率较低，模型保有较好区分度却系统性高估风险。",
+          "交代沿用原预警阈值后，许多后来未恶化的患者也接受了评估。",
+          "最后评估的是按重新校准的预测采取行动能否带来足够的结局改善，不能声称已经证实有益。"
+        ]
+      },
+      "zh": "用于预测病情恶化的机器学习模型，即使对绝对风险的估计并不可靠，也可能准确地按风险高低对住院患者排序。这一区别是否重要，取决于如何使用预测结果。在结局事件发生率较低的医院开展外部验证时，模型仍有良好的区分度，却系统性地高估了风险。沿用原先的预警阈值时，这种校准偏差使许多后来并未出现病情恶化的患者也接受了临床评估。模型投入临床使用前，应先开展前瞻性评价，确定按重新校准后的预测结果采取行动能否改善患者结局，以及改善的幅度是否足以抵偿额外的工作负担。"
+    }
+  ]
+}

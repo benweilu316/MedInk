@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dunhuang" data-surface="xuan" data-feel="silk" data-fontpreset="editorial">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>杏林词砚 · MedInk</title>
+  <!-- __INLINE_CSS__ -->
+</head>
+<body>
+  <div class="app-shell">
+    <div class="ambient-breath" aria-hidden="true"></div>
+    <!-- Custom Native-Fused Titlebar -->
+    <header class="titlebar" id="titlebar">
+      <div class="tb-left">
+        <div class="brand" id="brandDrag">
+          <span class="brand-seal">砚</span>
+          <span class="brand-name">杏林词砚</span>
+        </div>
+        <nav class="nav-tabs" role="tablist">
+          <button class="nav-tab active" data-view="study" title="新词学习与极速复习 (Alt+1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>背词</span>
+          </button>
+          <button class="nav-tab" data-view="passages" title="CNS与顶级临床刊长难句/摘要精译 (Alt+2)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>精译</span>
+          </button>
+          <button class="nav-tab" data-view="lexicon" title="离线医学与六级雅思词典 (Alt+3 / Ctrl+K)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>词典</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="tb-drag" id="tbDrag"></div>
+
+      <div class="tb-right">
+        <span class="tb-today-pill" id="tbTodayPill" title="点击打开学习计划与考博倒计时设置">今日 0 词</span>
+        <div class="theme-dots" title="切换护眼主题（源自 Alma 精选色板）">
+          <button class="theme-dot active" data-set-theme="dunhuang" style="background:#d9b595" title="敦煌岩彩 · 沉砂（默认）"></button>
+          <button class="theme-dot" data-set-theme="celadon" style="background:#b7d3d1" title="汝窑天青 · 素瓷"></button>
+          <button class="theme-dot" data-set-theme="xuanpaper" style="background:#e8e2d5" title="烟雨宣纸 · 净白"></button>
+          <button class="theme-dot" data-set-theme="midnight" style="background:#1c2329" title="松烟夜墨 · 护眼深色"></button>
+        </div>
+
+        <button class="icon-btn active" id="btnSoundFx" title="书房轻音效：开（点击切换静音）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+
+        <button class="icon-btn" id="btnSettings" title="学习计划与偏好设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+
+        <button class="icon-btn" id="btnPin" title="窗口置顶（边看文献边背词）" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+        </button>
+
+        <div class="win-btns" id="winBtns" style="display:none">
+          <button class="win-btn" id="btnWinMin" title="最小化">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button class="win-btn" id="btnWinMax" title="最大化 / 还原">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+          </button>
+          <button class="win-btn close" id="btnWinClose" title="关闭">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- ==================== 1. STUDY VIEW ==================== -->
+      <section class="view active" id="viewStudy">
+        <div class="study-bar">
+          <div class="study-controls" style="flex-wrap:wrap;">
+            <div class="seg-control" id="trackControl" title="先学新词（含易混连击与5词热身），到期随时去复习">
+              <button class="seg-btn active" data-track="new">学新词</button>
+              <button class="seg-btn" data-track="review">去复习 <span class="tab-badge" id="dueBadge" style="display:none">0</span></button>
+            </div>
+
+            <div class="seg-control" id="modeControl">
+              <button class="seg-btn active" data-mode="recall" title="纯净词卡学习与极速复习">词卡</button>
+              <button class="seg-btn" data-mode="spell" title="中→英拼写产出训练">拼写</button>
+            </div>
+
+            <div class="custom-dd" id="catDropdown">
+              <button class="dd-trigger" id="catTrigger">
+                <span id="catTriggerLabel">全部科室</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="dd-menu" id="catMenu"></div>
+            </div>
+          </div>
+
+          <div class="study-counters">
+            <span class="counter-item" id="studyPaceText">本轮 0 / 0</span>
+          </div>
+        </div>
+
+        <div class="progress-rail">
+          <div class="progress-fill" id="studyProgressFill" style="width:0%"></div>
+        </div>
+
+        <div class="study-stage" id="studyStage">
+          <div class="card-wrap" id="studyCardWrap"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. PASSAGES (LONG SENTENCE & ABSTRACT) VIEW ==================== -->
+      <section class="view" id="viewPassages">
+        <div class="lex-layout">
+          <aside class="lex-left" style="width:320px;">
+            <div class="lex-toolbar">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <div class="seg-control" id="pasTypeControl" style="width:100%;">
+                  <button class="seg-btn active" data-ptype="all" style="flex:1;">全部</button>
+                  <button class="seg-btn" data-ptype="sentence" style="flex:1;">长难句</button>
+                  <button class="seg-btn" data-ptype="abstract" style="flex:1;">摘要</button>
+                </div>
+              </div>
+              <div class="lex-filters">
+                <div class="custom-dd" id="pasTopicDd" style="flex:1;">
+                  <button class="dd-trigger" id="pasTopicTrigger" style="width:100%;justify-content:space-between;height:28px;font-size:12px;">
+                    <span id="pasTopicLabel">全部主题（CNS + 临床四大刊）</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="dd-menu" id="pasTopicMenu"></div>
+                </div>
+              </div>
+            </div>
+            <div class="lex-list" id="pasList"></div>
+          </aside>
+          <div class="lex-right" id="pasRight"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. LEXICON VIEW ==================== -->
+      <section class="view" id="viewLexicon">
+        <div class="lex-layout">
+          <aside class="lex-left">
+            <div class="lex-toolbar">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                <div class="seg-control" id="lexTabControl">
+                  <button class="seg-btn active" data-lextab="words">词库</button>
+                  <button class="seg-btn" data-lextab="morphemes">词素网</button>
+                </div>
+                <button class="dd-trigger" id="btnOpenAddWord" title="手动添加离线生词">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  <span>收词</span>
+                </button>
+              </div>
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input class="search-input" id="lexSearch" placeholder="搜英文、中文、词根 (Ctrl+K)..." />
+              </div>
+              <div class="lex-filters">
+                <div class="custom-dd" id="lexCatDd">
+                  <button class="dd-trigger" id="lexCatTrigger" style="height:26px;font-size:12px;">
+                    <span id="lexCatLabel">全部科室</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="dd-menu" id="lexCatMenu"></div>
+                </div>
+                <div class="custom-dd" id="lexStatDd">
+                  <button class="dd-trigger" id="lexStatTrigger" style="height:26px;font-size:12px;">
+                    <span id="lexStatLabel">全部状态</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="dd-menu" id="lexStatMenu">
+                    <button class="dd-item active" data-stat="all"><span>全部状态</span></button>
+                    <button class="dd-item" data-stat="due"><span>当前待复习</span></button>
+                    <button class="dd-item" data-stat="learning"><span>学习 / 巩固中</span></button>
+                    <button class="dd-item" data-stat="mastered"><span>已熟记</span></button>
+                    <button class="dd-item" data-stat="lapsed"><span>曾遗忘易错</span></button>
+                    <button class="dd-item" data-stat="starred"><span>重点星标</span></button>
+                    <button class="dd-item" data-stat="new"><span>尚未学习</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="lex-list" id="lexList"></div>
+          </aside>
+
+          <div class="lex-right" id="lexRight"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Right Slide Drawer (Morpheme Family OR Settings) -->
+  <div class="drawer-mask" id="drawerMask"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div class="drawer-title" id="drawerTitle">标题</div>
+      <button class="icon-btn" id="btnCloseDrawer" title="关闭 (Esc)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Modal: Add Custom Medical Word -->
+  <div class="modal-mask" id="addWordModal">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:15.5px;font-weight:600;">收录自定义医学词条（离线入库）</div>
+        <button class="icon-btn" id="btnCloseAddModal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="form-grid-2">
+        <div class="setting-row">
+          <label class="setting-label">英文单词 *</label>
+          <input class="setting-input" id="awWord" placeholder="如：immunosenescence" />
+        </div>
+        <div class="setting-row">
+          <label class="setting-label">音标（选填）</label>
+          <input class="setting-input" id="awIpa" placeholder="如：/ɪˌmjuːnoʊsɪˈnesəns/" />
+        </div>
+      </div>
+      <div class="setting-row">
+        <label class="setting-label">精准中文医学译名 *</label>
+        <input class="setting-input" id="awCn" placeholder="如：免疫衰老" />
+      </div>
+      <div class="form-grid-2">
+        <div class="setting-row">
+          <label class="setting-label">词素拆解（逗号分隔）</label>
+          <input class="setting-input" id="awMorph" placeholder="immuno-:免疫, -senescence:衰老" />
+        </div>
+        <div class="setting-row">
+          <label class="setting-label">所属科室</label>
+          <input class="setting-input" id="awCat" placeholder="肿瘤与免疫（默认自定义）" />
+        </div>
+      </div>
+      <div class="setting-row">
+        <label class="setting-label">医学英文例句</label>
+        <input class="setting-input" id="awSentEn" placeholder="可选：粘贴文献原句用于语境翻译复习" />
+      </div>
+      <div class="setting-row">
+        <label class="setting-label">例句参考译文 / 备考提示</label>
+        <input class="setting-input" id="awSentZh" placeholder="可选：中文学术译文或易错提示" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+        <button class="btn-secondary" style="height:36px;padding:0 16px;" id="btnCancelAddModal">取消</button>
+        <button class="btn-primary" style="flex:0 0 auto;height:36px;padding:0 18px;" id="btnSaveAddWord">加入词库并开始记忆</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- __INLINE_FSRS__ -->
+  <!-- __INLINE_LEXICON__ -->
+  <!-- __INLINE_GENERAL_BOOKS__ -->
+  <!-- __INLINE_PASSAGES__ -->
+  <!-- __INLINE_APP__ -->
+</body>
+</html>

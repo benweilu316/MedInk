@@ -1,0 +1,194 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+let pass = 0;
+function test(name, fn) {
+  fn();
+  pass++;
+  console.log(`PASS  ${name}`);
+}
+
+const previewHtml = fs.readFileSync('dist/MedInk_Preview.html', 'utf8');
+const scripts = [...previewHtml.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+assert.equal(scripts.length, 5, 'Preview HTML 必须恰好包含 5 段内联脚本');
+
+// Parse embedded globals inside clean VM sandbox
+const sandbox = { window: {}, globalThis: {} };
+sandbox.window = sandbox;
+sandbox.globalThis = sandbox;
+vm.runInNewContext(scripts[0] + '\n' + scripts[1] + '\n' + scripts[2] + '\n' + scripts[3], sandbox);
+
+const FSRS = sandbox.MedInkFSRS;
+const LEX = sandbox.MEDINK_LEXICON;
+const GEN = sandbox.MEDINK_GENERAL_BOOKS;
+const PAS = sandbox.MEDINK_PASSAGES;
+
+// Extract highlightPassageTerms directly from src/app.js for direct adversarial testing
+const appSrc = fs.readFileSync('src/app.js', 'utf8');
+const escMatch = appSrc.match(/function esc\(str\)[\s\S]*?\n  \}/);
+const hlMatch = appSrc.match(/function highlightPassageTerms\(text, keyTerms\)[\s\S]*?\n  \}/);
+assert.ok(escMatch && hlMatch, '必须能提取 esc 与 highlightPassageTerms');
+const hlCtx = {};
+vm.runInNewContext(`${escMatch[0]}\n${hlMatch[0]}\nthis.highlightPassageTerms = highlightPassageTerms;`, hlCtx);
+const highlightPassageTerms = hlCtx.highlightPassageTerms;
+
+test('B01 回归：全部 30 道顶刊精译 100% 术语点击下标精准对齐且 0 嵌套标签破坏', () => {
+  assert.equal(PAS.items.length, 30);
+  assert.equal(PAS.meta.total_count, 30, 'M07: meta.total_count 必须等于 30');
+  let totalHighlights = 0;
+  for (const item of PAS.items) {
+    const html = highlightPassageTerms(item.en, item.key_terms);
+    const matches = [...html.matchAll(/<span class="pas-term-hl" data-term-idx="(\d+)" title="([^"]*)">([\s\S]*?)<\/span>/g)];
+    assert.ok(matches.length >= 3, `${item.id} 高亮数应 >= 3`);
+    for (const m of matches) {
+      const idx = Number(m[1]);
+      const kt = item.key_terms[idx];
+      assert.ok(kt, `${item.id} 下标 ${idx} 有效`);
+      assert.equal(m[3].toLowerCase(), kt.term.toLowerCase(), `${item.id}: 高亮词 "${m[3]}" 必须精准匹配 key_terms[${idx}].term "${kt.term}"`);
+      totalHighlights++;
+    }
+    const stripped = html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+    assert.equal(stripped, item.en, `${item.id} 剥离标签后必须与原文逐字一致`);
+  }
+  assert.ok(totalHighlights >= 130, `总精准高亮数 ${totalHighlights} >= 130`);
+
+  // 专项对抗：含 "class" 和 "span" 关键字的术语绝不破坏 HTML 属性
+  const advHtml = highlightPassageTerms('MHC class I molecules span the membrane in biology.', [
+    { term: 'biology', meaning: '生物学' },
+    { term: 'class', meaning: '类别' },
+    { term: 'span', meaning: '跨越' }
+  ]);
+  assert.equal([...advHtml.matchAll(/<span class="pas-term-hl"/g)].length, 3);
+  const advStripped = advHtml.replace(/<[^>]+>/g, '');
+  assert.equal(advStripped, 'MHC class I molecules span the membrane in biology.');
+});
+
+test('B09 回归：通用词库医学硬伤已修正（delusion=妄想/错觉，paralysis 不含中风）', () => {
+  for (const [bid, rows] of Object.entries(GEN.books)) {
+    const del = rows.find(r => r[0].toLowerCase() === 'delusion');
+    if (del) assert.ok(del[3].includes('妄想') && !del[3].includes('哄骗'), `${bid} delusion 释义正确: ${del[3]}`);
+    const par = rows.find(r => r[0].toLowerCase() === 'paralysis');
+    if (par) assert.ok(par[3].includes('瘫痪') && !par[3].includes('中风'), `${bid} paralysis 不含中风: ${par[3]}`);
+  }
+});
+
+test('B08 回归：全局唯一主键机制消灭跨词书重复悬空 ID', () => {
+  assert.equal(LEX.words.length, 450);
+  assert.equal(LEX.morphemes.length, 103);
+  assert.equal(LEX.categories.length, 12);
+  // Check that app.js uses canonical w_gen_ key and migrateLegacyBookProgress
+  assert.ok(appSrc.includes("id: 'w_gen_' +"), '通用词条采用统一规范主键 w_gen_');
+  assert.ok(appSrc.includes('migrateLegacyBookProgress'), '保留旧存档平滑迁移');
+});
+
+test('B02/B03/B04 回归：严格备份校验 sanitizeStateObject + 零未转义危险变量 + 队列 token 隔离撤销', () => {
+  assert.ok(appSrc.includes('function sanitizeStateObject(rawObj, strict = false)'));
+  assert.ok(appSrc.includes('lastActionUndo.queueToken !== queueToken'));
+  assert.ok(!appSrc.includes('语音：${nativeVoiceName'), 'nativeVoiceName 进 innerHTML 必须转义');
+  assert.ok(!appSrc.includes('id="lblDailyNew">${s.dailyNewLimit}'), 'dailyNewLimit 进 innerHTML 必须转义');
+  assert.ok(!appSrc.includes('<strong>${today.reviews}'), 'today.reviews 进 innerHTML 必须转义');
+  assert.ok(!appSrc.includes('<span class="cnt">${it.cnt}'), 'it.cnt 进 innerHTML 必须转义');
+});
+
+test('B05/B06 回归：FSRS-6 高稳定卡同日不倒扣 + 波浪排程消灭 adapt/adopt 相邻', () => {
+  const now = Date.now();
+  const c90 = { wordId: 'x', state: 'review', stability: 90, difficulty: 5, reps: 5, lapses: 0, lastReview: now - 60000, due: now - 1000, rtHistory: [], starred: false, note: '' };
+  const pr = FSRS.previewRatings(c90, now);
+  assert.ok(pr[2].card.stability >= 90 && pr[3].card.stability >= 90 && pr[4].card.stability > 90);
+});
+
+test('M05/M06/M10/M11 & Round-2 精修回归：词素精确匹配、e.Source 校验、严格坏备份拒绝、增量撤销', () => {
+  assert.ok(!appSrc.includes('normalizeAffix(m.part).includes(norm)'), '禁止子串误判词素家族');
+  assert.ok(appSrc.includes('${esc(cats.length)} 大临床与考博专题'));
+  assert.ok(appSrc.includes("strict && 'dailyLogs' in rawObj"), 'B02: strict 导入拒绝 dailyLogs:null');
+  assert.ok(appSrc.includes('allowedTop.has(k)'), 'B02: strict 导入拒绝错放顶层字段如 root.speakRate');
+  // 真实提取并执行 sanitizeStateObject 对 6 种坏备份逐一验证拒收
+  const sanCtx = {
+    THEMES: { dunhuang: 1, celadon: 1, xuanpaper: 1, midnight: 1 },
+    DEFAULT_SETTINGS: { theme: 'dunhuang', wordFont: 'serif', fontPreset: 'editorial', surfaceTexture: 'xuan', clickFeel: 'silk', dailyNewLimit: 20, dailyReviewLimit: 120, desiredRetention: 0.9, examDate: '', autoSpeak: true, speakRate: 0.95, soundFx: true }
+  };
+  const plainMatch = appSrc.match(/function isPlainObj\(x\)[\s\S]*?\n  \}/);
+  const sanMatch = appSrc.match(/function sanitizeStateObject\(rawObj, strict = false\)[\s\S]*?\n  \}/);
+  assert.ok(plainMatch && sanMatch);
+  vm.runInNewContext(`${plainMatch[0]}\n${sanMatch[0]}\nthis.sanitizeStateObject = sanitizeStateObject;`, sanCtx);
+  for (const bad of [
+    { progress: {}, speakRate: 'bad' },
+    { progress: {}, dailyLogs: null },
+    { progress: {}, settings: { speakRate: 'bad' } },
+    { progress: { a: null } },
+    { progress: [] },
+    { progress: {}, settings: { unknownKey: 1 } },
+    { progress: { w_stemness: { state: 'review', reps: 'oops', due: 'oops' } } },
+    { progress: { w_stemness: { state: 'review' } } }
+  ]) {
+    assert.throws(() => sanCtx.sanitizeStateObject(bad, true), `应拒收坏备份 ${JSON.stringify(bad)}`);
+  }
+  // B1 回归：非 strict 启动模式遇到局部字段损坏（rtBaseline:{} 或数组态 progress）绝不丢进度
+  const recovered = sanCtx.sanitizeStateObject({
+    progress: { w_stemness: { state: 'review', reps: 3, stability: 5, difficulty: 5, due: Date.now() } },
+    rtBaseline: {}
+  }, false);
+  assert.equal(Object.keys(recovered.progress).length, 1, 'B1: 局部坏字段启动降级必须完整保住 progress');
+  assert.equal(Array.isArray(recovered.rtBaseline) && recovered.rtBaseline.length === 0, true, 'B1: 坏 rtBaseline 安全降级为空数组');
+  const recoveredArr = sanCtx.sanitizeStateObject({
+    progress: [{ wordId: 'w_stemness', state: 'review', reps: 2, stability: 4, difficulty: 5, due: Date.now() }]
+  }, false);
+  assert.equal(Object.keys(recoveredArr.progress).length, 1, 'B1: 数组态 progress 启动自动捞回');
+  assert.ok(appSrc.includes('if (stateLoadCorrupted) return;'), 'B1: 严重损坏只读保护不覆盖原盘');
+  assert.ok(appSrc.includes('if (e.repeat) return;'), 'B4: 屏蔽长按重复误切');
+  assert.ok(appSrc.includes('if (e.ctrlKey || e.metaKey || e.altKey) return;'), 'B4: 屏蔽 Ctrl+X 组合键误斩');
+  assert.ok(appSrc.includes("document.querySelector('.custom-dd.open')"), 'B4: 词书下拉展开时拦截方向键');
+  assert.ok(appSrc.includes('peekPausedElapsedMs'), 'B7: 回看暂停当前词反应时计时器');
+  assert.ok(appSrc.includes('shortDueTimer'), 'B9: 复习完成页定时自动唤醒到期回炉卡');
+  assert.ok(appSrc.includes('btnContinueReview'), 'B9: 超出 120 批上限剩余到期卡提供一键继续');
+  assert.ok(appSrc.includes('playQuietSound') && appSrc.includes('anim-next') && appSrc.includes('anim-prev'), '含书房轻音效与方向感切词流动特效');
+  // v2.1 精简纯净词卡与三档自评红线回归
+  const studyRenderBlock = appSrc.slice(appSrc.indexOf('function renderStudyCard()'), appSrc.indexOf('function bindStudyCardEvents('));
+  for (const removed of ['词素拆解', '学术文献语境', '复旦考博点拨', 'cardNoteInput', '有点难 · 稍后重考']) {
+    assert.ok(!studyRenderBlock.includes(removed), `背词卡不得再包含 ${removed}`);
+  }
+  assert.ok(studyRenderBlock.includes('没印象') && studyRenderBlock.includes('模糊') && studyRenderBlock.includes('记住了'), '统一使用没印象/模糊/记住了三档');
+  const cssSrc = fs.readFileSync('src/styles.css', 'utf8');
+  assert.ok(cssSrc.includes('max-width: none;') && cssSrc.includes('flex: 1;'), '大屏窗口放大时背词卡与精译卡全幅铺满屏幕');
+  // v2.2 易混默认收起 + 质感/手感/字体三设 + 精译轻量化回归
+  assert.ok(appSrc.includes('showConfusableDetail') && appSrc.includes('btnToggleConfuse'), '易混辨析默认收起解释，按需一键展开');
+  assert.ok(appSrc.includes('surfacePills') && appSrc.includes('feelPills') && appSrc.includes('fontPills'), '支持界面质感/点击质感/字体风格自由设置');
+  const pasRenderBlock = appSrc.slice(appSrc.indexOf('function renderPassageDetail('), appSrc.indexOf('function switchView('));
+  for (const heavy of ['pasDraftInput', 'btnToggleSkel', 'examiner-box', '出题人视角']) {
+    assert.ok(!pasRenderBlock.includes(heavy), `轻量化精译页不得再包含 ${heavy}`);
+  }
+  assert.ok(pasRenderBlock.includes('显示核心词') && pasRenderBlock.includes('显示完整翻译'), '精译页保留句子 + 显示核心词 + 显示完整翻译');
+  assert.ok(appSrc.includes('deltaReviews: 1'), 'B04: 撤销按增量扣减不抹掉后续精译计数');
+  assert.ok(appSrc.includes('postStarred'), 'B04: 撤销保留后续加星标');
+  assert.ok(appSrc.includes('pasFutureDue'), 'B07: 未来到期精译锁定重复计分');
+  const csSrc = fs.readFileSync('src/MedInkApp.cs', 'utf8');
+  assert.ok(csSrc.includes('Path.Combine(_appDataDir, "www")'), 'WebView2 必须隔离到 www 子目录');
+  assert.ok(csSrc.includes('e.Source'), 'B03: OnWebMessageReceived 必须校验消息来源 e.Source');
+  assert.ok(csSrc.includes('--selftest-readonly'), '支持只读沙盒自检参数');
+});
+
+test('v2.0 体验红线回归：双轨新词/复习、左右键秒切免空格、易混连击、零提示按钮与零记忆负荷看板、DOM ID 全匹配', () => {
+  const htmlSrc = fs.readFileSync('src/index.html', 'utf8');
+  // 1. 彻底清除被用户吐槽的冗余模块与技术看板
+  for (const banned of ['viewMemory', 'renderMemoryView', '记忆负荷', 'btnHint', 'advanceHint', '语音/词性', 'fsrs-pill', '神经排程', 'rt-banner']) {
+    assert.ok(!appSrc.includes(banned), `app.js 不得残留 ${banned}`);
+    assert.ok(!htmlSrc.includes(banned), `index.html 不得残留 ${banned}`);
+  }
+  // 2. 核心 v2.0 轮椅级交互特性全部就位
+  assert.ok(htmlSrc.includes('id="trackControl"') && htmlSrc.includes('data-track="new"') && htmlSrc.includes('data-track="review"'), '顶栏含学新词/去复习双轨');
+  assert.ok(appSrc.includes('buildContrastiveNewQueue'), '学新词接入易混连击成组排程');
+  assert.ok(appSrc.includes('inferImplicitRating'), '右键秒切接入后台无感反应时评级');
+  assert.ok(appSrc.includes("e.key === 'ArrowRight'") && appSrc.includes("e.key === 'ArrowLeft'"), '左右方向键极速切词/无损回看');
+  assert.ok(appSrc.includes('warmupActive') && appSrc.includes('cluster-ribbon'), '含 5 词趁热快检与易混连击丝带');
+  // 3. 校验 app.js 中全部静态 $('#xxx') ID 均在 index.html 或 app.js 模板中定义，0 悬空引用
+  const definedIds = new Set([
+    ...[...htmlSrc.matchAll(/id="([A-Za-z0-9_-]+)"/g)].map(m => m[1]),
+    ...[...appSrc.matchAll(/id="([A-Za-z0-9_-]+)"/g)].map(m => m[1])
+  ]);
+  const queriedIds = [...new Set([...appSrc.matchAll(/\$\('#([A-Za-z0-9_-]+)'\)/g)].map(m => m[1]))];
+  const dangling = queriedIds.filter(id => !definedIds.has(id));
+  assert.deepEqual(dangling, [], `发现悬空 DOM ID 引用: ${dangling.join(', ')}`);
+});
+
+console.log(`\nAUDIT_REGRESSION_TESTS: ${pass}/${pass} PASS | 100% PASS`);

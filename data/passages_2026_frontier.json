@@ -1,0 +1,388 @@
+{
+  "meta": {
+    "name": "2026 顶刊前沿压轴精译增补（原创模拟材料 · 对标 CNS + NEJM / Lancet）",
+    "version": "1.1.0",
+    "year_focus": "2026"
+  },
+  "items": [
+    {
+      "id": "p_2026_01",
+      "type": "sentence",
+      "topic": "tumor_immuno",
+      "topic_label": "肿瘤免疫与微环境",
+      "title": "【2026前沿·原创模拟】线粒体失能经胞质血红素与核转运轴促进 CD8+ T 细胞终末耗竭",
+      "journal_style": "2026 Nature 免疫代谢风格（原创模拟）",
+      "difficulty": 5,
+      "grammar_points": ["对比否定状语", "过去分词后置定语", "因果递进分词链", "熟词僻义"],
+      "en": "Rather than merely reflecting bioenergetic decline, mitochondrial dysfunction within tumor-infiltrating CD8+ T cells stimulates proteasome-linked release of cytosolic regulatory heme, which is shuttled into the nucleus via PGRMC2 to destabilize BACH2 and drive lymphocytes toward a terminally exhausted phenotype refractory to checkpoint blockade.",
+      "skeleton": [
+        {
+          "role": "对比否定状语",
+          "text": "Rather than merely reflecting bioenergetic decline",
+          "note": "先纠正“仅仅反映能量衰退”的浅层理解，引出下文主动信号传导机制"
+        },
+        {
+          "role": "主句主干",
+          "text": "mitochondrial dysfunction within tumor-infiltrating CD8+ T cells stimulates proteasome-linked release of cytosolic regulatory heme",
+          "note": "准确区分第一步：线粒体功能障碍促使蛋白酶体相关的胞质调节性血红素释放"
+        },
+        {
+          "role": "非限制性定语从句",
+          "text": "which is shuttled into the nucleus via PGRMC2 to destabilize BACH2",
+          "note": "准确区分第二步：该血红素经 PGRMC2 转运入核，进而降低转录因子 BACH2 的稳定性"
+        },
+        {
+          "role": "并列不定式结果 + 后置定语",
+          "text": "and drive lymphocytes toward a terminally exhausted phenotype refractory to checkpoint blockade",
+          "note": "drive...toward 译作“推动淋巴细胞走向……表型”；refractory to 译作“对免疫检查点阻断耐药的”"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "bioenergetic decline",
+          "meaning": "生物能量衰退/代谢功能下降",
+          "trap": "免疫代谢语境下不可直译为“能量下降坡”"
+        },
+        {
+          "term": "cytosolic regulatory heme",
+          "meaning": "胞质调节性血红素",
+          "trap": "须保留 cytosolic（胞质内的）空间定位，与随后经 PGRMC2 入核步骤严格区分"
+        },
+        {
+          "term": "terminally exhausted phenotype",
+          "meaning": "终末耗竭表型",
+          "trap": "与 progenitor exhausted（前体耗竭）严格区分，不可泛译为“疲惫表现”"
+        },
+        {
+          "term": "refractory to checkpoint blockade",
+          "meaning": "对检查点阻断耐药（无应答）",
+          "trap": "refractory 在临床肿瘤语境下专指“难治性/耐药的”"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "对标 2026 年 Nature 免疫代谢前沿机制（胞质血红素释放 → PGRMC2 核转运 → BACH2 失稳 → T 细胞终末耗竭）。此类长句把细胞亚结构定位（线粒体→胞质→核内）和多步因果装进一句，极易考出“漏步骤”或“空间位置译错”。",
+        "scoring_points": [
+          "准确译出 Rather than 的纠偏逻辑（“并非仅仅反映……，而是会促使……”）",
+          "完整保留“胞质释放（cytosolic）”与“经 PGRMC2 转运入核（shuttled into the nucleus）”两个串联环节",
+          "精准译出 terminally exhausted phenotype（终末耗竭表型）与 refractory to checkpoint blockade（对免疫检查点阻断耐药）"
+        ]
+      },
+      "zh": "肿瘤浸润 CD8+ T 细胞中的线粒体功能障碍并非仅仅反映生物能量衰退，而是会促使蛋白酶体相关的胞质调节性血红素释放；这些血红素经由 PGRMC2 转运入核，使 BACH2 失稳，并推动淋巴细胞走向对免疫检查点阻断耐药的终末耗竭表型。"
+    },
+    {
+      "id": "p_2026_02",
+      "type": "abstract",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "【2026前沿·原创模拟】个体化 mRNA 新抗原疗法联合 PD-1 阻断 III 期辅助临床试验摘要",
+      "journal_style": "2026 NEJM / The Lancet III期论著风格（原创模拟）",
+      "difficulty": 5,
+      "grammar_points": ["临床试验摘要四段式", "被动语态去腔", "临床终点规范译法", "安全性审慎表述"],
+      "en": "Although adjuvant immune checkpoint blockade reduces recurrence in high-risk resected melanoma, a substantial proportion of patients still relapse within two years. In this multicenter, randomized, phase 3 trial, patients who had undergone complete surgical resection were assigned to receive an individualized mRNA neoantigen therapy designed from tumor-specific mutations plus anti-PD-1 blockade or anti-PD-1 monotherapy. Combination treatment significantly prolonged recurrence-free and distant-metastasis-free survival, with rates of grade 3 or higher adverse events comparable to those observed with monotherapy, supporting individualized nucleic-acid immunization as a promising adjuvant strategy in precision oncology.",
+      "skeleton": [
+        {
+          "role": "背景与未满足需求",
+          "text": "Although adjuvant immune checkpoint blockade reduces recurrence ... a substantial proportion of patients still relapse within two years.",
+          "note": "典型临床论著起手：肯定现行辅助疗法价值，指出两年内复发缺口"
+        },
+        {
+          "role": "试验设计与分组",
+          "text": "In this multicenter, randomized, phase 3 trial, patients ... were assigned to receive ... or anti-PD-1 monotherapy.",
+          "note": "被动语态 were assigned to 译为“被随机分配接受……或抗 PD-1 单药治疗”"
+        },
+        {
+          "role": "主要结局与安全性量化",
+          "text": "Combination treatment significantly prolonged recurrence-free and distant-metastasis-free survival, with rates of grade 3 or higher adverse events comparable to those observed with monotherapy",
+          "note": "审慎准确传达安全性：3 级及以上不良事件发生率与单药组相当（而非声称无额外毒性）"
+        },
+        {
+          "role": "审慎临床结论",
+          "text": "supporting individualized nucleic-acid immunization as a promising adjuvant strategy in precision oncology.",
+          "note": "supporting 译作“支持……作为精准肿瘤学中前景可期的辅助治疗策略”"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "adjuvant immune checkpoint blockade",
+          "meaning": "辅助免疫检查点阻断治疗",
+          "trap": "术后预防复发称 adjuvant（辅助治疗），术前缩瘤称 neoadjuvant（新辅助治疗）"
+        },
+        {
+          "term": "complete surgical resection",
+          "meaning": "完整手术切除",
+          "trap": "临床外科强调肿瘤完全切除（R0 切除语境）"
+        },
+        {
+          "term": "distant-metastasis-free survival",
+          "meaning": "无远处转移生存期（DMFS）",
+          "trap": "切勿漏译 distant（远处），与无复发生存期 RFS 并列"
+        },
+        {
+          "term": "grade 3 or higher adverse events",
+          "meaning": "3 级及以上不良事件",
+          "trap": "临床试验安全性标准分级表述（CTCAE Grade ≥3 AEs）"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "对标 2026 年个体化 mRNA 新抗原肿瘤疫苗 III 期临床转化突破，采用顶级临床期刊常见的“背景—随机分组—主要终点与不良事件—审慎结论”四段逻辑结构，重点检验临床终点术语与安全性措辞的分寸感。",
+        "scoring_points": [
+          "准确区分 adjuvant（辅助）、resected（切除术后）、monotherapy（单药治疗）",
+          "规范译出 recurrence-free survival（无复发生存期）和 distant-metastasis-free survival（无远处转移生存期）",
+          "精确传达 with rates of grade 3 or higher adverse events comparable to...（3 级及以上不良事件发生率与单药组相当），不可夸大成“无明显毒副作用”"
+        ]
+      },
+      "zh": "尽管辅助免疫检查点阻断疗法能够降低高危切除术后黑色素瘤的复发风险，仍有相当比例的患者在两年内复发。在这项多中心、随机、III 期临床试验中，接受完整手术切除的患者被随机分配接受基于肿瘤特异性突变设计的个体化 mRNA 新抗原疗法联合抗 PD-1 阻断治疗，或仅接受抗 PD-1 单药治疗。联合治疗显著延长了无复发生存期和无远处转移生存期，且 3 级及以上不良事件发生率与单药治疗相当，支持将个体化核酸免疫治疗作为精准肿瘤学中极具前景的辅助治疗策略。"
+    },
+    {
+      "id": "p_2026_03",
+      "type": "sentence",
+      "topic": "csc_time",
+      "topic_label": "肿瘤干细胞与可塑性",
+      "title": "【2026前沿·原创模拟】限制肿瘤干性可塑性并维持前体耗竭 T 细胞的联合转化设想",
+      "journal_style": "Cell / Cancer Cell 转化肿瘤学风格（原创模拟）",
+      "difficulty": 5,
+      "grammar_points": ["原因从句前置", "定语从句与后置定语", "并列假设策略", "抽象名词动译"],
+      "en": "Because selective depletion of differentiated cancer cells can inadvertently vacate microenvironmental niches that favor plastic stem-like clones expressing inhibitory ligands, emerging translational hypotheses propose restricting malignant lineage plasticity while concurrently preserving progenitor-exhausted T cells within the tumor bed.",
+      "skeleton": [
+        {
+          "role": "原因从句",
+          "text": "Because selective depletion of differentiated cancer cells can inadvertently vacate microenvironmental niches",
+          "note": "抽象名词 depletion 动译为“选择性清除”，vacate niches 译作“腾出微环境生态位”"
+        },
+        {
+          "role": "定语从句 + 现在分词后置定语",
+          "text": "that favor plastic stem-like clones expressing inhibitory ligands",
+          "note": "favor 在肿瘤演化语境中译为“有利于……（获得选择优势）”"
+        },
+        {
+          "role": "主句核心假设",
+          "text": "emerging translational hypotheses propose restricting malignant lineage plasticity",
+          "note": "准确保留 hypotheses propose（新兴转化假说提出），不把研究设想拔高为既定临床定论"
+        },
+        {
+          "role": "并行协同状语",
+          "text": "while concurrently preserving progenitor-exhausted T cells within the tumor bed",
+          "note": "while concurrently 体现联合干预思路；tumor bed 专译“瘤床”"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "microenvironmental niches",
+          "meaning": "微环境生态位",
+          "trap": "niche 在干细胞与肿瘤生物学中专译“生态位”，忌译作“利基/壁龛”"
+        },
+        {
+          "term": "inhibitory ligands",
+          "meaning": "抑制性配体",
+          "trap": "免疫调控语境下指抑制免疫细胞活化的表面配体（如 PD-L1 等）"
+        },
+        {
+          "term": "lineage plasticity",
+          "meaning": "谱系可塑性",
+          "trap": "指肿瘤细胞跨谱系或干性态表型转换能力，忌直译为“血统塑料性”"
+        },
+        {
+          "term": "progenitor-exhausted T cells",
+          "meaning": "前体耗竭 T 细胞（Tpex）",
+          "trap": "肿瘤免疫高频亚群名称，切忌字面错译为“祖先疲惫细胞”"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "聚焦肿瘤干细胞可塑性与免疫微环境协同干预的前沿转化假说。句中同时嵌入“因果生态位竞争 + 分词后置定语 + 审慎科研措辞（hypotheses propose）”，检验考生能否准确守住证据边界而不擅自拔高语气。",
+        "scoring_points": [
+          "准确译出 vacate microenvironmental niches（腾出微环境生态位）与 favor（有利于……获得扩增优势）",
+          "忠实保留 emerging translational hypotheses propose（新兴转化假说提出），不曲解为已经临床证实",
+          "规范译出 lineage plasticity（谱系可塑性）、progenitor-exhausted T cells（前体耗竭 T 细胞）与 tumor bed（瘤床）"
+        ]
+      },
+      "zh": "由于选择性清除已分化的癌细胞可能在无意中腾出微环境生态位，进而有利于表达抑制性配体的可塑性干性样克隆获得扩增优势，新兴转化假说提出应限制恶性细胞的谱系可塑性，同时保留瘤床内的前体耗竭 T 细胞。"
+    },
+    {
+      "id": "p_2026_04",
+      "type": "sentence",
+      "topic": "tumor_immuno",
+      "topic_label": "肿瘤免疫与微环境",
+      "title": "【2026前沿·原创模拟】成熟三级淋巴结构与免疫治疗临床获益的预测关联",
+      "journal_style": "Nature Medicine / Immunity 空间多组学风格（原创模拟）",
+      "difficulty": 4,
+      "grammar_points": ["not merely...but rather 强调对比", "复杂抽象主语", "区分关联与因果", "多组学术语"],
+      "en": "Spatial multi-omics studies across several solid tumor cohorts suggest that not merely the bulk density of infiltrating lymphocytes, but rather the presence of mature tertiary lymphoid structures alongside organized antigen-presenting niches, more closely associates with durable clinical benefit from immune checkpoint inhibition.",
+      "skeleton": [
+        {
+          "role": "主句导引",
+          "text": "Spatial multi-omics studies across several solid tumor cohorts suggest that...",
+          "note": "准确保留 across several solid tumor cohorts（多项实体瘤队列）与 suggest（提示）的审慎范围"
+        },
+        {
+          "role": "并列对比主语",
+          "text": "not merely the bulk density of infiltrating lymphocytes, but rather the presence of mature tertiary lymphoid structures alongside organized antigen-presenting niches",
+          "note": "not merely A, but rather B 结构，译作“与其说是 A，不如说是 B”或“并非仅仅是 A，而是 B”"
+        },
+        {
+          "role": "谓语与临床终点",
+          "text": "more closely associates with durable clinical benefit from immune checkpoint inhibition",
+          "note": "more closely associates with 必须译作“更密切相关”，切忌擅自拔高成“决定”或“导致”！"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "Spatial multi-omics",
+          "meaning": "空间多组学",
+          "trap": "在保留组织原位空间坐标的前提下整合多维度组学信息"
+        },
+        {
+          "term": "bulk density",
+          "meaning": "总体密度（非空间分辨计数）",
+          "trap": "bulk 在单细胞/空间组学中与空间结构特征相对，译作“总体/混合水平”"
+        },
+        {
+          "term": "mature tertiary lymphoid structures",
+          "meaning": "成熟三级淋巴结构（成熟 TLS）",
+          "trap": "区分成熟 TLS（含生发中心）与早期淋巴聚集体"
+        },
+        {
+          "term": "durable clinical benefit",
+          "meaning": "持久临床获益",
+          "trap": "免疫治疗疗效评估常用指标"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "空间多组学与成熟三级淋巴结构（TLS）是近三年肿瘤免疫转化研究的核心议题。本题专门考察“长跨度 not merely A, but rather B”对比语序，以及医学翻译铁律：忠实区分 `associates with`（相关）与因果词 `determines`（决定）。",
+        "scoring_points": [
+          "流畅重组 not merely... but rather... 对比结构，避免中译文主语过长失衡",
+          "严格将 associates with 译为“密切相关”，严禁过度解读为“决定”",
+          "精准译出 bulk density（总体密度）、mature tertiary lymphoid structures（成熟三级淋巴结构）与 durable clinical benefit（持久临床获益）"
+        ]
+      },
+      "zh": "多项实体瘤队列的空间多组学研究提示，与免疫检查点抑制剂持久临床获益更为密切相关的，并非仅仅是浸润淋巴细胞的总体密度，而是成熟三级淋巴结构的存在及其伴随的有序抗原提呈生态位。"
+    },
+    {
+      "id": "p_2026_05",
+      "type": "sentence",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "【2026前沿·原创模拟】多靶点肠促胰岛素激动剂部分经由非减重途径发挥心肾保护",
+      "journal_style": "NEJM / Nature Medicine 临床代谢转化风格（原创模拟）",
+      "difficulty": 4,
+      "grammar_points": ["Beyond 递进介词短语", "过去分词后置定语", "程度限定词精准拿捏", "复合医学构词"],
+      "en": "Beyond achieving substantial reductions in body weight, multi-receptor incretin agonists confer cardiorenal protection through pathways only partially mediated by glycemic control or adiposity loss, suggesting additional contributions from attenuated vascular inflammation and reduced maladaptive tissue fibrosis.",
+      "skeleton": [
+        {
+          "role": "递进范围状语",
+          "text": "Beyond achieving substantial reductions in body weight",
+          "note": "Beyond 译作“除了实现显著的体重减轻外”"
+        },
+        {
+          "role": "主句主干",
+          "text": "multi-receptor incretin agonists confer cardiorenal protection through pathways",
+          "note": "confer protection 译作“带来/赋予心肾保护作用”"
+        },
+        {
+          "role": "过去分词后置定语（程度限定）",
+          "text": "only partially mediated by glycemic control or adiposity loss",
+          "note": "核心分寸：only partially mediated 意为“仅部分由血糖控制或脂肪减少介导”，即既有减重介导也有额外机制，不能误译成“完全独立于减重”"
+        },
+        {
+          "role": "现在分词推断结论",
+          "text": "suggesting additional contributions from attenuated vascular inflammation and reduced maladaptive tissue fibrosis",
+          "note": "suggesting additional contributions 译作“提示血管炎症减轻与适应不良性组织纤维化减少亦发挥了额外贡献”"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "incretin agonists",
+          "meaning": "肠促胰岛素受体激动剂",
+          "trap": "代谢与心肾内分泌领域高频机制类称，不绑定具体商品名"
+        },
+        {
+          "term": "cardiorenal protection",
+          "meaning": "心肾保护作用",
+          "trap": "复合医学构词 cardio-（心）+ ren-（肾）"
+        },
+        {
+          "term": "glycemic control",
+          "meaning": "血糖控制",
+          "trap": "词根 glyc-（糖）+ -emia（血）"
+        },
+        {
+          "term": "maladaptive tissue fibrosis",
+          "meaning": "适应不良性组织纤维化",
+          "trap": "临床病理高频修饰词 maladaptive，译作“适应不良性/代偿失调性”"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "代谢受体激动剂的心肾获益中介机制（有多少来自减重、有多少来自直接抗炎抗纤维化）是近三年内分泌与心血管顶刊讨论热点。本题核心测试 `only partially mediated by` 与 `additional contributions` 的严密逻辑对应，防止译文走向绝对化。",
+        "scoring_points": [
+          "准确翻出 Beyond... 的递进层次（“除了……之外，还……”）",
+          "严守 only partially mediated by（仅部分由……介导）的语义分寸，不夸大成“完全与减重无关”",
+          "准确译出 cardiorenal protection（心肾保护）、attenuated vascular inflammation（减轻的血管炎症）与 maladaptive tissue fibrosis（适应不良性组织纤维化）"
+        ]
+      },
+      "zh": "除了实现显著的减重效果外，多靶点肠促胰岛素受体激动剂还通过仅部分由血糖控制或脂肪减少所介导的途径发挥心肾保护作用，这提示血管炎症的减轻以及适应不良性组织纤维化的减少同样提供了额外贡献。"
+    },
+    {
+      "id": "p_2026_06",
+      "type": "abstract",
+      "topic": "clinical_general",
+      "topic_label": "NEJM/Lancet 临床综合",
+      "title": "【2026前沿·原创模拟】临床医学基础大模型跨中心外部验证与前瞻循证评价",
+      "journal_style": "The Lancet Digital Health / JAMA 社论风格（原创模拟）",
+      "difficulty": 4,
+      "grammar_points": ["长定语拆译", "让步转折 whereas", "医疗循证专业术语", "抽象名词转化"],
+      "en": "Foundation models trained on multimodal pathology slides and electronic health records can approach expert-level diagnostic accuracy on selected retrospective benchmark tasks, yet their clinical utility remains constrained by spectrum bias and silent performance drift across diverse hospital workflows. Whereas algorithmic audits typically emphasize area-under-the-curve metrics in curated cohorts, prospective randomized evaluations embedded within routine care are indispensable to verify whether decision support genuinely improves patient outcomes rather than merely accelerating clinician alert fatigue.",
+      "skeleton": [
+        {
+          "role": "现状与转折痛点",
+          "text": "Foundation models ... can approach expert-level diagnostic accuracy on selected retrospective benchmark tasks, yet their clinical utility remains constrained by spectrum bias and silent performance drift...",
+          "note": "注意限定词 selected retrospective benchmark tasks（特定回顾性基准任务），后接 yet 引出真实世界落差"
+        },
+        {
+          "role": "对比让步从句",
+          "text": "Whereas algorithmic audits typically emphasize area-under-the-curve metrics in curated cohorts",
+          "note": "Whereas 译作“尽管/反观”，curated cohorts 译作“经筛选整理的队列”"
+        },
+        {
+          "role": "主句核心主张",
+          "text": "prospective randomized evaluations embedded within routine care are indispensable to verify whether...",
+          "note": "嵌入常规临床诊疗的前瞻性随机评估不可或缺"
+        },
+        {
+          "role": "宾语从句对比",
+          "text": "whether decision support genuinely improves patient outcomes rather than merely accelerating clinician alert fatigue",
+          "note": "对比临床真实获益（patient outcomes）与负面负担（clinician alert fatigue）"
+        }
+      ],
+      "key_terms": [
+        {
+          "term": "retrospective benchmark tasks",
+          "meaning": "回顾性基准任务",
+          "trap": "与 prospective（前瞻性）严格对应，且须保留 selected（特定的）范围限定"
+        },
+        {
+          "term": "spectrum bias",
+          "meaning": "疾病谱偏倚",
+          "trap": "临床流行病学专业术语，不可误译作“光谱偏差”"
+        },
+        {
+          "term": "silent performance drift",
+          "meaning": "隐匿性性能漂移",
+          "trap": "医学人工智能在跨中心实际部署中的关键风险表述"
+        },
+        {
+          "term": "clinician alert fatigue",
+          "meaning": "临床医生警报疲劳",
+          "trap": "临床信息学与医疗安全高频专词"
+        }
+      ],
+      "examiner_lens": {
+        "why_selected": "医学人工智能评估已从回顾性指标转向多中心外部验证与前瞻性临床试验（如 DECIDE-AI 等规范框架）。本段兼具临床流行病学专词（spectrum bias / curated cohorts / prospective randomized evaluations）与典型学术转折结构，适合作为英译中与学术评论写作双料精读素材。",
+        "scoring_points": [
+          "保留 selected retrospective benchmark tasks（特定回顾性基准任务）的限定边界",
+          "准确译出 spectrum bias（疾病谱偏倚，非“光谱偏差”）和 curated cohorts（经筛选整理的队列）",
+          "流畅处理 Whereas 对比句，并准确传达 clinician alert fatigue（临床医生警报疲劳）与 patient outcomes（患者结局）"
+        ]
+      },
+      "zh": "基于多模态病理切片与电子病历训练的基础模型，在特定回顾性基准任务上可接近专家级诊断准确度，但在不同医院工作流程中，其临床实用价值仍受限于疾病谱偏倚及隐匿性性能漂移。尽管算法审计往往侧重于经筛选队列中的曲线下面积指标，但嵌入常规临床诊疗的前瞻性随机评估依然不可或缺，唯有如此才能验证决策支持系统究竟是真正改善了患者结局，还是仅仅加剧了临床医生的警报疲劳。"
+    }
+  ]
+}

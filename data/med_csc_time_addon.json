@@ -1,0 +1,4299 @@
+{
+  "meta": {
+    "name": "复旦考博专精增补·肿瘤干细胞与免疫微环境",
+    "version": "1.0.0",
+    "word_count": 100
+  },
+  "categories": [
+    {
+      "id": "csc_plasticity",
+      "label": "肿瘤干细胞与可塑性",
+      "desc": "肿瘤干性、细胞可塑性、休眠耐药、细胞死亡与微环境生态位"
+    },
+    {
+      "id": "tumor_immunity",
+      "label": "肿瘤免疫与微环境",
+      "desc": "T细胞耗竭、抗原提呈、免疫逃逸、髓系极化与三级淋巴结构"
+    }
+  ],
+  "morphemes": [
+    {
+      "id": "m_pluri",
+      "affix": "pluri-",
+      "type": "prefix",
+      "meaning": "多种，多个",
+      "origin": "Latin plures",
+      "note": "pluripotency 指多能性，分化潜能涵盖三个胚层。不要与限于若干相关谱系的 multipotency 混用。"
+    },
+    {
+      "id": "m_trans",
+      "affix": "trans-",
+      "type": "prefix",
+      "meaning": "跨越，转变",
+      "origin": "Latin trans",
+      "note": "transdifferentiation 强调跨细胞类型的转换。transcription 和 translation 分别是转录和翻译。"
+    },
+    {
+      "id": "m_auto",
+      "affix": "auto-",
+      "type": "prefix",
+      "meaning": "自身，自己",
+      "origin": "Greek autos",
+      "note": "autophagy 指细胞降解自身成分的过程，autoimmunity 指针对自身抗原的免疫应答。先找清动作的对象。"
+    },
+    {
+      "id": "m_xeno",
+      "affix": "xeno-",
+      "type": "prefix",
+      "meaning": "异种的，外来的",
+      "origin": "Greek xenos",
+      "note": "xenograft 的供者与受者分属不同物种。同一物种内遗传背景不同的个体之间移植称为 allograft。"
+    },
+    {
+      "id": "m_ortho",
+      "affix": "ortho-",
+      "type": "prefix",
+      "meaning": "正，直，正常位置",
+      "origin": "Greek orthos",
+      "note": "orthotopic 指移植部位与组织来源在解剖上相对应。orthopnea 中则取直立之义，译作端坐呼吸。"
+    },
+    {
+      "id": "m_epi",
+      "affix": "epi-",
+      "type": "prefix",
+      "meaning": "在……之上，附于",
+      "origin": "Greek epi",
+      "note": "epitope 译作抗原表位。epigenetic 有固定译名“表观遗传的”，此处不表示位于细胞表面。"
+    },
+    {
+      "id": "m_hetero",
+      "affix": "hetero-",
+      "type": "prefix",
+      "meaning": "不同，异质",
+      "origin": "Greek heteros",
+      "note": "heterogeneity 关注组分之间的差异。heterotopic 关注移植部位与原组织位置不同。"
+    },
+    {
+      "id": "m_micro",
+      "affix": "micro-",
+      "type": "prefix",
+      "meaning": "微小，局部",
+      "origin": "Greek mikros",
+      "note": "microenvironment 指细胞所处的局部环境。micrometastasis 指微转移灶，具体大小界限依肿瘤分期标准而定。"
+    },
+    {
+      "id": "m_intra",
+      "affix": "intra-",
+      "type": "prefix",
+      "meaning": "在……内，向内",
+      "origin": "Latin intra",
+      "note": "intratumoral 指肿瘤内部，intravasation 强调细胞进入脉管腔的过程。注意区分表示“之间”的 inter-。"
+    },
+    {
+      "id": "m_extra",
+      "affix": "extra-",
+      "type": "prefix",
+      "meaning": "在……外，向外",
+      "origin": "Latin extra",
+      "note": "extracellular 表示细胞外，extravasation 表示从脉管腔向外移出。两者分别描述位置和方向。"
+    },
+    {
+      "id": "m_sub",
+      "affix": "sub-",
+      "type": "prefix",
+      "meaning": "下级，次级，某一部分",
+      "origin": "Latin sub",
+      "note": "subclonal mutation 只存在于部分肿瘤细胞中。sub- 在此标明克隆层级，不能据此判断突变的功能强弱。"
+    },
+    {
+      "id": "m_chemo",
+      "affix": "chemo-",
+      "type": "root",
+      "meaning": "化学物质，化学作用",
+      "origin": "New Latin chemia",
+      "note": "chemotaxis 指沿化学梯度定向迁移，chemoresistance 在肿瘤治疗中指化疗耐药。并非所有 chemo- 都译作化疗。"
+    },
+    {
+      "id": "m_phago",
+      "affix": "phago-",
+      "type": "root",
+      "meaning": "吞食，吞噬",
+      "origin": "Greek phagein",
+      "note": "phagocytosis 指吞噬作用，phagocyte 指吞噬细胞。识别词尾即可分清过程与执行这一过程的细胞。"
+    },
+    {
+      "id": "m_myelo",
+      "affix": "myelo-",
+      "type": "root",
+      "meaning": "骨髓，脊髓",
+      "origin": "Greek myelos",
+      "note": "myeloid 在造血与肿瘤免疫中译为髓系的。myelitis 中的 myel- 则指脊髓。"
+    },
+    {
+      "id": "m_fibro",
+      "affix": "fibro-",
+      "type": "root",
+      "meaning": "纤维，纤维组织",
+      "origin": "Latin fibra",
+      "note": "fibroblast 是成纤维细胞，fibrosis 是纤维化。前者是细胞类型，后者是组织改变。"
+    },
+    {
+      "id": "m_ptosis",
+      "affix": "-ptosis",
+      "type": "suffix",
+      "meaning": "下垂，脱落，特定细胞死亡过程",
+      "origin": "Greek ptosis",
+      "note": "本义为下落。apoptosis、pyroptosis 和 ferroptosis 分别译为凋亡、焦亡和铁死亡，不能把共同词尾都译作凋亡。"
+    },
+    {
+      "id": "m_phagy",
+      "affix": "-phagy",
+      "type": "suffix",
+      "meaning": "摄食，吞噬，降解",
+      "origin": "Greek phagein",
+      "note": "autophagy 指自噬，mitophagy 特指线粒体自噬。与表示进食或吞咽的 -phagia 分开记忆。"
+    },
+    {
+      "id": "m_oid",
+      "affix": "-oid",
+      "type": "suffix",
+      "meaning": "像……的，与……相关的",
+      "origin": "Greek -oeides",
+      "note": "organoid 作名词译为类器官。myeloid 和 lymphoid 常作形容词，分别译为髓系的和淋巴系的。"
+    }
+  ],
+  "words": [
+    {
+      "id": "w_stemness",
+      "word": "stemness",
+      "ipa": "/ˈstɛmnəs/",
+      "pos": "n.",
+      "cn": "干性（细胞自我更新并产生分化后代的能力）",
+      "exam_note": "cancer stem cell（CSC）是肿瘤干细胞，stemness 指干性。stemness score 是干性相关特征的评分，不能直接换算成肿瘤干细胞比例。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "stem",
+          "meaning": "干细胞的词基"
+        },
+        {
+          "part": "-ness",
+          "meaning": "性质或状态"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "cancer cell stemness",
+          "zh": "肿瘤细胞干性"
+        },
+        {
+          "en": "maintenance of stemness",
+          "zh": "干性的维持"
+        }
+      ],
+      "sentence_en": "Within a single tumor clone, cells can regain stemness after neighboring stem cells are lost.",
+      "sentence_zh": "同一肿瘤克隆内，部分细胞可在邻近干细胞丢失后重新获得干性。",
+      "confusables": [
+        {
+          "word": "pluripotency",
+          "diff": "多能性强调分化潜能可覆盖三个胚层，肿瘤细胞具有干性并不意味着具备这种潜能。"
+        },
+        {
+          "word": "self-renewal",
+          "diff": "自我更新指分裂后维持干细胞群体的能力，属于干性的组成部分。"
+        }
+      ]
+    },
+    {
+      "id": "w_plasticity",
+      "word": "plasticity",
+      "ipa": "/plæˈstɪsəti/",
+      "pos": "n.",
+      "cn": "可塑性（细胞改变表型或功能状态的能力，包括可逆的状态转换）",
+      "exam_note": "lineage plasticity 译“谱系可塑性”。在肿瘤学中看的是细胞能否改变身份，切忌译成“塑料性”或材料的“延展性”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "plastic-",
+          "meaning": "可塑的"
+        },
+        {
+          "part": "-ity",
+          "meaning": "性质或能力"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "lineage plasticity",
+          "zh": "谱系可塑性"
+        },
+        {
+          "en": "phenotypic plasticity",
+          "zh": "表型可塑性"
+        }
+      ],
+      "sentence_en": "Reversible switching between invasive and proliferative states illustrates how plasticity can widen the range of behaviors within a clone.",
+      "sentence_zh": "侵袭状态与增殖状态之间的可逆转换表明，可塑性可使同一克隆内的细胞表现出更多样的行为。",
+      "confusables": [
+        {
+          "word": "heterogeneity",
+          "diff": "异质性描述细胞彼此有何不同，可塑性描述同一细胞能否在不同状态间转换。"
+        },
+        {
+          "word": "reprogramming",
+          "diff": "重编程指调控程序发生重构，可塑性则指发生状态转换的潜能。"
+        }
+      ]
+    },
+    {
+      "id": "w_quiescence",
+      "word": "quiescence",
+      "ipa": "/kwiˈɛsəns/",
+      "pos": "n.",
+      "cn": "静息态（可逆的细胞周期停滞）",
+      "exam_note": "enter quiescence 译“进入静息态”，exit quiescence 译“脱离静息态”。静息细胞仍有代谢活动，勿译成“死亡”或“完全静止”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "quiesc-",
+          "meaning": "静止，休止"
+        },
+        {
+          "part": "-ence",
+          "meaning": "状态"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "cellular quiescence",
+          "zh": "细胞静息态"
+        },
+        {
+          "en": "exit from quiescence",
+          "zh": "脱离静息态"
+        }
+      ],
+      "sentence_en": "Tumor cells isolated from fresh biopsies resumed division after prolonged quiescence, distinguishing them from permanently arrested cells.",
+      "sentence_zh": "从新鲜活检标本中分离的肿瘤细胞在长期静息后恢复了分裂，这一点使其有别于永久停止分裂的细胞。",
+      "confusables": [
+        {
+          "word": "dormancy",
+          "diff": "肿瘤休眠可指整个病灶长期无净增长，静息态通常描述单个细胞的周期状态。"
+        },
+        {
+          "word": "senescence",
+          "diff": "细胞衰老常伴持久的增殖停滞，静息细胞在适宜条件下可重新进入细胞周期。"
+        }
+      ]
+    },
+    {
+      "id": "w_dormancy",
+      "word": "dormancy",
+      "ipa": "/ˈdɔːrmənsi/",
+      "pos": "n.",
+      "cn": "休眠（播散肿瘤细胞或微小病灶长期潜伏的状态）",
+      "exam_note": "tumor dormancy 译“肿瘤休眠”。若原文讨论的是病灶体积稳定，须保留细胞增殖与死亡相抵的可能，勿擅译成“所有细胞均静息”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "dorm-",
+          "meaning": "睡眠，休止"
+        },
+        {
+          "part": "-ancy",
+          "meaning": "状态"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "metastatic dormancy",
+          "zh": "转移灶休眠"
+        },
+        {
+          "en": "escape from dormancy",
+          "zh": "脱离休眠状态"
+        }
+      ],
+      "sentence_en": "Years of dormancy may separate the arrival of breast cancer cells in bone marrow from the onset of overt metastasis.",
+      "sentence_zh": "乳腺癌细胞进入骨髓后，可能经历数年休眠才形成临床可见的转移灶。",
+      "confusables": [
+        {
+          "word": "quiescence",
+          "diff": "静息是单细胞可逆地退出增殖周期。病灶处于休眠期时，部分细胞仍可分裂。"
+        }
+      ]
+    },
+    {
+      "id": "w_self_renewal",
+      "word": "self-renewal",
+      "ipa": "/ˌsɛlfrɪˈnuːəl/",
+      "pos": "n.",
+      "cn": "自我更新（分裂后产生保留干细胞特性的子细胞）",
+      "exam_note": "serial transplantation tests self-renewal 指“通过连续移植检验自我更新能力”。短期细胞数增加仅能说明扩增，不能直接译成自我更新增强。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "self-",
+          "meaning": "自身"
+        },
+        {
+          "part": "renew-",
+          "meaning": "更新"
+        },
+        {
+          "part": "-al",
+          "meaning": "动作或过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "long-term self-renewal",
+          "zh": "长期自我更新"
+        },
+        {
+          "en": "capacity for self-renewal",
+          "zh": "自我更新能力"
+        }
+      ],
+      "sentence_en": "A clone that expands rapidly during the first passage may still lack the capacity for sustained self-renewal.",
+      "sentence_zh": "一个克隆即使在初次传代时迅速扩增，也可能缺乏持续自我更新的能力。",
+      "confusables": [
+        {
+          "word": "stemness",
+          "diff": "干性涵盖自我更新和产生分化后代等特性，范围更广。"
+        },
+        {
+          "word": "differentiation",
+          "diff": "分化使子细胞获得特定谱系的功能，自我更新则使子细胞保留干细胞特性。"
+        }
+      ]
+    },
+    {
+      "id": "w_asymmetric",
+      "word": "asymmetric",
+      "ipa": "/ˌeɪsɪˈmɛtrɪk/",
+      "pos": "adj.",
+      "cn": "不对称的（分裂后两个子细胞的命运或所获组分不同）",
+      "exam_note": "asymmetric cell division 惯译“不对称分裂”。若观察指标是子细胞命运，不能据此推断两个子细胞大小不同。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "a-/an-",
+          "meaning": "无，不"
+        },
+        {
+          "part": "symmetric",
+          "meaning": "对称的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "asymmetric cell division",
+          "zh": "细胞不对称分裂"
+        },
+        {
+          "en": "asymmetric segregation of fate determinants",
+          "zh": "命运决定因子的不对称分配"
+        }
+      ],
+      "sentence_en": "After an asymmetric division, one daughter retained the capacity to initiate tumors while the other acquired markers of differentiation.",
+      "sentence_zh": "一次不对称分裂后，一个子细胞保留了成瘤起始能力，另一个则开始表达分化标志物。",
+      "confusables": [
+        {
+          "word": "symmetric",
+          "diff": "按命运分类时，对称分裂产生两个命运相同的子细胞，二者既可都自我更新，也可都走向分化。"
+        }
+      ]
+    },
+    {
+      "id": "w_symmetric",
+      "word": "symmetric",
+      "ipa": "/sɪˈmɛtrɪk/",
+      "pos": "adj.",
+      "cn": "对称的（两个子细胞具有相同命运或组分分配均等）",
+      "exam_note": "symmetric renewal 和 symmetric differentiation 都属于对称分裂。前者扩增干细胞群，后者使两个子细胞均走向分化，翻译时需保留方向。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "sym-",
+          "meaning": "共同，相同"
+        },
+        {
+          "part": "metr-",
+          "meaning": "尺度，度量"
+        },
+        {
+          "part": "-ic",
+          "meaning": "具有某种性质的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "symmetric division",
+          "zh": "对称分裂"
+        },
+        {
+          "en": "symmetric self-renewal",
+          "zh": "对称性自我更新"
+        }
+      ],
+      "sentence_en": "A shift toward symmetric division expands the stem cell pool only when both daughters retain stem cell identity.",
+      "sentence_zh": "只有两个子细胞均保留干细胞身份时，分裂方式向对称分裂转变才会扩大干细胞群。",
+      "confusables": [
+        {
+          "word": "asymmetric",
+          "diff": "按命运划分的不对称分裂产生两种不同命运的子细胞，可在维持干细胞数量的同时生成分化后代。"
+        }
+      ]
+    },
+    {
+      "id": "w_differentiation",
+      "word": "differentiation",
+      "ipa": "/ˌdɪfərɛnʃiˈeɪʃən/",
+      "pos": "n.",
+      "cn": "分化，分化程度",
+      "exam_note": "cell differentiation 指细胞分化，poor differentiation 在病理报告中译“低分化”。与 differential diagnosis 中的“鉴别”分开记。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "differentiat-",
+          "meaning": "分化，形成差异"
+        },
+        {
+          "part": "-ion",
+          "meaning": "过程或结果"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "terminal differentiation",
+          "zh": "终末分化"
+        },
+        {
+          "en": "degree of differentiation",
+          "zh": "分化程度"
+        }
+      ],
+      "sentence_en": "Along the crypt axis, differentiation was accompanied by a gradual loss of proliferative capacity and increased expression of digestive enzymes.",
+      "sentence_zh": "沿肠隐窝轴，随着细胞逐步分化，其增殖能力逐渐减弱，消化酶表达升高。",
+      "confusables": [
+        {
+          "word": "dedifferentiation",
+          "diff": "去分化强调原先已分化的细胞退回较不成熟的状态，低分化只描述观察时的形态。"
+        },
+        {
+          "word": "self-renewal",
+          "diff": "自我更新保留干细胞特性。分化使细胞获得更专门的结构或功能。"
+        }
+      ]
+    },
+    {
+      "id": "w_dedifferentiation",
+      "word": "dedifferentiation",
+      "ipa": "/ˌdiːdɪfəˌrɛnʃiˈeɪʃən/",
+      "pos": "n.",
+      "cn": "去分化（已分化细胞回到较原始的状态）",
+      "exam_note": "dedifferentiation 译“去分化”，关键在于起点已有分化。仅凭一次活检见到低分化形态，不能推断细胞经历了去分化。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "de-",
+          "meaning": "逆转，去除"
+        },
+        {
+          "part": "differentiat-",
+          "meaning": "分化"
+        },
+        {
+          "part": "-ion",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "injury-induced dedifferentiation",
+          "zh": "损伤诱导的去分化"
+        },
+        {
+          "en": "tumor cell dedifferentiation",
+          "zh": "肿瘤细胞去分化"
+        }
+      ],
+      "sentence_en": "Lineage labels retained by newly formed progenitors provided evidence of dedifferentiation among mature cells adjacent to the injury.",
+      "sentence_zh": "新生祖细胞保留了损伤区邻近成熟细胞的谱系标记，为这些成熟细胞发生去分化提供了证据。",
+      "confusables": [
+        {
+          "word": "differentiation",
+          "diff": "分化使细胞趋于特化，去分化则使已经特化的细胞回到较不成熟的状态。"
+        },
+        {
+          "word": "transdifferentiation",
+          "diff": "转分化的要点是换成另一种分化细胞类型，去分化关注成熟程度的回退。"
+        }
+      ]
+    },
+    {
+      "id": "w_transdifferentiation",
+      "word": "transdifferentiation",
+      "ipa": "/ˌtrænzdɪfəˌrɛnʃiˈeɪʃən/",
+      "pos": "n.",
+      "cn": "转分化（一种已分化细胞转变为另一种已分化细胞）",
+      "exam_note": "transdifferentiation 译“转分化”。原文若只说获得另一谱系的标志物，译文应保留“样”或“提示”等限定，避免断言谱系已经转换。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "trans-",
+          "meaning": "跨越，转变"
+        },
+        {
+          "part": "differentiat-",
+          "meaning": "分化"
+        },
+        {
+          "part": "-ion",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "direct transdifferentiation",
+          "zh": "直接转分化"
+        },
+        {
+          "en": "evidence for transdifferentiation",
+          "zh": "支持转分化的证据"
+        }
+      ],
+      "sentence_en": "Shared marker expression alone cannot distinguish transdifferentiation from the selective expansion of a rare cell population already present in the tumor.",
+      "sentence_zh": "仅凭共有标志物的表达，无法区分转分化与肿瘤中原有稀有细胞群的选择性扩增。",
+      "confusables": [
+        {
+          "word": "dedifferentiation",
+          "diff": "去分化的终点是较不成熟的细胞状态，转分化的终点则是另一种分化细胞类型。"
+        }
+      ]
+    },
+    {
+      "id": "w_pluripotency",
+      "word": "pluripotency",
+      "ipa": "/ˌplʊrɪˈpoʊtənsi/",
+      "pos": "n.",
+      "cn": "多能性（向三个胚层的细胞类型分化的潜能）",
+      "exam_note": "pluripotency 译“多能性”，totipotency 才是“全能性”。出现 pluripotency factors 时译“多能性因子”，不据此认定肿瘤细胞已具多能性。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "pluri-",
+          "meaning": "多种"
+        },
+        {
+          "part": "potency",
+          "meaning": "潜能，分化能力"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "induced pluripotency",
+          "zh": "诱导多能性"
+        },
+        {
+          "en": "pluripotency factors",
+          "zh": "多能性因子"
+        }
+      ],
+      "sentence_en": "Expression of genes associated with pluripotency in a tumor does not establish its capacity to generate derivatives of all three germ layers.",
+      "sentence_zh": "肿瘤表达多能性相关基因，尚不足以证明其具有向三个胚层的各类细胞分化的潜能。",
+      "confusables": [
+        {
+          "word": "stemness",
+          "diff": "干性可见于分化范围受限的组织干细胞，多能性对可形成的细胞类型有更广的要求。"
+        }
+      ]
+    },
+    {
+      "id": "w_lineage",
+      "word": "lineage",
+      "ipa": "/ˈlɪniɪdʒ/",
+      "pos": "n.",
+      "cn": "细胞谱系，细胞世系",
+      "exam_note": "lineage tracing 译“谱系追踪”，用于追溯细胞及其后代。lineage commitment 指谱系定向，强调细胞分化方向受到限定，勿将 commitment 直译成“承诺”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "line",
+          "meaning": "世系，传承线索"
+        },
+        {
+          "part": "-age",
+          "meaning": "集合，整体"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "lineage tracing",
+          "zh": "谱系追踪"
+        },
+        {
+          "en": "lineage commitment",
+          "zh": "谱系定向"
+        }
+      ],
+      "sentence_en": "By tracing the lineage of individual stem cells, researchers could distinguish persistent clones from those lost during tissue renewal.",
+      "sentence_zh": "追踪单个干细胞的谱系，有助于研究者区分持续存在的克隆与在组织更新过程中消失的克隆。",
+      "confusables": [
+        {
+          "word": "clonal",
+          "diff": "clonal 强调共同的克隆起源。lineage 还可按发育方向划分，例如髓系可包含多个克隆。"
+        },
+        {
+          "word": "compartment",
+          "diff": "区室可按位置或功能划分，同一空间区室内可含多个不同谱系的细胞。"
+        }
+      ]
+    },
+    {
+      "id": "w_clonal",
+      "word": "clonal",
+      "ipa": "/ˈkloʊnəl/",
+      "pos": "adj.",
+      "cn": "克隆的，源于同一祖细胞的",
+      "exam_note": "clonal expansion 指克隆扩增。肿瘤测序中 clonal mutation 通常指推定见于样本内全部肿瘤细胞的突变，不能把分母换成全部有核细胞。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "clon-",
+          "meaning": "克隆，同源细胞群"
+        },
+        {
+          "part": "-al",
+          "meaning": "与……有关的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "clonal evolution",
+          "zh": "克隆演化"
+        },
+        {
+          "en": "clonal expansion",
+          "zh": "克隆扩增"
+        }
+      ],
+      "sentence_en": "Serial biopsies revealed clonal replacement during therapy even when the total tumor burden remained largely unchanged.",
+      "sentence_zh": "多次活检显示，即使肿瘤总负荷基本不变，治疗期间仍可发生克隆更替。",
+      "confusables": [
+        {
+          "word": "subclonal",
+          "diff": "亚克隆性突变只见于部分肿瘤细胞，克隆性突变则推定由所分析的肿瘤细胞共同携带。"
+        },
+        {
+          "word": "lineage",
+          "diff": "谱系描述细胞的发育或亲缘关系，一个克隆的后代可走向多种分化谱系。"
+        }
+      ]
+    },
+    {
+      "id": "w_subclonal",
+      "word": "subclonal",
+      "ipa": "/ˌsʌbˈkloʊnəl/",
+      "pos": "adj.",
+      "cn": "亚克隆的，仅见于部分肿瘤细胞的",
+      "exam_note": "subclonal variant 译“亚克隆变异”。变异等位基因频率低还可能与肿瘤纯度或拷贝数有关，勿把低频直接等同于亚克隆性。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "sub-",
+          "meaning": "次级，子群"
+        },
+        {
+          "part": "clon-",
+          "meaning": "克隆"
+        },
+        {
+          "part": "-al",
+          "meaning": "与……有关的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "subclonal mutation",
+          "zh": "亚克隆突变"
+        },
+        {
+          "en": "subclonal architecture",
+          "zh": "亚克隆组成及结构"
+        }
+      ],
+      "sentence_en": "A mutation that was subclonal in the primary tumor was present in nearly every cancer cell in the metastasis.",
+      "sentence_zh": "原发灶中的一处亚克隆突变在转移灶中几乎所有癌细胞内均可检出。",
+      "confusables": [
+        {
+          "word": "clonal",
+          "diff": "克隆性描述所考察细胞群共有的变异，判读时要指明所取病灶及采样时间。"
+        }
+      ]
+    },
+    {
+      "id": "w_heterogeneity",
+      "word": "heterogeneity",
+      "ipa": "/ˌhɛtəroʊdʒəˈneɪəti/",
+      "pos": "n.",
+      "cn": "异质性（组成、状态或功能上的差异）",
+      "exam_note": "intratumoral heterogeneity 是瘤内异质性，intertumoral heterogeneity 是肿瘤间异质性。翻译时先看差异发生在同一病灶内部还是不同肿瘤之间。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "hetero-",
+          "meaning": "不同"
+        },
+        {
+          "part": "gene-",
+          "meaning": "种类，来源"
+        },
+        {
+          "part": "-ity",
+          "meaning": "性质"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "intratumoral heterogeneity",
+          "zh": "瘤内异质性"
+        },
+        {
+          "en": "spatial heterogeneity",
+          "zh": "空间异质性"
+        }
+      ],
+      "sentence_en": "Sampling only the tumor core can obscure regional heterogeneity in cell states along the invasive margin.",
+      "sentence_zh": "仅对肿瘤中心取样，可能掩盖浸润前沿各区域之间细胞状态的差异。",
+      "confusables": [
+        {
+          "word": "plasticity",
+          "diff": "可塑性需要关注状态转换的能力。即使每种细胞状态都很稳定，多种状态并存也会呈现异质性。"
+        }
+      ]
+    },
+    {
+      "id": "w_epithelial",
+      "word": "epithelial",
+      "ipa": "/ˌɛpɪˈθiːliəl/",
+      "pos": "adj.",
+      "cn": "上皮的，上皮细胞的",
+      "exam_note": "epithelial-to-mesenchymal transition（EMT）是上皮向间质转化。partial EMT 指部分上皮特征仍保留，不能漏译 partial。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "epitheli-",
+          "meaning": "上皮"
+        },
+        {
+          "part": "-al",
+          "meaning": "与……有关的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "epithelial identity",
+          "zh": "上皮细胞身份"
+        },
+        {
+          "en": "loss of epithelial polarity",
+          "zh": "上皮细胞极性丧失"
+        }
+      ],
+      "sentence_en": "Groups of invading carcinoma cells can retain epithelial junctions as they move collectively through the surrounding stroma.",
+      "sentence_zh": "癌细胞群在周围间质中集体迁移、向外浸润时，仍可保留上皮细胞间连接。",
+      "confusables": [
+        {
+          "word": "mesenchymal",
+          "diff": "间质样特征常包括运动能力增强，上皮特征则常涉及极性和细胞间连接。二者可在同一细胞中并存。"
+        }
+      ]
+    },
+    {
+      "id": "w_mesenchymal",
+      "word": "mesenchymal",
+      "ipa": "/mɛˈzɛŋkɪməl/",
+      "pos": "adj.",
+      "cn": "间质的，间充质的，呈间质表型的",
+      "exam_note": "mesenchymal stem cell 译“间充质干细胞”。mesenchymal-to-epithelial transition（MET）译“间质向上皮转化”，方向与 EMT 相反。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "mesenchym-",
+          "meaning": "间充质"
+        },
+        {
+          "part": "-al",
+          "meaning": "与……有关的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "mesenchymal phenotype",
+          "zh": "间质表型"
+        },
+        {
+          "en": "mesenchymal stem cell",
+          "zh": "间充质干细胞"
+        }
+      ],
+      "sentence_en": "Some disseminated carcinoma cells shed mesenchymal features as they rebuild epithelial structures at distant sites.",
+      "sentence_zh": "部分播散的癌细胞在远处重建上皮结构的过程中逐渐丧失间质特征。",
+      "confusables": [
+        {
+          "word": "epithelial",
+          "diff": "上皮表型强调细胞间连接和极性。癌细胞获得间质样表型后，其上皮来源并未改变。"
+        }
+      ]
+    },
+    {
+      "id": "w_niche",
+      "word": "niche",
+      "ipa": "/niːʃ/",
+      "pos": "n.",
+      "cn": "生态位，微环境龛（维持特定细胞状态的局部微环境）",
+      "exam_note": "stem cell niche 译“干细胞生态位”或“干细胞龛”，勿译成“壁龛”或“小众市场”。pre-metastatic niche 中的 pre- 指肿瘤细胞到达之前。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "niche",
+          "meaning": "生态位（独立词基）"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "perivascular niche",
+          "zh": "血管周围生态位"
+        },
+        {
+          "en": "pre-metastatic niche",
+          "zh": "转移前生态位"
+        }
+      ],
+      "sentence_en": "Signals from the primary tumor can reshape a distant tissue niche before disseminated cancer cells arrive.",
+      "sentence_zh": "在播散的癌细胞到达之前，原发肿瘤释放的信号即可重塑远处组织的生态位。",
+      "confusables": [
+        {
+          "word": "microenvironment",
+          "diff": "微环境泛指局部环境，生态位着重说明其中哪些条件支持某类细胞生存或维持特定状态。"
+        }
+      ]
+    },
+    {
+      "id": "w_microenvironment",
+      "word": "microenvironment",
+      "ipa": "/ˌmaɪkroʊɪnˈvaɪrənmənt/",
+      "pos": "n.",
+      "cn": "微环境（细胞周围的局部生物、化学与物理环境）",
+      "exam_note": "tumor microenvironment（TME）涵盖局部细胞、基质及理化因素。tumor immune microenvironment（TIME）特指肿瘤免疫微环境，须译出 immune。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "micro-",
+          "meaning": "局部，微小"
+        },
+        {
+          "part": "environment",
+          "meaning": "环境"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "tumor immune microenvironment",
+          "zh": "肿瘤免疫微环境"
+        },
+        {
+          "en": "immunosuppressive microenvironment",
+          "zh": "免疫抑制性微环境"
+        }
+      ],
+      "sentence_en": "Oxygen gradients within the tumor microenvironment expose genetically similar cells to markedly different metabolic constraints.",
+      "sentence_zh": "肿瘤微环境中的氧浓度梯度使遗传背景相近的细胞面临截然不同的代谢限制。",
+      "confusables": [
+        {
+          "word": "niche",
+          "diff": "生态位围绕某一类细胞及其局部支持条件来界定，同一肿瘤微环境中可存在多个生态位。"
+        },
+        {
+          "word": "stroma",
+          "diff": "肿瘤间质主要指支持性组织，微环境还包括氧分压、酸碱度及可溶性信号等因素。"
+        }
+      ]
+    },
+    {
+      "id": "w_stroma",
+      "word": "stroma",
+      "ipa": "/ˈstroʊmə/",
+      "pos": "n.",
+      "cn": "间质，支持性基质（包括间质细胞与细胞外基质）",
+      "exam_note": "tumor stroma 常译“肿瘤间质”，与肿瘤实质相对。若原文说 T cells in the stroma，应译“间质内的 T 细胞”，切勿把整个间质缩成细胞外基质。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "stroma",
+          "meaning": "支持性组织（独立词基）"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "tumor stroma",
+          "zh": "肿瘤间质"
+        },
+        {
+          "en": "fibrous stroma",
+          "zh": "纤维性间质"
+        }
+      ],
+      "sentence_en": "Although lymphocytes were abundant in the surrounding stroma, few penetrated the epithelial nests of the carcinoma.",
+      "sentence_zh": "尽管周围间质中淋巴细胞丰富，进入癌巢的淋巴细胞却很少。",
+      "confusables": [
+        {
+          "word": "matrix",
+          "diff": "细胞外基质指胶原、蛋白聚糖等构成的非细胞性网络，间质还含有细胞。"
+        },
+        {
+          "word": "microenvironment",
+          "diff": "微环境还涉及可溶性介质和理化条件，间质强调组织学上的支持成分。"
+        },
+        {
+          "word": "fibroblast",
+          "diff": "成纤维细胞是间质中的一类细胞，不能用它指代全部间质。"
+        }
+      ]
+    },
+    {
+      "id": "w_matrix",
+      "word": "matrix",
+      "ipa": "/ˈmeɪtrɪks/",
+      "pos": "n.",
+      "cn": "基质，矩阵",
+      "exam_note": "extracellular matrix（ECM）译“细胞外基质”，gene expression matrix 译“基因表达矩阵”。前者描述组织成分，后者的行列对应基因和样本或细胞。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "matrix",
+          "meaning": "基质，矩阵（独立词基）"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "extracellular matrix",
+          "zh": "细胞外基质"
+        },
+        {
+          "en": "matrix deposition",
+          "zh": "基质沉积"
+        }
+      ],
+      "sentence_en": "The orientation of collagen fibers in the extracellular matrix can constrain the paths available to migrating tumor cells.",
+      "sentence_zh": "细胞外基质中胶原纤维的排列方向可限制肿瘤细胞的迁移路径。",
+      "confusables": [
+        {
+          "word": "stroma",
+          "diff": "间质同时包含细胞和细胞外基质。病理切片中的间质面积不能直接当作胶原等基质成分的含量。"
+        },
+        {
+          "word": "remodeling",
+          "diff": "matrix 指基质本身，remodeling 指其组成或结构发生改变的过程。"
+        }
+      ]
+    },
+    {
+      "id": "w_fibroblast",
+      "word": "fibroblast",
+      "ipa": "/ˈfaɪbrəˌblæst/",
+      "pos": "n.",
+      "cn": "成纤维细胞",
+      "exam_note": "cancer-associated fibroblast（CAF）译“肿瘤相关成纤维细胞”。associated 说明所处环境，不表示细胞本身已经癌变，也未指定其促癌或抑癌作用。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "fibro-",
+          "meaning": "纤维"
+        },
+        {
+          "part": "-blast",
+          "meaning": "形成组织成分的细胞"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "cancer-associated fibroblast",
+          "zh": "肿瘤相关成纤维细胞"
+        },
+        {
+          "en": "fibroblast activation",
+          "zh": "成纤维细胞活化"
+        }
+      ],
+      "sentence_en": "Distinct fibroblast populations occupy the invasive margin and the tumor core, where they interact with different immune cell subsets.",
+      "sentence_zh": "不同的成纤维细胞群分别分布于浸润前沿和肿瘤中心，并在各自区域与不同的免疫细胞亚群相互作用。",
+      "confusables": [
+        {
+          "word": "stroma",
+          "diff": "间质是由细胞和细胞外成分共同构成的组织。成纤维细胞可合成和重塑其中的基质。"
+        }
+      ]
+    },
+    {
+      "id": "w_remodeling",
+      "word": "remodeling",
+      "ipa": "/ˌriːˈmɑːdəlɪŋ/",
+      "pos": "n.",
+      "cn": "重塑（既有结构或组成的动态改变）",
+      "exam_note": "matrix remodeling 译“基质重塑”，可涉及沉积、降解和重新排列。chromatin remodeling 译“染色质重塑”，不能按 model 的常用义译成“重新建模”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "re-",
+          "meaning": "重新"
+        },
+        {
+          "part": "model-",
+          "meaning": "塑形"
+        },
+        {
+          "part": "-ing",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "matrix remodeling",
+          "zh": "基质重塑"
+        },
+        {
+          "en": "vascular remodeling",
+          "zh": "血管重塑"
+        }
+      ],
+      "sentence_en": "Collagen fibers became aligned during stromal remodeling despite little change in the total amount of collagen.",
+      "sentence_zh": "间质重塑过程中，胶原总量变化很小，胶原纤维却逐渐呈定向排列。",
+      "confusables": [
+        {
+          "word": "matrix",
+          "diff": "基质是被重塑的对象。即便基质总量不变，其空间结构也可发生重塑。"
+        },
+        {
+          "word": "stiffness",
+          "diff": "刚度是力学性质，重塑是结构变化的过程，重塑后的组织未必变硬。"
+        }
+      ]
+    },
+    {
+      "id": "w_stiffness",
+      "word": "stiffness",
+      "ipa": "/ˈstɪfnəs/",
+      "pos": "n.",
+      "cn": "刚度，硬度（抵抗形变的程度）",
+      "exam_note": "matrix stiffness 在生物力学中常译“基质刚度”，组织弹性成像中也常译“硬度”。勿套用关节症状中的“僵硬”，也勿直接换成胶原含量。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "stiff-",
+          "meaning": "不易变形的"
+        },
+        {
+          "part": "-ness",
+          "meaning": "性质"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "matrix stiffness",
+          "zh": "基质刚度"
+        },
+        {
+          "en": "tissue stiffness",
+          "zh": "组织硬度"
+        }
+      ],
+      "sentence_en": "At comparable collagen concentrations, differences in fiber crosslinking can produce substantial variation in matrix stiffness.",
+      "sentence_zh": "当胶原浓度相近时，纤维交联程度的差异仍可造成基质刚度的显著变化。",
+      "confusables": [
+        {
+          "word": "mechanotransduction",
+          "diff": "力学信号转导描述细胞怎样响应力学刺激，刚度是细胞所感知的物理属性之一。"
+        },
+        {
+          "word": "remodeling",
+          "diff": "重塑描述动态变化，刚度则可在某一时间点测量。"
+        }
+      ]
+    },
+    {
+      "id": "w_mechanotransduction",
+      "word": "mechanotransduction",
+      "ipa": "/ˌmɛkənoʊtrænzˈdʌkʃən/",
+      "pos": "n.",
+      "cn": "力学信号转导（机械刺激转化为细胞内生化信号的过程）",
+      "exam_note": "mechanotransduction 强调从力学输入到生化应答的转换。mechanosensing 侧重感知刺激，见到 transduction 时应把“转导”译出来。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "mechano-",
+          "meaning": "机械力，力学刺激"
+        },
+        {
+          "part": "trans-",
+          "meaning": "跨越，转换"
+        },
+        {
+          "part": "duct-",
+          "meaning": "引导，传递"
+        },
+        {
+          "part": "-ion",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "integrin-mediated mechanotransduction",
+          "zh": "整合素介导的力学信号转导"
+        },
+        {
+          "en": "mechanotransduction pathways",
+          "zh": "力学信号转导通路"
+        }
+      ],
+      "sentence_en": "Through mechanotransduction, forces exerted at cell adhesion sites can alter the localization of transcriptional regulators within the cell.",
+      "sentence_zh": "通过力学信号转导，作用于细胞黏附位点的力可改变转录调控因子在细胞内的定位。",
+      "confusables": [
+        {
+          "word": "stiffness",
+          "diff": "刚度表示材料抵抗形变的程度，力学信号转导则指细胞将受力转化为胞内信号的过程。"
+        }
+      ]
+    },
+    {
+      "id": "w_angiogenesis",
+      "word": "angiogenesis",
+      "ipa": "/ˌændʒioʊˈdʒɛnəsɪs/",
+      "pos": "n.",
+      "cn": "血管生成（从既有血管形成新血管）",
+      "exam_note": "tumor angiogenesis 译“肿瘤血管生成”。vessel density 只表示血管密度，不能直接译作血管生成速率或有效灌注量。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "angio-",
+          "meaning": "血管"
+        },
+        {
+          "part": "-genesis",
+          "meaning": "形成，生成"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "tumor angiogenesis",
+          "zh": "肿瘤血管生成"
+        },
+        {
+          "en": "sprouting angiogenesis",
+          "zh": "出芽式血管生成"
+        }
+      ],
+      "sentence_en": "Even extensive angiogenesis may leave parts of a growing tumor poorly perfused when newly formed vessels are disorganized.",
+      "sentence_zh": "新生血管排列紊乱时，即便血管生成活跃，生长中的肿瘤仍可有部分区域灌注不足。",
+      "confusables": [
+        {
+          "word": "lymphangiogenesis",
+          "diff": "淋巴管生成强调新生管道属于淋巴系统。单独使用 angiogenesis 时通常指血管生成。"
+        }
+      ]
+    },
+    {
+      "id": "w_lymphangiogenesis",
+      "word": "lymphangiogenesis",
+      "ipa": "/lɪmˌfændʒioʊˈdʒɛnəsɪs/",
+      "pos": "n.",
+      "cn": "淋巴管生成",
+      "exam_note": "peritumoral lymphangiogenesis 译“瘤周淋巴管生成”。看清 lymph- 所修饰的是脉管，切勿误作“淋巴细胞生成”或“淋巴结转移”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "lymph-",
+          "meaning": "淋巴"
+        },
+        {
+          "part": "angio-",
+          "meaning": "脉管"
+        },
+        {
+          "part": "-genesis",
+          "meaning": "生成"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "peritumoral lymphangiogenesis",
+          "zh": "瘤周淋巴管生成"
+        },
+        {
+          "en": "lymphangiogenesis in draining lymph nodes",
+          "zh": "引流淋巴结内的淋巴管生成"
+        }
+      ],
+      "sentence_en": "In some tumors, lymphangiogenesis at the invasive margin precedes the appearance of detectable metastases in regional lymph nodes.",
+      "sentence_zh": "在部分肿瘤中，浸润前沿已出现淋巴管生成时，区域淋巴结内尚未检出转移灶。",
+      "confusables": [
+        {
+          "word": "angiogenesis",
+          "diff": "血管生成主要涉及输送血液的管道，淋巴管生成涉及引流组织液的管道。"
+        }
+      ]
+    },
+    {
+      "id": "w_intravasation",
+      "word": "intravasation",
+      "ipa": "/ɪnˌtrævəˈseɪʃən/",
+      "pos": "n.",
+      "cn": "内渗，进入脉管腔（肿瘤细胞穿过血管壁或淋巴管壁进入管腔）",
+      "exam_note": "intra- 指向管腔内。tumor cell intravasation 在明确涉及血管时可译“肿瘤细胞入血”，脉管类型未明时宜译“进入脉管腔”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "intra-",
+          "meaning": "向内"
+        },
+        {
+          "part": "vas-",
+          "meaning": "脉管"
+        },
+        {
+          "part": "-ation",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "tumor cell intravasation",
+          "zh": "肿瘤细胞进入脉管腔"
+        },
+        {
+          "en": "sites of intravasation",
+          "zh": "肿瘤细胞进入脉管的部位"
+        }
+      ],
+      "sentence_en": "Live imaging captured tumor cell intravasation at sites where macrophages were in direct contact with the blood vessel wall.",
+      "sentence_zh": "活体成像捕捉到肿瘤细胞在巨噬细胞与血管壁直接接触的部位进入血管腔的过程。",
+      "confusables": [
+        {
+          "word": "extravasation",
+          "diff": "外渗时细胞从管腔进入周围组织，内渗时细胞从组织进入管腔。二者都可能涉及穿越内皮。"
+        }
+      ]
+    },
+    {
+      "id": "w_extravasation",
+      "word": "extravasation",
+      "ipa": "/ɛkˌstrævəˈseɪʃən/",
+      "pos": "n.",
+      "cn": "外渗，血管外迁移",
+      "exam_note": "tumor cell extravasation 指肿瘤细胞穿出血管。对比 contrast extravasation“造影剂外渗”，翻译时须保留移出血管的主体。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "extra-",
+          "meaning": "向外"
+        },
+        {
+          "part": "vas-",
+          "meaning": "脉管"
+        },
+        {
+          "part": "-ation",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "tumor cell extravasation",
+          "zh": "肿瘤细胞外渗"
+        },
+        {
+          "en": "leukocyte extravasation",
+          "zh": "白细胞穿出血管"
+        }
+      ],
+      "sentence_en": "Following extravasation into the lung parenchyma, many disseminated cancer cells die before completing their first division.",
+      "sentence_zh": "许多播散的癌细胞外渗进入肺实质后，尚未完成首次分裂便已死亡。",
+      "confusables": [
+        {
+          "word": "intravasation",
+          "diff": "内渗使肿瘤细胞进入循环，外渗使循环中的细胞进入血管外组织。"
+        }
+      ]
+    },
+    {
+      "id": "w_colonization",
+      "word": "colonization",
+      "ipa": "/ˌkɑːlənəˈzeɪʃən/",
+      "pos": "n.",
+      "cn": "定植（播散肿瘤细胞在远处组织存活并建立生长灶）",
+      "exam_note": "metastatic colonization 译“转移定植”。在肿瘤学语境中，主语是播散的肿瘤细胞，勿照搬微生物学语境增译成“细菌定植”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "coloniz-",
+          "meaning": "定居，定植"
+        },
+        {
+          "part": "-ation",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "metastatic colonization",
+          "zh": "转移定植"
+        },
+        {
+          "en": "colonization of distant organs",
+          "zh": "在远处器官定植"
+        }
+      ],
+      "sentence_en": "Efficient entry into the circulation does not guarantee successful colonization of organs with an unfavorable local environment.",
+      "sentence_zh": "肿瘤细胞即使能高效进入循环，也未必能在局部环境不利的器官中成功定植。",
+      "confusables": [
+        {
+          "word": "seeding",
+          "diff": "播种着重描述细胞到达并初步落脚，定植进一步涉及在新环境中存活并建立生长灶。"
+        }
+      ]
+    },
+    {
+      "id": "w_seeding",
+      "word": "seeding",
+      "ipa": "/ˈsiːdɪŋ/",
+      "pos": "n.",
+      "cn": "播种，种植（肿瘤细胞在新部位初步落脚）",
+      "exam_note": "metastatic seeding 译“转移播种”，peritoneal seeding 常译“腹膜种植”。细胞培养方法中的 cell seeding 则是“细胞接种”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "seed-",
+          "meaning": "播种，接种"
+        },
+        {
+          "part": "-ing",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "metastatic seeding",
+          "zh": "转移播种"
+        },
+        {
+          "en": "peritoneal seeding",
+          "zh": "腹膜种植"
+        }
+      ],
+      "sentence_en": "Early seeding of the liver by colorectal cancer cells may go undetected until individual deposits begin to expand.",
+      "sentence_zh": "结直肠癌细胞早期播种于肝脏后，可能要等到个别微小病灶开始增大才会被发现。",
+      "confusables": [
+        {
+          "word": "colonization",
+          "diff": "定植强调肿瘤细胞适应远处组织并建立生长灶，早期播种的细胞也可能死亡或进入休眠。"
+        }
+      ]
+    },
+    {
+      "id": "w_residual",
+      "word": "residual",
+      "ipa": "/rɪˈzɪdʒuəl/",
+      "pos": "adj.",
+      "cn": "残留的，剩余的",
+      "exam_note": "minimal residual disease 译“微小残留病”，measurable residual disease 译“可测量残留病”，两者都缩写为 MRD。按原文展开，勿把 residual 误译为“复发”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "residu-",
+          "meaning": "剩余，残留"
+        },
+        {
+          "part": "-al",
+          "meaning": "与……有关的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "minimal residual disease",
+          "zh": "微小残留病"
+        },
+        {
+          "en": "residual tumor burden",
+          "zh": "残余肿瘤负荷"
+        }
+      ],
+      "sentence_en": "Sensitive molecular assays may detect residual disease in patients whose marrow appears clear of leukemia by conventional microscopy.",
+      "sentence_zh": "即使常规骨髓镜检未见白血病细胞，高灵敏度分子检测仍可能检出残留病。",
+      "confusables": [
+        {
+          "word": "refractory",
+          "diff": "难治性强调对治疗未产生预期应答，残留则只说明治疗后仍存在病变，二者不能互推。"
+        }
+      ]
+    },
+    {
+      "id": "w_refractory",
+      "word": "refractory",
+      "ipa": "/rɪˈfræktəri/",
+      "pos": "adj.",
+      "cn": "难治的，对某种治疗无应答或有抵抗的",
+      "exam_note": "refractory to 后接具体疗法，译“对……无应答”或“对……耐药”。relapsed or refractory 译“复发或难治性”，须保留 or，不套用材料学的“耐火”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "refract-",
+          "meaning": "抵抗，不顺应"
+        },
+        {
+          "part": "-ory",
+          "meaning": "具有某种性质的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "refractory disease",
+          "zh": "难治性疾病"
+        },
+        {
+          "en": "refractory to chemotherapy",
+          "zh": "对化疗无应答"
+        }
+      ],
+      "sentence_en": "The trial enrolled patients whose lymphoma was refractory to initial therapy or had relapsed after a documented remission.",
+      "sentence_zh": "该试验纳入了初始治疗无效或曾明确缓解后又复发的淋巴瘤患者。",
+      "confusables": [
+        {
+          "word": "residual",
+          "diff": "残留病描述治疗后仍可检出的病变，有部分缓解的患者也可能存在残留病。"
+        },
+        {
+          "word": "chemoresistance",
+          "diff": "化疗耐药特指对化疗的抵抗，refractory 的对象还可以是其他治疗方式。"
+        }
+      ]
+    },
+    {
+      "id": "w_chemoresistance",
+      "word": "chemoresistance",
+      "ipa": "/ˌkiːmoʊrɪˈzɪstəns/",
+      "pos": "n.",
+      "cn": "化疗耐药性",
+      "exam_note": "intrinsic chemoresistance 是内在化疗耐药性，acquired chemoresistance 是获得性化疗耐药性。区分 resistant cells“耐药细胞”和 persister cells“持留细胞”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "chemo-",
+          "meaning": "化学治疗"
+        },
+        {
+          "part": "resist-",
+          "meaning": "抵抗"
+        },
+        {
+          "part": "-ance",
+          "meaning": "性质或状态"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "acquired chemoresistance",
+          "zh": "获得性化疗耐药性"
+        },
+        {
+          "en": "mechanisms of chemoresistance",
+          "zh": "化疗耐药机制"
+        }
+      ],
+      "sentence_en": "The emergence of chemoresistance can reflect selection of preexisting clones or changes in cell state during treatment.",
+      "sentence_zh": "化疗耐药的出现可能反映既有克隆受到选择，也可能源自治疗期间细胞状态的改变。",
+      "confusables": [
+        {
+          "word": "radioresistance",
+          "diff": "放射抗性针对电离辐射，化疗耐药性针对化疗，两者可有共同机制但不能直接互推。"
+        },
+        {
+          "word": "refractory",
+          "diff": "refractory 是描述疗效不佳的形容词，常修饰疾病或患者，未必专指化疗。"
+        }
+      ]
+    },
+    {
+      "id": "w_radioresistance",
+      "word": "radioresistance",
+      "ipa": "/ˌreɪdioʊrɪˈzɪstəns/",
+      "pos": "n.",
+      "cn": "放射抗性，放疗抵抗",
+      "exam_note": "radioresistance 在肿瘤学中常译“放射抗性”。radiosensitivity 是放射敏感性，increased 修饰这两个词时意味着相反的效应。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "radio-",
+          "meaning": "辐射，放射治疗"
+        },
+        {
+          "part": "resist-",
+          "meaning": "抵抗"
+        },
+        {
+          "part": "-ance",
+          "meaning": "性质或状态"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "intrinsic radioresistance",
+          "zh": "内在放射抗性"
+        },
+        {
+          "en": "hypoxia-induced radioresistance",
+          "zh": "缺氧诱导的放射抗性"
+        }
+      ],
+      "sentence_en": "Regional differences in oxygen availability can contribute to variation in radioresistance among cells within the same tumor.",
+      "sentence_zh": "同一肿瘤内各区域氧供应的差异可使细胞表现出不同程度的放射抗性。",
+      "confusables": [
+        {
+          "word": "chemoresistance",
+          "diff": "化疗耐药性描述细胞对化疗的抵抗。放射抗性则关注受到电离辐射后仍能存活和增殖的能力。"
+        }
+      ]
+    },
+    {
+      "id": "w_senescence",
+      "word": "senescence",
+      "ipa": "/sɪˈnɛsəns/",
+      "pos": "n.",
+      "cn": "衰老，细胞衰老（常伴持久的增殖停滞）",
+      "exam_note": "细胞衰老仍可伴有分泌活动。senescence-associated secretory phenotype（SASP）译“衰老相关分泌表型”，勿把 senescence 误译成“凋亡”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "senesc-",
+          "meaning": "逐渐衰老"
+        },
+        {
+          "part": "-ence",
+          "meaning": "状态"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "cellular senescence",
+          "zh": "细胞衰老"
+        },
+        {
+          "en": "therapy-induced senescence",
+          "zh": "治疗诱导的细胞衰老"
+        }
+      ],
+      "sentence_en": "Tumor cells that enter senescence after irradiation can continue to influence neighboring cells through the factors they secrete.",
+      "sentence_zh": "照射后进入衰老状态的肿瘤细胞仍可通过分泌因子影响邻近细胞。",
+      "confusables": [
+        {
+          "word": "quiescence",
+          "diff": "静息通常可逆，细胞可在适宜刺激下恢复增殖。衰老相关的增殖停滞往往更为持久。"
+        }
+      ]
+    },
+    {
+      "id": "w_pyroptosis",
+      "word": "pyroptosis",
+      "ipa": "/ˌpaɪrɑːpˈtoʊsɪs/",
+      "pos": "n.",
+      "cn": "细胞焦亡（由 Gasdermin 家族蛋白成孔介导的细胞死亡）",
+      "exam_note": "pyroptosis 译“细胞焦亡”，apoptosis 译“细胞凋亡”。原文出现 Gasdermin 成孔时要核对死亡方式，勿因都以 -ptosis 结尾而混译。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "pyro-",
+          "meaning": "火，热"
+        },
+        {
+          "part": "-ptosis",
+          "meaning": "此处指细胞死亡"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "gasdermin-mediated pyroptosis",
+          "zh": "Gasdermin 介导的细胞焦亡"
+        },
+        {
+          "en": "induction of pyroptosis",
+          "zh": "诱导细胞焦亡"
+        }
+      ],
+      "sentence_en": "During pyroptosis, pores formed by gasdermin fragments allow inflammatory mediators to escape from the dying cell.",
+      "sentence_zh": "细胞焦亡过程中，Gasdermin 蛋白片段形成膜孔，炎症介质可由此从濒死细胞中释放。",
+      "confusables": [
+        {
+          "word": "necroptosis",
+          "diff": "坏死性凋亡以 MLKL 介导的膜损伤为特征，焦亡则依赖 Gasdermin 家族蛋白成孔。"
+        },
+        {
+          "word": "ferroptosis",
+          "diff": "铁死亡的关键是铁依赖性脂质过氧化，焦亡的关键是膜上形成 Gasdermin 孔道。"
+        }
+      ]
+    },
+    {
+      "id": "w_ferroptosis",
+      "word": "ferroptosis",
+      "ipa": "/ˌfɛrɑːpˈtoʊsɪs/",
+      "pos": "n.",
+      "cn": "铁死亡（由铁依赖性膜脂过氧化驱动的调控性细胞死亡）",
+      "exam_note": "ferroptosis 译“铁死亡”，勿译“铁凋亡”。susceptibility to ferroptosis 是对铁死亡的易感性，不能据此断言细胞已经死亡。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "ferro-",
+          "meaning": "铁"
+        },
+        {
+          "part": "-ptosis",
+          "meaning": "此处指细胞死亡"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "lipid peroxidation in ferroptosis",
+          "zh": "铁死亡中的脂质过氧化"
+        },
+        {
+          "en": "susceptibility to ferroptosis",
+          "zh": "对铁死亡的易感性"
+        }
+      ],
+      "sentence_en": "The abundance of polyunsaturated phospholipids in cell membranes can influence the susceptibility of cancer cells to ferroptosis.",
+      "sentence_zh": "细胞膜中多不饱和磷脂的丰度可影响癌细胞对铁死亡的易感性。",
+      "confusables": [
+        {
+          "word": "pyroptosis",
+          "diff": "焦亡依赖 Gasdermin 家族蛋白成孔，铁死亡则与铁依赖性膜脂过氧化密切相关。"
+        },
+        {
+          "word": "necroptosis",
+          "diff": "坏死性凋亡依赖 MLKL 介导的执行过程，铁死亡的机制核心是膜脂过氧化失控。"
+        }
+      ]
+    },
+    {
+      "id": "w_necroptosis",
+      "word": "necroptosis",
+      "ipa": "/ˌnɛkrɑːpˈtoʊsɪs/",
+      "pos": "n.",
+      "cn": "坏死性凋亡，程序性坏死（由 MLKL 执行的调控性细胞死亡）",
+      "exam_note": "necroptosis 指坏死性凋亡。necrosis 译“坏死”，单凭这个词不能推定其具体机制。apoptosis 则译“凋亡”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "necro-",
+          "meaning": "坏死，死亡"
+        },
+        {
+          "part": "-ptosis",
+          "meaning": "此处指特定细胞死亡方式"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "MLKL-dependent necroptosis",
+          "zh": "依赖 MLKL 的坏死性凋亡"
+        },
+        {
+          "en": "execution of necroptosis",
+          "zh": "坏死性凋亡的执行"
+        }
+      ],
+      "sentence_en": "During necroptosis, activated MLKL accumulates at the plasma membrane and compromises its integrity, allowing intracellular contents to escape.",
+      "sentence_zh": "坏死性凋亡过程中，活化的 MLKL 在质膜处聚集并破坏膜的完整性，导致细胞内容物外泄。",
+      "confusables": [
+        {
+          "word": "pyroptosis",
+          "diff": "焦亡和坏死性凋亡都可导致细胞膜破裂，前者由 Gasdermin 家族蛋白成孔介导。"
+        },
+        {
+          "word": "ferroptosis",
+          "diff": "铁死亡取决于铁依赖性脂质过氧化，不能仅凭细胞呈坏死样形态判定死亡机制。"
+        }
+      ]
+    },
+    {
+      "id": "w_autophagy",
+      "word": "autophagy",
+      "ipa": "/ɔːˈtɑːfədʒi/",
+      "pos": "n.",
+      "cn": "自噬（细胞经溶酶体降解并回收自身成分的过程）",
+      "exam_note": "autophagy 译“自噬”。autophagy-dependent cell death 才是“自噬依赖性细胞死亡”。自噬体增多也可能源于降解受阻，不能直接译作“自噬通量增加”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "auto-",
+          "meaning": "自身"
+        },
+        {
+          "part": "-phagy",
+          "meaning": "吞噬，降解"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "selective autophagy",
+          "zh": "选择性自噬"
+        },
+        {
+          "en": "induction of autophagy",
+          "zh": "自噬诱导"
+        }
+      ],
+      "sentence_en": "Under nutrient limitation, autophagy can sustain tumor cell survival by recycling amino acids from proteins already present in the cell.",
+      "sentence_zh": "营养受限时，自噬可通过降解细胞内已有的蛋白质并回收氨基酸，维持肿瘤细胞存活。",
+      "confusables": [
+        {
+          "word": "phagocytosis",
+          "diff": "吞噬作用主要摄取细胞外颗粒或细胞残骸，自噬主要处理细胞自身的胞质成分。"
+        }
+      ]
+    },
+    {
+      "id": "w_epigenetic",
+      "word": "epigenetic",
+      "ipa": "/ˌɛpɪdʒəˈnɛtɪk/",
+      "pos": "adj.",
+      "cn": "表观遗传的（涉及不改变 DNA 序列的基因调控）",
+      "exam_note": "epigenetic alterations 译“表观遗传改变”，不要漏掉“表观”二字。与 genetic mutations 并列时，须分清调控状态变化和 DNA 序列改变。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "epi-",
+          "meaning": "在……之上"
+        },
+        {
+          "part": "genetic",
+          "meaning": "遗传的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "epigenetic regulation",
+          "zh": "表观遗传调控"
+        },
+        {
+          "en": "epigenetic reprogramming",
+          "zh": "表观遗传重编程"
+        }
+      ],
+      "sentence_en": "Cells carrying the same driver mutation can occupy distinct epigenetic states and respond differently to treatment.",
+      "sentence_zh": "携带同一驱动突变的细胞可处于不同的表观遗传状态，对治疗的应答也可有所不同。",
+      "confusables": [
+        {
+          "word": "reprogramming",
+          "diff": "重编程强调调控程序发生重构，epigenetic 限定调控层面，表观遗传状态本身也可长期稳定。"
+        },
+        {
+          "word": "chromatin",
+          "diff": "染色质是 DNA 与蛋白质等形成的复合物，表观遗传调控可通过改变其状态实现。"
+        }
+      ]
+    },
+    {
+      "id": "w_methylation",
+      "word": "methylation",
+      "ipa": "/ˌmɛθəˈleɪʃən/",
+      "pos": "n.",
+      "cn": "甲基化（向底物引入甲基的修饰）",
+      "exam_note": "DNA methylation 和 histone methylation 的修饰对象不同。原文若未指明位置与底物，切勿把 methylation 一律意译为“基因沉默”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "methyl-",
+          "meaning": "甲基"
+        },
+        {
+          "part": "-ation",
+          "meaning": "修饰过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "DNA methylation",
+          "zh": "DNA 甲基化"
+        },
+        {
+          "en": "promoter methylation",
+          "zh": "启动子甲基化"
+        }
+      ],
+      "sentence_en": "Increased methylation at a gene promoter can accompany reduced transcription even when the coding sequence remains intact.",
+      "sentence_zh": "即使编码序列保持完整，基因启动子区域甲基化水平升高仍可伴随转录水平下降。",
+      "confusables": [
+        {
+          "word": "acetylation",
+          "diff": "乙酰化引入乙酰基，甲基化引入甲基。两者都可发生在组蛋白上，调控后果取决于位点和背景。"
+        }
+      ]
+    },
+    {
+      "id": "w_acetylation",
+      "word": "acetylation",
+      "ipa": "/əˌsɛtɪˈleɪʃən/",
+      "pos": "n.",
+      "cn": "乙酰化（向底物引入乙酰基的修饰）",
+      "exam_note": "histone acetylation 译“组蛋白乙酰化”。deacetylation 表示去除乙酰基，注意 reduced deacetylation 的下降对象是去乙酰化过程。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "acetyl-",
+          "meaning": "乙酰基"
+        },
+        {
+          "part": "-ation",
+          "meaning": "修饰过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "histone acetylation",
+          "zh": "组蛋白乙酰化"
+        },
+        {
+          "en": "lysine acetylation",
+          "zh": "赖氨酸乙酰化"
+        }
+      ],
+      "sentence_en": "Following stimulation, histone acetylation increased at a subset of enhancers near genes involved in cell migration.",
+      "sentence_zh": "受到刺激后，细胞迁移相关基因附近的部分增强子区域出现组蛋白乙酰化水平升高。",
+      "confusables": [
+        {
+          "word": "methylation",
+          "diff": "甲基化可修饰 DNA 或组蛋白等底物，组蛋白乙酰化则特指乙酰基修饰，二者不要混译。"
+        }
+      ]
+    },
+    {
+      "id": "w_chromatin",
+      "word": "chromatin",
+      "ipa": "/ˈkroʊmətɪn/",
+      "pos": "n.",
+      "cn": "染色质（细胞核内由 DNA、蛋白质等构成的复合物）",
+      "exam_note": "chromatin accessibility 译“染色质可及性”。chromosome 才是“染色体”，染色质开放也不能直接译成基因表达上调。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "chromat-",
+          "meaning": "颜色，染色"
+        },
+        {
+          "part": "-in",
+          "meaning": "物质名词词尾"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "chromatin accessibility",
+          "zh": "染色质可及性"
+        },
+        {
+          "en": "chromatin remodeling",
+          "zh": "染色质重塑"
+        }
+      ],
+      "sentence_en": "Changes in chromatin accessibility at lineage-specific regulatory elements can precede detectable shifts in gene expression.",
+      "sentence_zh": "谱系特异性调控元件的染色质可及性变化，可早于可检测到的基因表达变化。",
+      "confusables": [
+        {
+          "word": "enhancer",
+          "diff": "增强子是一类调控性 DNA 元件，染色质则是容纳这些元件的 DNA 与蛋白质复合物。"
+        },
+        {
+          "word": "epigenetic",
+          "diff": "epigenetic 指表观遗传层面的性质，chromatin 是可承载多种表观遗传修饰的物质结构。"
+        }
+      ]
+    },
+    {
+      "id": "w_enhancer",
+      "word": "enhancer",
+      "ipa": "/ɪnˈhænsɚ/",
+      "pos": "n.",
+      "cn": "增强子（能提高靶基因转录活性的顺式调控元件）",
+      "exam_note": "distal enhancer 译“远端增强子”，不能译成“远程增强剂”。基因组距离最近的基因未必就是该增强子的靶基因。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "enhanc-",
+          "meaning": "增强，提高"
+        },
+        {
+          "part": "-er",
+          "meaning": "发挥作用的成分"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "distal enhancer",
+          "zh": "远端增强子"
+        },
+        {
+          "en": "enhancer activity",
+          "zh": "增强子活性"
+        }
+      ],
+      "sentence_en": "A distal enhancer can contact the promoter of a gene located beyond several intervening genes.",
+      "sentence_zh": "远端增强子与靶基因之间即便相隔多个基因，仍可与靶基因的启动子接触。",
+      "confusables": [
+        {
+          "word": "chromatin",
+          "diff": "染色质开放区域可能含有增强子，也可能是启动子或其他元件，单凭开放性无法确定增强子功能。"
+        }
+      ]
+    },
+    {
+      "id": "w_organoid",
+      "word": "organoid",
+      "ipa": "/ˈɔːrɡənɔɪd/",
+      "pos": "n.",
+      "cn": "类器官（能自组织并再现部分组织结构或功能的三维细胞体系）",
+      "exam_note": "patient-derived organoid（PDO）译“患者来源类器官”。spheroid 一般指细胞球，只有球状外观不足以将其译为类器官。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "organ",
+          "meaning": "器官"
+        },
+        {
+          "part": "-oid",
+          "meaning": "类似……的结构"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "patient-derived organoid",
+          "zh": "患者来源类器官"
+        },
+        {
+          "en": "tumor organoid culture",
+          "zh": "肿瘤类器官培养"
+        }
+      ],
+      "sentence_en": "Each organoid retained some features of the original tumor, although the relative abundance of cell states varied across cultures.",
+      "sentence_zh": "每个类器官都保留了原肿瘤的部分特征，但不同培养物中各状态细胞所占比例有所差异。",
+      "confusables": [
+        {
+          "word": "xenograft",
+          "diff": "异种移植物强调供受者跨物种，类器官强调三维自组织特征。类器官也可作为异种移植的材料。"
+        }
+      ]
+    },
+    {
+      "id": "w_xenograft",
+      "word": "xenograft",
+      "ipa": "/ˈziːnoʊɡræft/",
+      "pos": "n.",
+      "cn": "异种移植物，异种移植瘤",
+      "exam_note": "patient-derived xenograft（PDX）在肿瘤学中常译“患者来源异种移植瘤”。xeno- 指跨物种，同种异体移植物则称 allograft。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "xeno-",
+          "meaning": "异种的"
+        },
+        {
+          "part": "graft",
+          "meaning": "移植物"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "patient-derived xenograft",
+          "zh": "患者来源异种移植瘤"
+        },
+        {
+          "en": "xenograft model",
+          "zh": "异种移植模型"
+        }
+      ],
+      "sentence_en": "In a human tumor xenograft, stromal cells of mouse origin can gradually replace those carried over from the patient.",
+      "sentence_zh": "在人源肿瘤异种移植瘤中，鼠源间质细胞可逐渐取代随患者肿瘤组织移入的间质细胞。",
+      "confusables": [
+        {
+          "word": "orthotopic",
+          "diff": "原位移植强调移植部位，异种移植强调跨物种。原位异种移植瘤同时符合这两个条件。"
+        },
+        {
+          "word": "organoid",
+          "diff": "类器官依据自组织结构及功能来界定，无须以跨物种移植作为成立条件。"
+        }
+      ]
+    },
+    {
+      "id": "w_orthotopic",
+      "word": "orthotopic",
+      "ipa": "/ˌɔːrθoʊˈtɑːpɪk/",
+      "pos": "adj.",
+      "cn": "原位的（移植部位与组织来源的解剖位置相对应）",
+      "exam_note": "orthotopic implantation 译“原位移植”，指移到相应器官。与 carcinoma in situ“原位癌”分开，后者判断的是癌细胞是否突破基底膜。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "ortho-",
+          "meaning": "正确，相应位置"
+        },
+        {
+          "part": "top-",
+          "meaning": "位置"
+        },
+        {
+          "part": "-ic",
+          "meaning": "与……有关的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "orthotopic implantation",
+          "zh": "原位移植"
+        },
+        {
+          "en": "orthotopic tumor model",
+          "zh": "原位肿瘤模型"
+        }
+      ],
+      "sentence_en": "An orthotopic model places breast cancer cells in the mammary gland, preserving aspects of the local tissue environment.",
+      "sentence_zh": "乳腺癌原位模型将癌细胞置于乳腺内，从而保留局部组织环境的部分特征。",
+      "confusables": [
+        {
+          "word": "xenograft",
+          "diff": "异种移植瘤可位于原组织对应的器官，也可位于其他部位。orthotopic 只限定移植位置。"
+        }
+      ]
+    },
+    {
+      "id": "w_reprogramming",
+      "word": "reprogramming",
+      "ipa": "/ˌriːˈproʊɡræmɪŋ/",
+      "pos": "n.",
+      "cn": "重编程（细胞原有调控程序的重构）",
+      "exam_note": "metabolic reprogramming 译“代谢重编程”，指代谢活动的系统性调整。cellular reprogramming 可涉及命运改变，不能一概译成“恢复多能性”。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "re-",
+          "meaning": "重新"
+        },
+        {
+          "part": "program-",
+          "meaning": "调控程序（接 -ing 时双写 m）"
+        },
+        {
+          "part": "-ing",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "metabolic reprogramming",
+          "zh": "代谢重编程"
+        },
+        {
+          "en": "cellular reprogramming",
+          "zh": "细胞重编程"
+        }
+      ],
+      "sentence_en": "Transcriptional reprogramming can enable surviving tumor cells to adopt a different lineage identity without acquiring additional driver mutations.",
+      "sentence_zh": "转录重编程可使存活的肿瘤细胞在未获得额外驱动突变的情况下转变谱系身份。",
+      "confusables": [
+        {
+          "word": "plasticity",
+          "diff": "可塑性描述细胞改变状态的能力，重编程描述调控程序实际发生改变的过程。"
+        },
+        {
+          "word": "epigenetic",
+          "diff": "表观遗传重编程只是重编程的一类，其他语境还可指代谢、转录等程序的重构。"
+        }
+      ]
+    },
+    {
+      "id": "w_confer",
+      "word": "confer",
+      "ipa": "/kənˈfɝ/",
+      "pos": "v.",
+      "cn": "赋予，使获得（某种特性或优势）",
+      "exam_note": "A confers resistance to B on C 可译“A 使 C 获得对 B 的抵抗力”。to 引出抵抗对象，on 引出获得该特性的主体。勿套用 confer with 的“商议”义。",
+      "category": "csc_plasticity",
+      "category_label": "肿瘤干细胞与可塑性",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "con-",
+          "meaning": "共同，聚合"
+        },
+        {
+          "part": "fer-",
+          "meaning": "带来，赋予"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "confer a selective advantage",
+          "zh": "赋予选择优势"
+        },
+        {
+          "en": "confer resistance to therapy",
+          "zh": "赋予治疗抵抗性"
+        }
+      ],
+      "sentence_en": "A mutation may confer a fitness advantage during treatment yet impose a cost once the selective pressure is removed.",
+      "sentence_zh": "某一突变可在治疗期间赋予细胞适应度优势，但选择压力解除后，这一突变反而可能带来适应度代价。",
+      "confusables": [
+        {
+          "word": "elicit",
+          "diff": "elicit 常接 response 等词，表示引发应答。confer 常接 resistance 或 advantage，强调使某个主体获得特性。"
+        }
+      ]
+    },
+    {
+      "id": "w_exhaustion",
+      "word": "exhaustion",
+      "ipa": "/ɪɡˈzɔːstʃən/",
+      "pos": "n.",
+      "cn": "耗竭（持续抗原刺激下形成的特定免疫细胞功能状态）",
+      "exam_note": "T cell exhaustion 译“T 细胞耗竭”，勿译“疲劳”或“细胞耗尽”。前体耗竭 T 细胞（Tpex）仍可保留干样特征，细胞数量减少或清除则常用 depletion。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "exhaust-",
+          "meaning": "耗竭"
+        },
+        {
+          "part": "-ion",
+          "meaning": "状态或过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "T cell exhaustion",
+          "zh": "T 细胞耗竭"
+        },
+        {
+          "en": "terminal exhaustion",
+          "zh": "终末耗竭"
+        }
+      ],
+      "sentence_en": "T cells at early stages of exhaustion can retain proliferative capacity even as their ability to produce cytokines declines.",
+      "sentence_zh": "处于耗竭早期的 T 细胞即使产生细胞因子的能力下降，仍可保留增殖能力。",
+      "confusables": [
+        {
+          "word": "anergy",
+          "diff": "无能常见于初次抗原识别时共刺激不足，耗竭则常在长期抗原刺激过程中形成。"
+        }
+      ]
+    },
+    {
+      "id": "w_anergy",
+      "word": "anergy",
+      "ipa": "/ˈænɚdʒi/",
+      "pos": "n.",
+      "cn": "免疫无能（淋巴细胞存活却对相应抗原呈低应答的状态）",
+      "exam_note": "clonal anergy 译“克隆无能”。原有克隆仍可存在，勿与 clonal deletion“克隆清除”混译，更不能把 anergy 看成 energy。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "a-/an-",
+          "meaning": "无，缺乏"
+        },
+        {
+          "part": "erg-",
+          "meaning": "作用，活动"
+        },
+        {
+          "part": "-y",
+          "meaning": "状态"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "clonal anergy",
+          "zh": "克隆无能"
+        },
+        {
+          "en": "induction of anergy",
+          "zh": "诱导免疫无能"
+        }
+      ],
+      "sentence_en": "Recognition of an antigen without adequate costimulation can induce anergy in T cells that would otherwise proliferate.",
+      "sentence_zh": "在共刺激不足的情况下识别抗原，可使原本能够增殖的 T 细胞进入无能状态。",
+      "confusables": [
+        {
+          "word": "exhaustion",
+          "diff": "耗竭常见于持续抗原刺激，具有特定的分化与转录特征，不能仅凭低应答就与无能互换。"
+        },
+        {
+          "word": "self-tolerance",
+          "diff": "自身耐受是对自身抗原保持不应答的整体状态，克隆无能是实现这种耐受的机制之一。"
+        }
+      ]
+    },
+    {
+      "id": "w_naive",
+      "word": "naive",
+      "ipa": "/naɪˈiːv/",
+      "pos": "adj.",
+      "cn": "初始的（尚未经相应抗原刺激的），既往未接受特定治疗的",
+      "exam_note": "naive T cells 译“初始 T 细胞”，已发育成熟但尚未经相应抗原激活，勿译“天真的”或“未成熟的”。treatment-naive patients 译“既往未接受治疗的患者”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "naive",
+          "meaning": "未经相应刺激或处理的（独立词基）"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "naive T cells",
+          "zh": "初始 T 细胞"
+        },
+        {
+          "en": "naive B cells",
+          "zh": "初始 B 细胞"
+        }
+      ],
+      "sentence_en": "In tumor-draining lymph nodes, naive T cells encounter dendritic cells displaying peptides derived from the primary tumor.",
+      "sentence_zh": "在肿瘤引流淋巴结内，初始 T 细胞与提呈原发肿瘤来源抗原肽的树突状细胞相遇。",
+      "confusables": [
+        {
+          "word": "memory",
+          "diff": "记忆 T 细胞有相应抗原应答经历，初始 T 细胞尚未受相应抗原激活。两者均可处于静息状态。"
+        }
+      ]
+    },
+    {
+      "id": "w_effector",
+      "word": "effector",
+      "ipa": "/əˈfɛktɚ/",
+      "pos": "n.",
+      "cn": "效应细胞，效应分子（作定语时译“效应的”）",
+      "exam_note": "effector function 译“效应功能”，effector-to-target ratio 译“效靶比”，分子是效应细胞数，分母是靶细胞数。勿与 efficacy“疗效”混淆。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "effect-",
+          "meaning": "产生作用"
+        },
+        {
+          "part": "-or",
+          "meaning": "执行作用的主体"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "effector T cells",
+          "zh": "效应 T 细胞"
+        },
+        {
+          "en": "effector function",
+          "zh": "效应功能"
+        }
+      ],
+      "sentence_en": "At the tumor margin, each cytotoxic effector made repeated contacts with malignant cells before moving deeper into the lesion.",
+      "sentence_zh": "在肿瘤边缘，每个具有杀伤活性的效应细胞都先与恶性细胞多次接触，再向病灶深部迁移。",
+      "confusables": [
+        {
+          "word": "memory",
+          "diff": "记忆强调既往应答后保留的再次应答能力，效应强调当前执行杀伤或分泌等功能。"
+        },
+        {
+          "word": "bystander",
+          "diff": "旁观者强调细胞未通过直接识别目标抗原参与应答，效应细胞则按所执行的功能命名。"
+        }
+      ]
+    },
+    {
+      "id": "w_regulatory",
+      "word": "regulatory",
+      "ipa": "/ˈrɛɡjələtɔːri/",
+      "pos": "adj.",
+      "cn": "调节性的，调控的",
+      "exam_note": "regulatory T cells（Tregs）译“调节性 T 细胞”。regulatory elements 在基因组学中译“调控元件”，勿将 regulatory 一概译作“监管的”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "regulat-",
+          "meaning": "调节，控制"
+        },
+        {
+          "part": "-ory",
+          "meaning": "发挥某种作用的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "regulatory T cells",
+          "zh": "调节性 T 细胞"
+        },
+        {
+          "en": "regulatory networks",
+          "zh": "调控网络"
+        }
+      ],
+      "sentence_en": "The ratio of cytotoxic to regulatory T cells varied substantially between the tumor core and its invasive margin.",
+      "sentence_zh": "细胞毒性 T 细胞与调节性 T 细胞的比值在肿瘤中心和浸润前沿相差很大。",
+      "confusables": [
+        {
+          "word": "inhibitory",
+          "diff": "inhibitory 明确表示抑制作用，regulatory 泛指调节作用，在特定细胞名称中有约定译法。"
+        }
+      ]
+    },
+    {
+      "id": "w_memory",
+      "word": "memory",
+      "ipa": "/ˈmɛməri/",
+      "pos": "n.",
+      "cn": "免疫记忆，记忆性（再次接触相应抗原时产生应答的能力）",
+      "exam_note": "memory T cells 译“记忆 T 细胞”。stem cell memory T cells（TSCM）指干细胞样记忆 T 细胞，强调自我更新等特性，须与前体耗竭 T 细胞区分。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "memory",
+          "meaning": "记忆（独立词基）"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "tissue-resident memory T cells",
+          "zh": "组织驻留记忆 T 细胞"
+        },
+        {
+          "en": "stem cell memory T cells",
+          "zh": "干细胞样记忆 T 细胞"
+        }
+      ],
+      "sentence_en": "Some memory T cells persist in peripheral tissues long after the antigen that first elicited the response has disappeared.",
+      "sentence_zh": "最初诱发应答的抗原消失很久后，部分记忆 T 细胞仍可留存于外周组织中。",
+      "confusables": [
+        {
+          "word": "naive",
+          "diff": "初始 T 细胞尚未经相应抗原激活，记忆 T 细胞则在既往应答后形成并保留再次应答能力。"
+        },
+        {
+          "word": "effector",
+          "diff": "效应细胞执行当下的免疫功能，记忆细胞侧重长期维持与再次应答，部分细胞兼具两种特征。"
+        }
+      ]
+    },
+    {
+      "id": "w_evasion",
+      "word": "evasion",
+      "ipa": "/ɪˈveɪʒən/",
+      "pos": "n.",
+      "cn": "逃逸，逃避（肿瘤规避免疫识别或清除）",
+      "exam_note": "immune evasion 译“免疫逃逸”。翻译时补足动作主体，通常是肿瘤细胞逃避免疫系统的识别或清除，别把主客体颠倒。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "evas-",
+          "meaning": "避开，逃脱"
+        },
+        {
+          "part": "-ion",
+          "meaning": "行为或过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "immune evasion",
+          "zh": "免疫逃逸"
+        },
+        {
+          "en": "evasion of immune surveillance",
+          "zh": "逃避免疫监视"
+        }
+      ],
+      "sentence_en": "Loss of a single dominant tumor antigen can facilitate immune evasion when most reactive T cells recognize that antigen.",
+      "sentence_zh": "当大多数反应性 T 细胞均识别同一种优势肿瘤抗原时，仅丢失这一抗原就可能促进免疫逃逸。",
+      "confusables": [
+        {
+          "word": "surveillance",
+          "diff": "免疫监视从宿主角度描述识别和控制异常细胞的过程，免疫逃逸从肿瘤角度描述规避该过程。"
+        },
+        {
+          "word": "immunoediting",
+          "diff": "免疫编辑涵盖清除、平衡与逃逸，免疫逃逸只对应其中一种结局。"
+        }
+      ]
+    },
+    {
+      "id": "w_surveillance",
+      "word": "surveillance",
+      "ipa": "/sɚˈveɪləns/",
+      "pos": "n.",
+      "cn": "监视，监测",
+      "exam_note": "immune surveillance 译“免疫监视”，术后 surveillance imaging 指“随访影像学检查”。active surveillance 在临床管理中常译“主动监测”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "surveill-",
+          "meaning": "监视，监测"
+        },
+        {
+          "part": "-ance",
+          "meaning": "持续的活动"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "immune surveillance",
+          "zh": "免疫监视"
+        },
+        {
+          "en": "postoperative surveillance",
+          "zh": "术后监测"
+        }
+      ],
+      "sentence_en": "Effective immune surveillance may keep small populations of transformed cells in check for years without eliminating them entirely.",
+      "sentence_zh": "有效的免疫监视可使少量转化细胞多年处于受控状态，即便这些细胞尚未被完全清除。",
+      "confusables": [
+        {
+          "word": "evasion",
+          "diff": "逃逸指肿瘤细胞规避识别或杀伤，监视指宿主持续识别并控制异常细胞。"
+        },
+        {
+          "word": "immunoediting",
+          "diff": "免疫编辑还关注免疫选择压力如何改变残存肿瘤群体的构成，范围比监视更广。"
+        }
+      ]
+    },
+    {
+      "id": "w_immunoediting",
+      "word": "immunoediting",
+      "ipa": "/ɪˌmjuːnoʊˈɛdɪtɪŋ/",
+      "pos": "n.",
+      "cn": "免疫编辑（免疫系统清除肿瘤细胞并塑造残存肿瘤群体的过程）",
+      "exam_note": "cancer immunoediting 译“肿瘤免疫编辑”。elimination、equilibrium、escape 分别是清除、平衡、逃逸。editing 在此指免疫选择，勿译成基因编辑。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "immuno-",
+          "meaning": "免疫"
+        },
+        {
+          "part": "edit-",
+          "meaning": "筛选，改动"
+        },
+        {
+          "part": "-ing",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "cancer immunoediting",
+          "zh": "肿瘤免疫编辑"
+        },
+        {
+          "en": "equilibrium phase of immunoediting",
+          "zh": "免疫编辑的平衡期"
+        }
+      ],
+      "sentence_en": "During immunoediting, preferential elimination of highly immunogenic clones can change which antigens remain detectable in the tumor.",
+      "sentence_zh": "免疫编辑过程中，免疫原性强的克隆被优先清除，因而肿瘤中仍可检出的抗原种类可能发生变化。",
+      "confusables": [
+        {
+          "word": "evasion",
+          "diff": "免疫逃逸侧重肿瘤规避清除并得以生长，免疫编辑还涵盖免疫清除和免疫平衡。"
+        },
+        {
+          "word": "surveillance",
+          "diff": "免疫监视侧重识别与控制异常细胞，免疫编辑还描述这种选择如何塑造肿瘤抗原谱。"
+        }
+      ]
+    },
+    {
+      "id": "w_infiltration",
+      "word": "infiltration",
+      "ipa": "/ˌɪnfɪlˈtreɪʃən/",
+      "pos": "n.",
+      "cn": "浸润（特定细胞进入并分布于组织内）",
+      "exam_note": "T cell infiltration 指 T 细胞浸润肿瘤组织。tumor infiltration of adjacent organs 则指肿瘤浸润邻近器官。先找出哪类细胞在移动。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "infiltrat-",
+          "meaning": "渗入，浸润"
+        },
+        {
+          "part": "-ion",
+          "meaning": "过程或状态"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "immune cell infiltration",
+          "zh": "免疫细胞浸润"
+        },
+        {
+          "en": "intratumoral T cell infiltration",
+          "zh": "瘤内 T 细胞浸润"
+        }
+      ],
+      "sentence_en": "Dense lymphocyte infiltration at the tumor margin can coexist with a striking paucity of lymphocytes in the tumor core.",
+      "sentence_zh": "同一肿瘤的边缘可见密集的淋巴细胞浸润，中心区域的淋巴细胞却可能极为稀少。",
+      "confusables": [
+        {
+          "word": "exclusion",
+          "diff": "免疫排斥型肿瘤可有丰富的间质浸润，关键在于免疫细胞能否进入肿瘤细胞巢。"
+        }
+      ]
+    },
+    {
+      "id": "w_exclusion",
+      "word": "exclusion",
+      "ipa": "/ɪkˈskluːʒən/",
+      "pos": "n.",
+      "cn": "免疫排斥（免疫细胞聚集在肿瘤边缘或间质，难以进入癌巢）",
+      "exam_note": "immune exclusion 译“免疫排斥”，勿混同于移植排斥反应或研究排除标准。免疫排斥型肿瘤的间质内可见丰富的 T 细胞，免疫荒漠型（immune desert）则在间质与癌巢内均少见 T 细胞。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "exclus-",
+          "meaning": "排除在外"
+        },
+        {
+          "part": "-ion",
+          "meaning": "过程或状态"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "immune exclusion",
+          "zh": "免疫排斥"
+        },
+        {
+          "en": "T cell exclusion from tumor nests",
+          "zh": "T 细胞被阻隔在癌巢之外"
+        }
+      ],
+      "sentence_en": "Spatial mapping revealed T cell exclusion from malignant nests despite the abundance of lymphocytes in the adjacent stroma.",
+      "sentence_zh": "空间定位显示，尽管邻近间质内有大量淋巴细胞，T 细胞却被阻隔在癌巢之外。",
+      "confusables": [
+        {
+          "word": "infiltration",
+          "diff": "浸润描述免疫细胞进入某一区域，排斥突出其空间分布受限。间质浸润丰富并不排除癌巢内浸润不足。"
+        }
+      ]
+    },
+    {
+      "id": "w_self_tolerance",
+      "word": "self-tolerance",
+      "ipa": "/ˌsɛlfˈtɑːlərəns/",
+      "pos": "n.",
+      "cn": "自身耐受（免疫系统对自身抗原保持耐受的状态）",
+      "exam_note": "break self-tolerance 指“打破自身耐受”。self 指机体自身抗原，应与核心词 tolerance 在药理学中的“药物耐受性”区分。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "self-",
+          "meaning": "自身"
+        },
+        {
+          "part": "toler-",
+          "meaning": "耐受"
+        },
+        {
+          "part": "-ance",
+          "meaning": "状态"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "maintenance of self-tolerance",
+          "zh": "自身耐受的维持"
+        },
+        {
+          "en": "breakdown of self-tolerance",
+          "zh": "自身耐受的破坏"
+        }
+      ],
+      "sentence_en": "Mechanisms that maintain self-tolerance can also limit immune responses to tumor antigens shared with healthy tissues.",
+      "sentence_zh": "维持自身耐受的机制也可限制机体对肿瘤与正常组织共有抗原的免疫应答。",
+      "confusables": [
+        {
+          "word": "anergy",
+          "diff": "无能是单个淋巴细胞或克隆的低应答状态，自身耐受还可以通过清除自身反应性克隆等方式建立。"
+        }
+      ]
+    },
+    {
+      "id": "w_compartment",
+      "word": "compartment",
+      "ipa": "/kəmˈpɑːrtmənt/",
+      "pos": "n.",
+      "cn": "区室，细胞群，免疫细胞亚群",
+      "exam_note": "the myeloid compartment 在单细胞论文中常译“髓系细胞群”，stromal compartment 在空间病理中译“间质区”。避免一律译成“隔间”或“腔室”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "compart-",
+          "meaning": "分隔，划分"
+        },
+        {
+          "part": "-ment",
+          "meaning": "划分所得的部分"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "myeloid compartment",
+          "zh": "髓系细胞群"
+        },
+        {
+          "en": "stromal compartment",
+          "zh": "间质区"
+        }
+      ],
+      "sentence_en": "Within the myeloid compartment, monocytes and macrophages showed different patterns of gene expression across tumor regions.",
+      "sentence_zh": "在髓系细胞群中，单核细胞与巨噬细胞的基因表达呈现不同的区域性变化。",
+      "confusables": [
+        {
+          "word": "lineage",
+          "diff": "谱系侧重发育来源与分化方向，区室可依据解剖位置、细胞类型或功能来划分。"
+        },
+        {
+          "word": "signature",
+          "diff": "细胞群是被描述的对象，特征谱则是一组用于刻画该群体的分子特征。"
+        }
+      ]
+    },
+    {
+      "id": "w_signature",
+      "word": "signature",
+      "ipa": "/ˈsɪɡnətʃɚ/",
+      "pos": "n.",
+      "cn": "特征谱，标志性特征（可表征某种状态的一组信号）",
+      "exam_note": "gene expression signature 译“基因表达特征谱”，mutational signature 常译“突变特征”。勿译成“签名”，也不要把一组特征缩成单个标志物。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "sign-",
+          "meaning": "标记，标志"
+        },
+        {
+          "part": "-ature",
+          "meaning": "形成的结果或特征"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "gene expression signature",
+          "zh": "基因表达特征谱"
+        },
+        {
+          "en": "interferon response signature",
+          "zh": "干扰素应答特征谱"
+        }
+      ],
+      "sentence_en": "A shared inflammatory signature in bulk tumor samples can arise from different combinations of immune and stromal cells.",
+      "sentence_zh": "不同的免疫细胞与间质细胞组合，可使肿瘤组织整体样本呈现相似的炎症特征谱。",
+      "confusables": [
+        {
+          "word": "compartment",
+          "diff": "区室或细胞群是信号的潜在来源，同一特征谱可能来自不同细胞群。"
+        }
+      ]
+    },
+    {
+      "id": "w_checkpoint",
+      "word": "checkpoint",
+      "ipa": "/ˈtʃɛkpɔɪnt/",
+      "pos": "n.",
+      "cn": "检查点（调节免疫应答或细胞周期进程的控制环节）",
+      "exam_note": "immune checkpoint 译“免疫检查点”，cell cycle checkpoint 译“细胞周期检查点”。单写 checkpoint receptor 时指受体本身，勿擅加“抑制剂”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "check",
+          "meaning": "检查，制约"
+        },
+        {
+          "part": "point",
+          "meaning": "节点"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "immune checkpoint",
+          "zh": "免疫检查点"
+        },
+        {
+          "en": "checkpoint receptor",
+          "zh": "检查点受体"
+        }
+      ],
+      "sentence_en": "Expression of a checkpoint receptor on activated T cells does not by itself establish that these cells are exhausted.",
+      "sentence_zh": "活化 T 细胞表达某种检查点受体，单凭这一点尚不足以认定这些细胞已处于耗竭状态。",
+      "confusables": [
+        {
+          "word": "blockade",
+          "diff": "检查点是调控环节，阻断是对某一环节施加的干预。checkpoint blockade 应整体译为检查点阻断。"
+        }
+      ]
+    },
+    {
+      "id": "w_blockade",
+      "word": "blockade",
+      "ipa": "/blɑːˈkeɪd/",
+      "pos": "n.",
+      "cn": "阻断，阻断治疗",
+      "exam_note": "immune checkpoint blockade（ICB）译“免疫检查点阻断治疗”。response to blockade 中 to 后面是治疗手段，不能把 blockade 译作解剖学上的“梗阻”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "block-",
+          "meaning": "阻止，阻断"
+        },
+        {
+          "part": "-ade",
+          "meaning": "行动或过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "immune checkpoint blockade",
+          "zh": "免疫检查点阻断治疗"
+        },
+        {
+          "en": "response to blockade",
+          "zh": "对阻断治疗的应答"
+        }
+      ],
+      "sentence_en": "After checkpoint blockade, some expanding T cell clones were detectable in blood before they appeared in tumor biopsies.",
+      "sentence_zh": "接受免疫检查点阻断治疗后，一些正在扩增的 T 细胞克隆先在血液中被检出，随后才见于肿瘤活检标本。",
+      "confusables": [
+        {
+          "word": "checkpoint",
+          "diff": "检查点指受调控的信号环节，blockade 指阻断该环节的作用或治疗策略。"
+        }
+      ]
+    },
+    {
+      "id": "w_costimulation",
+      "word": "costimulation",
+      "ipa": "/ˌkoʊstɪmjəˈleɪʃən/",
+      "pos": "n.",
+      "cn": "共刺激（与抗原受体信号协同促进淋巴细胞活化的信号）",
+      "exam_note": "T cell costimulation 译“T 细胞共刺激”。co- 表示与抗原受体信号协同，勿把它泛化成同时给予两种刺激或联合用药。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "co-",
+          "meaning": "共同，协同"
+        },
+        {
+          "part": "stimulat-",
+          "meaning": "刺激"
+        },
+        {
+          "part": "-ion",
+          "meaning": "作用或过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "CD28-mediated costimulation",
+          "zh": "CD28 介导的共刺激"
+        },
+        {
+          "en": "requirement for costimulation",
+          "zh": "对共刺激的需求"
+        }
+      ],
+      "sentence_en": "The amount of costimulation required for activation can differ between naive and memory T cells recognizing the same peptide.",
+      "sentence_zh": "识别同一抗原肽的初始 T 细胞与记忆 T 细胞，活化所需的共刺激强度可能不同。",
+      "confusables": [
+        {
+          "word": "inhibitory",
+          "diff": "抑制性信号降低应答，共刺激通常协同促进活化。解除抑制与提供共刺激涉及不同环节。"
+        },
+        {
+          "word": "activation",
+          "diff": "活化是细胞发生功能变化的过程，共刺激是促成这一过程的信号之一。"
+        }
+      ]
+    },
+    {
+      "id": "w_inhibitory",
+      "word": "inhibitory",
+      "ipa": "/ɪnˈhɪbɪtɔːri/",
+      "pos": "adj.",
+      "cn": "抑制性的，具有抑制作用的",
+      "exam_note": "inhibitory receptor 指传递抑制性信号的受体。blockade of an inhibitory receptor 是“阻断抑制性受体”，两个方向相反的作用切勿漏译其一。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "inhibit-",
+          "meaning": "抑制"
+        },
+        {
+          "part": "-ory",
+          "meaning": "具有某种作用的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "inhibitory receptor",
+          "zh": "抑制性受体"
+        },
+        {
+          "en": "inhibitory signaling",
+          "zh": "抑制性信号转导"
+        }
+      ],
+      "sentence_en": "The balance between activating and inhibitory signals helps determine whether a natural killer cell will attack its target.",
+      "sentence_zh": "活化信号与抑制性信号之间的平衡，是决定自然杀伤细胞是否攻击靶细胞的因素之一。",
+      "confusables": [
+        {
+          "word": "regulatory",
+          "diff": "调节性一词本身未限定调节方向，抑制性明确指向降低某一过程的活性。"
+        },
+        {
+          "word": "costimulation",
+          "diff": "共刺激可增强抗原受体信号所触发的应答，抑制性信号则可降低应答强度。"
+        }
+      ]
+    },
+    {
+      "id": "w_presentation",
+      "word": "presentation",
+      "ipa": "/ˌprɛzənˈteɪʃən/",
+      "pos": "n.",
+      "cn": "提呈（免疫学），临床表现，就诊",
+      "exam_note": "antigen presentation 译“抗原提呈”，clinical presentation 译“临床表现”，at presentation 常译“就诊时”。勿把免疫学中的 presentation 译作“演示”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "present-",
+          "meaning": "展示，呈现"
+        },
+        {
+          "part": "-ation",
+          "meaning": "过程或表现"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "antigen presentation",
+          "zh": "抗原提呈"
+        },
+        {
+          "en": "clinical presentation",
+          "zh": "临床表现"
+        }
+      ],
+      "sentence_en": "Loss of antigen presentation by cancer cells may impair T cell recognition even when the relevant antigen remains abundant.",
+      "sentence_zh": "即使相关抗原仍十分丰富，癌细胞一旦丧失抗原提呈能力，T 细胞对癌细胞的识别也可能受损。",
+      "confusables": [
+        {
+          "word": "cross-presentation",
+          "diff": "交叉提呈特指将外源抗原来源的肽通过 MHC Ⅰ 类分子提呈，是抗原提呈的一种形式。"
+        },
+        {
+          "word": "priming",
+          "diff": "提呈描述抗原如何展示给 T 细胞，启动则描述初始 T 细胞应答如何开始。"
+        }
+      ]
+    },
+    {
+      "id": "w_cross_presentation",
+      "word": "cross-presentation",
+      "ipa": "/ˌkrɔːsprɛzənˈteɪʃən/",
+      "pos": "n.",
+      "cn": "交叉提呈（通过 MHC Ⅰ 类分子提呈外源抗原来源的肽）",
+      "exam_note": "cross-presentation 译“交叉提呈”，抓住“外源抗原”和“MHC Ⅰ 类分子”。cross-priming 指由此启动初始 CD8⁺ T 细胞应答，两个过程不能互换。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "cross-",
+          "meaning": "交叉，跨路径"
+        },
+        {
+          "part": "present-",
+          "meaning": "展示，提呈"
+        },
+        {
+          "part": "-ation",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "antigen cross-presentation",
+          "zh": "抗原交叉提呈"
+        },
+        {
+          "en": "cross-presentation by dendritic cells",
+          "zh": "树突状细胞介导的交叉提呈"
+        }
+      ],
+      "sentence_en": "Through cross-presentation, dendritic cells display peptides from engulfed tumor material on their own MHC class I molecules.",
+      "sentence_zh": "树突状细胞通过交叉提呈，利用自身的 MHC Ⅰ 类分子展示来自所吞噬肿瘤物质的抗原肽。",
+      "confusables": [
+        {
+          "word": "presentation",
+          "diff": "抗原提呈是上位概念，未限定抗原来源和 MHC 分子类别。"
+        },
+        {
+          "word": "priming",
+          "diff": "交叉提呈描述肽与 MHC 分子的展示，是否成功启动初始 T 细胞应答还取决于其他信号。"
+        }
+      ]
+    },
+    {
+      "id": "w_priming",
+      "word": "priming",
+      "ipa": "/ˈpraɪmɪŋ/",
+      "pos": "n.",
+      "cn": "启动，初次致敏，预激（依免疫过程而定）",
+      "exam_note": "T cell priming 译“初始 T 细胞应答的启动”。过敏模型中可译“致敏”，炎症小体的 priming signal 译“预激信号”，勿一律译作“准备”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "prim-",
+          "meaning": "使预先进入应答状态"
+        },
+        {
+          "part": "-ing",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "T cell priming",
+          "zh": "T 细胞应答启动"
+        },
+        {
+          "en": "priming of naive T cells",
+          "zh": "初始 T 细胞的启动"
+        }
+      ],
+      "sentence_en": "After priming in a draining lymph node, newly activated T cells can enter the circulation and reach distant tumor sites.",
+      "sentence_zh": "在引流淋巴结中启动应答后，新近活化的 T 细胞可进入循环并抵达远处肿瘤病灶。",
+      "confusables": [
+        {
+          "word": "activation",
+          "diff": "活化是宽泛概念，可发生于多类细胞和不同应答阶段，priming 常强调起始阶段。"
+        },
+        {
+          "word": "challenge",
+          "diff": "免疫实验中 priming 常在先，后续 challenge 用于观察再次接触抗原或肿瘤后的应答。"
+        },
+        {
+          "word": "presentation",
+          "diff": "抗原提呈提供识别所需的信号，初始 T 细胞能否启动应答还受共刺激等因素影响。"
+        },
+        {
+          "word": "cross-presentation",
+          "diff": "交叉提呈说明外源抗原经何种途径展示。交叉启动还要求初始 CD8⁺ T 细胞由此被激活。"
+        }
+      ]
+    },
+    {
+      "id": "w_activation",
+      "word": "activation",
+      "ipa": "/ˌæktɪˈveɪʃən/",
+      "pos": "n.",
+      "cn": "活化，激活（细胞或信号通路进入功能活跃状态）",
+      "exam_note": "T cell activation 常译“T 细胞活化”，pathway activation 常译“通路激活”。activation marker 指活化标志物，不能仅凭标志物上调就译成杀伤能力增强。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "activat-",
+          "meaning": "使活化，激活"
+        },
+        {
+          "part": "-ion",
+          "meaning": "过程或状态"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "T cell activation",
+          "zh": "T 细胞活化"
+        },
+        {
+          "en": "activation threshold",
+          "zh": "活化阈值"
+        }
+      ],
+      "sentence_en": "The threshold for T cell activation depends partly on how long the receptor remains bound to a peptide-MHC complex.",
+      "sentence_zh": "T 细胞的活化阈值部分取决于其受体与抗原肽–MHC 复合物结合的持续时间。",
+      "confusables": [
+        {
+          "word": "priming",
+          "diff": "启动强调初始应答的建立，活化还可用于描述记忆细胞受到再次刺激后的反应。"
+        },
+        {
+          "word": "costimulation",
+          "diff": "共刺激是协同促进活化的输入信号，活化是细胞整合多种信号后发生的变化。"
+        },
+        {
+          "word": "polarization",
+          "diff": "极化强调功能向某一方向偏移，活化本身并未说明功能偏向。"
+        }
+      ]
+    },
+    {
+      "id": "w_challenge",
+      "word": "challenge",
+      "ipa": "/ˈtʃælɪndʒ/",
+      "pos": "n.",
+      "cn": "激发，刺激，攻毒，挑战（依实验对象而定）",
+      "exam_note": "antigen challenge 常译“抗原激发”，tumor challenge 常指“肿瘤细胞接种”，病原体感染模型中可译“攻毒”。a major challenge 才是“一大挑战”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "challenge",
+          "meaning": "激发，挑战（独立词基）"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "antigen challenge",
+          "zh": "抗原激发"
+        },
+        {
+          "en": "tumor challenge",
+          "zh": "肿瘤细胞接种"
+        }
+      ],
+      "sentence_en": "Protection against a second tumor challenge was restricted to tumors sharing antigens with the original lesion.",
+      "sentence_zh": "再次接种肿瘤细胞时，保护作用仅见于与原始病灶具有共同抗原的肿瘤。",
+      "confusables": [
+        {
+          "word": "priming",
+          "diff": "初次致敏使机体建立应答能力，后续激发用于考察这种应答。challenge 单独出现时不一定指再次刺激。"
+        }
+      ]
+    },
+    {
+      "id": "w_bystander",
+      "word": "bystander",
+      "ipa": "/ˈbaɪˌstændɚ/",
+      "pos": "n.",
+      "cn": "旁观者（未直接识别目标抗原却参与局部反应的细胞）",
+      "exam_note": "bystander activation 译“旁观者激活”。旁观者 T 细胞可受局部细胞因子驱动而发挥作用，切勿将 bystander 理解为“完全无反应”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "by-",
+          "meaning": "在旁边"
+        },
+        {
+          "part": "stand-",
+          "meaning": "站立"
+        },
+        {
+          "part": "-er",
+          "meaning": "具有该行为的个体"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "bystander activation",
+          "zh": "旁观者激活"
+        },
+        {
+          "en": "bystander T cells",
+          "zh": "旁观者 T 细胞"
+        }
+      ],
+      "sentence_en": "Cytokines released within a tumor can activate bystander T cells whose receptors recognize antigens unrelated to the malignancy.",
+      "sentence_zh": "肿瘤局部释放的细胞因子可激活旁观者 T 细胞，这些细胞的受体识别的是与该肿瘤无关的抗原。",
+      "confusables": [
+        {
+          "word": "effector",
+          "diff": "效应细胞按实际功能命名，旁观者按其与目标抗原的关系命名，因此旁观者也可能发挥效应功能。"
+        }
+      ]
+    },
+    {
+      "id": "w_neoantigen",
+      "word": "neoantigen",
+      "ipa": "/ˌniːoʊˈæntɪdʒən/",
+      "pos": "n.",
+      "cn": "新抗原（肿瘤特异性改变产生、可被免疫系统识别的抗原）",
+      "exam_note": "predicted neoantigen 译“预测新抗原”或“候选新抗原”。算法预测的结合能力不等同于天然提呈或实际免疫应答，勿漏译 predicted。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "neo-",
+          "meaning": "新，新产生的"
+        },
+        {
+          "part": "antigen",
+          "meaning": "抗原"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "tumor neoantigen",
+          "zh": "肿瘤新抗原"
+        },
+        {
+          "en": "neoantigen burden",
+          "zh": "新抗原负荷"
+        }
+      ],
+      "sentence_en": "Whether a particular neoantigen is presented at the cell surface depends in part on the HLA alleles expressed by the tumor.",
+      "sentence_zh": "某一新抗原能否在细胞表面被提呈，部分取决于肿瘤细胞表达的 HLA 等位基因。",
+      "confusables": [
+        {
+          "word": "epitope",
+          "diff": "表位是抗原上被特异性识别的部位，新抗原强调抗原的产生来源，一个新抗原可含多个表位。"
+        }
+      ]
+    },
+    {
+      "id": "w_epitope",
+      "word": "epitope",
+      "ipa": "/ˈɛpɪtoʊp/",
+      "pos": "n.",
+      "cn": "表位，抗原决定簇",
+      "exam_note": "epitope 译“表位”或“抗原决定簇”。判断是抗体直接识别的结构，还是经 MHC 提呈后由 T 细胞识别的肽段，勿把表位泛译成整个抗原。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "epi-",
+          "meaning": "在……之上"
+        },
+        {
+          "part": "-tope",
+          "meaning": "位置，部位"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "immunodominant epitope",
+          "zh": "免疫优势表位"
+        },
+        {
+          "en": "epitope spreading",
+          "zh": "表位扩展"
+        }
+      ],
+      "sentence_en": "A single amino acid substitution within an epitope can alter T cell recognition without affecting the abundance of the source protein.",
+      "sentence_zh": "表位内一个氨基酸的替换即可改变 T 细胞的识别，而来源蛋白的丰度可保持不变。",
+      "confusables": [
+        {
+          "word": "neoantigen",
+          "diff": "新抗原突出肿瘤特异性改变带来的新抗原性，表位也可存在于未发生突变的正常蛋白中。"
+        }
+      ]
+    },
+    {
+      "id": "w_repertoire",
+      "word": "repertoire",
+      "ipa": "/ˈrɛpɚtwɑːr/",
+      "pos": "n.",
+      "cn": "受体库，免疫组库（某一细胞群所含受体或克隆型的集合）",
+      "exam_note": "T cell receptor repertoire 译“T 细胞受体库”，勿译“曲目”。repertoire diversity 既与克隆型种类有关，也可受各克隆型相对丰度影响。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "repertoire",
+          "meaning": "可用成分的集合（独立词基）"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "T cell receptor repertoire",
+          "zh": "T 细胞受体库"
+        },
+        {
+          "en": "repertoire diversity",
+          "zh": "免疫组库多样性"
+        }
+      ],
+      "sentence_en": "Only a small fraction of the T cell receptor repertoire in blood was also detected in the tumor.",
+      "sentence_zh": "外周血 T 细胞受体库中仅有一小部分克隆型也在肿瘤内被检出。",
+      "confusables": [
+        {
+          "word": "clonality",
+          "diff": "克隆性可用于概括少数克隆占优势的程度，受体库则指所观察到的受体或克隆型集合。"
+        }
+      ]
+    },
+    {
+      "id": "w_clonality",
+      "word": "clonality",
+      "ipa": "/kloʊˈnæləti/",
+      "pos": "n.",
+      "cn": "克隆性，克隆集中程度",
+      "exam_note": "TCR clonality 在免疫组库分析中常表征克隆分布的集中程度。high clonality 可指少数克隆占优势，不能译成“克隆种类多”。具体方向看指标定义。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "clon-",
+          "meaning": "克隆"
+        },
+        {
+          "part": "-al",
+          "meaning": "与……有关的"
+        },
+        {
+          "part": "-ity",
+          "meaning": "性质或程度"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "T cell clonality",
+          "zh": "T 细胞克隆性"
+        },
+        {
+          "en": "increased clonality",
+          "zh": "克隆性升高"
+        }
+      ],
+      "sentence_en": "Higher clonality in a tumor sample can reflect the expansion of a few abundant T cell clones.",
+      "sentence_zh": "肿瘤样本中较高的克隆性可能反映少数高丰度 T 细胞克隆的扩增。",
+      "confusables": [
+        {
+          "word": "repertoire",
+          "diff": "受体库描述有哪些受体及其组成，克隆性则描述共同起源或克隆分布的集中程度。"
+        }
+      ]
+    },
+    {
+      "id": "w_myeloid",
+      "word": "myeloid",
+      "ipa": "/ˈmaɪəlɔɪd/",
+      "pos": "adj.",
+      "cn": "髓系的，与骨髓有关的",
+      "exam_note": "myeloid cells 指髓系细胞，bone marrow-derived 表示骨髓来源。myeloid-derived suppressor cells（MDSCs）译“髓源性抑制细胞”，不能把所有瘤内髓系细胞都归为抑制细胞。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "myelo-",
+          "meaning": "骨髓（接 -oid 时省去 o）"
+        },
+        {
+          "part": "-oid",
+          "meaning": "相关的，具有该类特征的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "myeloid cells",
+          "zh": "髓系细胞"
+        },
+        {
+          "en": "suppressive myeloid cells",
+          "zh": "具有抑制功能的髓系细胞"
+        }
+      ],
+      "sentence_en": "The myeloid cells surrounding tumor nests included both inflammatory monocytes and macrophages with distinct patterns of lipid metabolism.",
+      "sentence_zh": "环绕癌巢的髓系细胞既包括炎性单核细胞，也包括具有不同脂质代谢模式的巨噬细胞。",
+      "confusables": [
+        {
+          "word": "lymphoid",
+          "diff": "淋巴系包括 T、B 和自然杀伤细胞等，髓系包括单核细胞和中性粒细胞等。两者是造血谱系概念。"
+        }
+      ]
+    },
+    {
+      "id": "w_dendritic",
+      "word": "dendritic",
+      "ipa": "/dɛnˈdrɪtɪk/",
+      "pos": "adj.",
+      "cn": "树突状的，树突的",
+      "exam_note": "dendritic cell（DC）在免疫学中固定译“树突状细胞”，勿联想到神经元的树突。conventional dendritic cells（cDCs）通常译“常规树突状细胞”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "dendrit-",
+          "meaning": "树枝状突起"
+        },
+        {
+          "part": "-ic",
+          "meaning": "具有某种特征的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "conventional dendritic cells",
+          "zh": "常规树突状细胞"
+        },
+        {
+          "en": "dendritic cell maturation",
+          "zh": "树突状细胞成熟"
+        }
+      ],
+      "sentence_en": "Migratory dendritic cells carry tumor antigens to draining lymph nodes, where they can initiate responses in naive T cells.",
+      "sentence_zh": "迁移性树突状细胞将肿瘤抗原带到引流淋巴结，并可在该处启动初始 T 细胞应答。",
+      "confusables": [
+        {
+          "word": "monocyte",
+          "diff": "单核细胞在特定条件下可形成单核细胞来源的树突状细胞，不能由此推断所有树突状细胞都来自单核细胞。"
+        }
+      ]
+    },
+    {
+      "id": "w_neutrophil",
+      "word": "neutrophil",
+      "ipa": "/ˈnuːtrəfɪl/",
+      "pos": "n.",
+      "cn": "中性粒细胞",
+      "exam_note": "neutrophil count 指中性粒细胞计数，neutropenia 才是中性粒细胞减少。neutrophil-to-lymphocyte ratio（NLR）中，中性粒细胞计数在分子。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "neutro-",
+          "meaning": "中性染色"
+        },
+        {
+          "part": "-phil",
+          "meaning": "有亲和性的细胞"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "neutrophil recruitment",
+          "zh": "中性粒细胞募集"
+        },
+        {
+          "en": "neutrophil extracellular traps",
+          "zh": "中性粒细胞胞外诱捕网"
+        }
+      ],
+      "sentence_en": "An elevated neutrophil count in blood need not be accompanied by greater accumulation of these cells within the tumor.",
+      "sentence_zh": "外周血中性粒细胞计数升高，未必伴随肿瘤内中性粒细胞聚集增多。",
+      "confusables": [
+        {
+          "word": "monocyte",
+          "diff": "单核细胞属于单个核细胞，可进一步分化为巨噬细胞。成熟中性粒细胞属于粒细胞，细胞核通常分叶。"
+        }
+      ]
+    },
+    {
+      "id": "w_monocyte",
+      "word": "monocyte",
+      "ipa": "/ˈmɑːnəˌsaɪt/",
+      "pos": "n.",
+      "cn": "单核细胞",
+      "exam_note": "monocyte 是特定白细胞类型。peripheral blood mononuclear cells（PBMCs）译“外周血单个核细胞”，还包括淋巴细胞，范围更广。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "mono-",
+          "meaning": "单一"
+        },
+        {
+          "part": "-cyte",
+          "meaning": "细胞"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "classical monocyte",
+          "zh": "经典型单核细胞"
+        },
+        {
+          "en": "monocyte recruitment",
+          "zh": "单核细胞募集"
+        }
+      ],
+      "sentence_en": "Once inside the tumor, a circulating monocyte can acquire macrophage features in response to signals from neighboring cells.",
+      "sentence_zh": "循环单核细胞进入肿瘤后，可在邻近细胞释放的信号作用下获得巨噬细胞特征。",
+      "confusables": [
+        {
+          "word": "neutrophil",
+          "diff": "中性粒细胞和单核细胞同属髓系，但前者为粒细胞，后者属于单个核细胞。"
+        },
+        {
+          "word": "dendritic",
+          "diff": "树突状细胞擅长启动初始 T 细胞应答，单核细胞也能提呈抗原，单凭提呈能力不足以区分二者。"
+        }
+      ]
+    },
+    {
+      "id": "w_polarization",
+      "word": "polarization",
+      "ipa": "/ˌpoʊlərəˈzeɪʃən/",
+      "pos": "n.",
+      "cn": "极化（免疫细胞形成特定功能或表型偏向的过程）",
+      "exam_note": "macrophage polarization 译“巨噬细胞极化”。M1-like 或 M2-like 应保留“样”，不能把复杂的瘤内巨噬细胞状态硬分为互斥的两类。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "polar-",
+          "meaning": "具有方向或两极的"
+        },
+        {
+          "part": "-ization",
+          "meaning": "形成某种状态的过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "macrophage polarization",
+          "zh": "巨噬细胞极化"
+        },
+        {
+          "en": "T helper cell polarization",
+          "zh": "辅助性 T 细胞极化"
+        }
+      ],
+      "sentence_en": "Local cytokines can influence macrophage polarization, producing a spectrum of functional states within the same tumor.",
+      "sentence_zh": "局部细胞因子可影响巨噬细胞极化，使同一肿瘤内的巨噬细胞呈现一系列不同的功能状态。",
+      "confusables": [
+        {
+          "word": "activation",
+          "diff": "活化表示细胞对刺激作出应答，极化进一步描述应答朝何种功能状态发展。"
+        }
+      ]
+    },
+    {
+      "id": "w_phagocytosis",
+      "word": "phagocytosis",
+      "ipa": "/ˌfæɡəsaɪˈtoʊsɪs/",
+      "pos": "n.",
+      "cn": "吞噬作用（细胞摄入较大颗粒、其他细胞或其残骸的过程）",
+      "exam_note": "phagocytosis of tumor cells by macrophages 译“巨噬细胞对肿瘤细胞的吞噬”。of 引出被吞噬对象，by 引出执行者，勿将二者对调。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "phago-",
+          "meaning": "吞食，吞噬"
+        },
+        {
+          "part": "cyt-",
+          "meaning": "细胞"
+        },
+        {
+          "part": "-osis",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "macrophage phagocytosis",
+          "zh": "巨噬细胞吞噬作用"
+        },
+        {
+          "en": "phagocytosis of apoptotic cells",
+          "zh": "对凋亡细胞的吞噬"
+        }
+      ],
+      "sentence_en": "Following phagocytosis of apoptotic cells, macrophages can release mediators that promote the resolution of local inflammation.",
+      "sentence_zh": "巨噬细胞吞噬凋亡细胞后，可释放促进局部炎症消退的介质。",
+      "confusables": [
+        {
+          "word": "autophagy",
+          "diff": "自噬主要降解细胞自身成分，吞噬作用则由吞噬细胞包裹并摄入细胞外的较大颗粒或细胞。"
+        }
+      ]
+    },
+    {
+      "id": "w_cytotoxicity",
+      "word": "cytotoxicity",
+      "ipa": "/ˌsaɪtoʊtɑːkˈsɪsəti/",
+      "pos": "n.",
+      "cn": "细胞毒性，细胞杀伤活性",
+      "exam_note": "T cell cytotoxicity 常译“T 细胞的杀伤活性”，cytotoxicity toward T cells 则是“对 T 细胞的毒性”。先看 T 细胞是施加作用的一方还是靶细胞。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "cyto-",
+          "meaning": "细胞"
+        },
+        {
+          "part": "toxic-",
+          "meaning": "有毒的，产生损伤的"
+        },
+        {
+          "part": "-ity",
+          "meaning": "性质或程度"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "natural killer cell cytotoxicity",
+          "zh": "自然杀伤细胞的杀伤活性"
+        },
+        {
+          "en": "antibody-dependent cellular cytotoxicity",
+          "zh": "抗体依赖的细胞介导的细胞毒作用"
+        }
+      ],
+      "sentence_en": "Natural killer cells from the same donor can display markedly different cytotoxicity against targets with distinct surface ligands.",
+      "sentence_zh": "面对表面配体不同的靶细胞，来自同一供者的自然杀伤细胞可表现出差异很大的杀伤活性。",
+      "confusables": [
+        {
+          "word": "lysis",
+          "diff": "裂解指细胞膜完整性丧失并释放内容物，细胞毒性还可表现为诱导凋亡等其他杀伤效应。"
+        }
+      ]
+    },
+    {
+      "id": "w_lysis",
+      "word": "lysis",
+      "ipa": "/ˈlaɪsɪs/",
+      "pos": "n.",
+      "cn": "裂解，溶解（细胞膜破坏或特定物质被分解）",
+      "exam_note": "target cell lysis 译“靶细胞裂解”。tumor lysis syndrome 有固定译名“肿瘤溶解综合征”，不可机械套用同一译法。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "-lysis",
+          "meaning": "裂解，溶解（也可独立成词）"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "target cell lysis",
+          "zh": "靶细胞裂解"
+        },
+        {
+          "en": "complement-mediated lysis",
+          "zh": "补体介导的细胞裂解"
+        }
+      ],
+      "sentence_en": "The release of intracellular enzymes from labeled target cells provides an indirect measure of cell lysis.",
+      "sentence_zh": "经标记的靶细胞释放的胞内酶量，可间接反映细胞裂解的程度。",
+      "confusables": [
+        {
+          "word": "cytotoxicity",
+          "diff": "细胞毒性概括对靶细胞造成的损伤或杀伤，早期凋亡时可尚未发生明显裂解。"
+        }
+      ]
+    },
+    {
+      "id": "w_perforin",
+      "word": "perforin",
+      "ipa": "/ˈpɝfərɪn/",
+      "pos": "n.",
+      "cn": "穿孔素（细胞毒性淋巴细胞释放的成孔蛋白）",
+      "exam_note": "perforin 译“穿孔素”。perforin expression 说明表达情况，granule release 才涉及颗粒释放，翻译时勿把表达量直接当作实际杀伤量。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "perfor-",
+          "meaning": "穿孔"
+        },
+        {
+          "part": "-in",
+          "meaning": "此处指蛋白质"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "perforin expression",
+          "zh": "穿孔素表达"
+        },
+        {
+          "en": "release of perforin",
+          "zh": "穿孔素释放"
+        }
+      ],
+      "sentence_en": "At the immune synapse, perforin facilitates the delivery of granzymes into the cytosol of the target cell.",
+      "sentence_zh": "在免疫突触处，穿孔素有助于颗粒酶进入靶细胞的胞质溶胶。",
+      "confusables": [
+        {
+          "word": "granzyme",
+          "diff": "颗粒酶是切割蛋白底物的丝氨酸蛋白酶，穿孔素是帮助颗粒酶进入靶细胞胞质的成孔蛋白。"
+        }
+      ]
+    },
+    {
+      "id": "w_granzyme",
+      "word": "granzyme",
+      "ipa": "/ˈɡrænzaɪm/",
+      "pos": "n.",
+      "cn": "颗粒酶（细胞毒性颗粒中的一类丝氨酸蛋白酶）",
+      "exam_note": "granzyme B 译“颗粒酶 B”。granzyme-positive cells 指检测到相应颗粒酶的细胞，原文若未说明来源，不要自行缩为细胞毒性 T 细胞。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "gran-",
+          "meaning": "颗粒（granule 的缩合形式）"
+        },
+        {
+          "part": "-zyme",
+          "meaning": "酶"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "granzyme B activity",
+          "zh": "颗粒酶 B 活性"
+        },
+        {
+          "en": "granzyme release",
+          "zh": "颗粒酶释放"
+        }
+      ],
+      "sentence_en": "Once inside the target cell, granzyme B can cleave several substrates that participate in the execution of apoptosis.",
+      "sentence_zh": "进入靶细胞后，颗粒酶 B 可切割多种参与凋亡执行过程的底物。",
+      "confusables": [
+        {
+          "word": "perforin",
+          "diff": "穿孔素负责成孔并促进递送。颗粒酶进入靶细胞后通过切割底物发挥作用。"
+        }
+      ]
+    },
+    {
+      "id": "w_tertiary",
+      "word": "tertiary",
+      "ipa": "/ˈtɝʃiɛri/",
+      "pos": "adj.",
+      "cn": "三级的，第三层级的",
+      "exam_note": "tertiary lymphoid structures（TLS）固定译“三级淋巴结构”，指在非淋巴器官等部位形成的有组织的淋巴细胞聚集体。勿译成“第三期淋巴结”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "terti-",
+          "meaning": "第三"
+        },
+        {
+          "part": "-ary",
+          "meaning": "属于某一层级的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "tertiary lymphoid structures",
+          "zh": "三级淋巴结构"
+        },
+        {
+          "en": "mature tertiary lymphoid structures",
+          "zh": "成熟三级淋巴结构"
+        }
+      ],
+      "sentence_en": "Within mature tertiary lymphoid structures, organized B cell follicles lie adjacent to zones enriched in T cells.",
+      "sentence_zh": "在成熟三级淋巴结构内，组织有序的 B 细胞滤泡与富含 T 细胞的区域相邻。",
+      "confusables": [
+        {
+          "word": "germinal",
+          "diff": "germinal center 指生发中心，可见于成熟三级淋巴结构的 B 细胞滤泡内，不能代指整个结构。"
+        }
+      ]
+    },
+    {
+      "id": "w_lymphoid",
+      "word": "lymphoid",
+      "ipa": "/ˈlɪmfɔɪd/",
+      "pos": "adj.",
+      "cn": "淋巴系的，淋巴组织的",
+      "exam_note": "lymphoid tissue 译“淋巴组织”，lymphoid lineage 译“淋巴系”。lymphatic vessels 才是“淋巴管”，勿将 lymphoid structures 理解成淋巴管结构。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "lymph-",
+          "meaning": "淋巴"
+        },
+        {
+          "part": "-oid",
+          "meaning": "相关的，具有该类特征的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "secondary lymphoid organs",
+          "zh": "次级淋巴器官"
+        },
+        {
+          "en": "lymphoid aggregates",
+          "zh": "淋巴细胞聚集体"
+        }
+      ],
+      "sentence_en": "Only some lymphoid aggregates at the tumor margin displayed the organized follicles characteristic of mature tertiary lymphoid structures.",
+      "sentence_zh": "肿瘤边缘的淋巴细胞聚集体中，仅一部分具有成熟三级淋巴结构中典型的组织化滤泡。",
+      "confusables": [
+        {
+          "word": "myeloid",
+          "diff": "髓系细胞包括单核细胞、粒细胞等，淋巴系细胞包括 T 细胞、B 细胞及自然杀伤细胞等。"
+        }
+      ]
+    },
+    {
+      "id": "w_germinal",
+      "word": "germinal",
+      "ipa": "/ˈdʒɝmənəl/",
+      "pos": "adj.",
+      "cn": "生发的，发育初期的",
+      "exam_note": "germinal center（GC）在免疫学中固定译“生发中心”，germinal center B cells 是“生发中心 B 细胞”。勿与 germline mutation“胚系突变”混淆。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "germin-",
+          "meaning": "萌发，发育"
+        },
+        {
+          "part": "-al",
+          "meaning": "与……有关的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "germinal center reaction",
+          "zh": "生发中心反应"
+        },
+        {
+          "en": "germinal center B cells",
+          "zh": "生发中心 B 细胞"
+        }
+      ],
+      "sentence_en": "Within the germinal center, B cells compete for antigen and for help from follicular helper T cells.",
+      "sentence_zh": "在生发中心内，B 细胞相互竞争，以获取抗原并争取滤泡辅助性 T 细胞的帮助。",
+      "confusables": [
+        {
+          "word": "tertiary",
+          "diff": "三级淋巴结构可以处于不同成熟阶段，生发中心是评估其是否成熟的重要组织学特征之一。"
+        }
+      ]
+    },
+    {
+      "id": "w_chemotaxis",
+      "word": "chemotaxis",
+      "ipa": "/ˌkiːmoʊˈtæksɪs/",
+      "pos": "n.",
+      "cn": "趋化，趋化性（细胞沿化学物质浓度梯度定向迁移）",
+      "exam_note": "chemotaxis 强调方向。chemokinesis 指化学刺激改变细胞运动活性，若只见速度增加而无定向偏移，不宜译为“趋化增强”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "chemo-",
+          "meaning": "化学刺激"
+        },
+        {
+          "part": "-taxis",
+          "meaning": "定向运动"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "neutrophil chemotaxis",
+          "zh": "中性粒细胞趋化"
+        },
+        {
+          "en": "chemotaxis toward a stimulus",
+          "zh": "朝向刺激源的趋化运动"
+        }
+      ],
+      "sentence_en": "A stable chemokine gradient directed neutrophil chemotaxis toward the tumor boundary without increasing the average speed of migration.",
+      "sentence_zh": "稳定的趋化因子浓度梯度引导中性粒细胞向肿瘤边界定向迁移，但未提高其平均迁移速度。",
+      "confusables": [
+        {
+          "word": "homing",
+          "diff": "归巢强调细胞选择性到达特定组织，趋化强调沿化学梯度定向移动。趋化可参与归巢过程。"
+        },
+        {
+          "word": "recruit",
+          "diff": "recruit 指促使细胞向特定部位募集，可涉及黏附和跨内皮迁移等多种环节。"
+        }
+      ]
+    },
+    {
+      "id": "w_homing",
+      "word": "homing",
+      "ipa": "/ˈhoʊmɪŋ/",
+      "pos": "n.",
+      "cn": "归巢（细胞选择性迁移至特定组织或器官）",
+      "exam_note": "lymphocyte homing 译“淋巴细胞归巢”。home to the bone marrow 意为“归巢至骨髓”，并不要求该细胞先前曾居住在骨髓。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "home",
+          "meaning": "定向迁往目标组织（接 -ing 时去 e）"
+        },
+        {
+          "part": "-ing",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "lymphocyte homing",
+          "zh": "淋巴细胞归巢"
+        },
+        {
+          "en": "homing to the bone marrow",
+          "zh": "归巢至骨髓"
+        }
+      ],
+      "sentence_en": "Differences in homing receptor expression can direct circulating lymphocytes toward distinct tissues despite shared antigen specificity.",
+      "sentence_zh": "即使循环淋巴细胞具有相同的抗原特异性，归巢受体表达的差异仍可使其迁往不同组织。",
+      "confusables": [
+        {
+          "word": "chemotaxis",
+          "diff": "趋化由化学梯度引导，归巢还涉及组织特异的黏附与血管内皮识别。"
+        },
+        {
+          "word": "trafficking",
+          "diff": "细胞迁移转运涵盖进入、离开和再循环，归巢突出向特定组织选择性迁移。"
+        }
+      ]
+    },
+    {
+      "id": "w_trafficking",
+      "word": "trafficking",
+      "ipa": "/ˈtræfɪkɪŋ/",
+      "pos": "n.",
+      "cn": "迁移，转运（细胞或分子在不同部位间的移动）",
+      "exam_note": "T cell trafficking 译“T 细胞迁移”，vesicular trafficking 译“囊泡运输”。看清移动的对象和方向，不套用日常词义“交通”或“贩运”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "traffic-",
+          "meaning": "往来，转运（接 -ing 时加 k）"
+        },
+        {
+          "part": "-ing",
+          "meaning": "过程"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "lymphocyte trafficking",
+          "zh": "淋巴细胞迁移"
+        },
+        {
+          "en": "intracellular trafficking",
+          "zh": "细胞内转运"
+        }
+      ],
+      "sentence_en": "Changes in lymphocyte trafficking between blood and tissues can alter circulating cell counts without affecting overall cell production.",
+      "sentence_zh": "血液与组织之间的淋巴细胞迁移发生变化，即使不影响细胞生成总量，也可改变外周血淋巴细胞计数。",
+      "confusables": [
+        {
+          "word": "homing",
+          "diff": "归巢突出目的组织的选择性，trafficking 还可涉及细胞离开组织、再循环及分子转运。"
+        },
+        {
+          "word": "recruit",
+          "diff": "recruit 侧重某个因素促使细胞到达局部，trafficking 可描述整个往返过程。"
+        }
+      ]
+    },
+    {
+      "id": "w_inflammasome",
+      "word": "inflammasome",
+      "ipa": "/ɪnˈflæməˌsoʊm/",
+      "pos": "n.",
+      "cn": "炎症小体（感知危险信号并激活炎性半胱天冬酶的胞内多蛋白复合物）",
+      "exam_note": "inflammasome assembly 译“炎症小体组装”，不是炎症细胞聚集。inflammasome activation 指炎症小体激活，不能直接替换为“细胞焦亡”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 4,
+      "morphemes": [
+        {
+          "part": "inflamma-",
+          "meaning": "炎症（炎症相关词干）"
+        },
+        {
+          "part": "-some",
+          "meaning": "小体，复合体"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "inflammasome activation",
+          "zh": "炎症小体激活"
+        },
+        {
+          "en": "inflammasome assembly",
+          "zh": "炎症小体组装"
+        }
+      ],
+      "sentence_en": "In macrophages, assembly of a canonical inflammasome can trigger the processing of cytokine precursors into mature inflammatory mediators.",
+      "sentence_zh": "在巨噬细胞中，经典炎症小体的组装可促使细胞因子前体加工为成熟的炎症介质。",
+      "confusables": [
+        {
+          "word": "complement",
+          "diff": "补体主要通过可溶性及细胞表面成分参与级联反应，炎症小体则是在细胞内组装的蛋白复合物。"
+        }
+      ]
+    },
+    {
+      "id": "w_complement",
+      "word": "complement",
+      "ipa": "/ˈkɑːmpləmənt/",
+      "pos": "n.",
+      "cn": "补体（参与免疫防御的一组蛋白及其反应系统）",
+      "exam_note": "complement activation 译“补体激活”，勿译成“补充激活”。作动词时 complement 可译“补充、与……互补”，还要与 compliment“称赞”辨形。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "complement",
+          "meaning": "补体（整体记忆的词基）"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "complement cascade",
+          "zh": "补体级联反应"
+        },
+        {
+          "en": "complement activation",
+          "zh": "补体激活"
+        }
+      ],
+      "sentence_en": "Deposition of complement fragments on the surface of dying cells can facilitate their recognition and clearance by phagocytes.",
+      "sentence_zh": "补体片段沉积于濒死细胞表面，可促进吞噬细胞对这些细胞的识别和清除。",
+      "confusables": [
+        {
+          "word": "inflammasome",
+          "diff": "炎症小体在胞内组装并激活炎性半胱天冬酶，补体则可在靶细胞表面沉积并促进调理吞噬。"
+        }
+      ]
+    },
+    {
+      "id": "w_adoptive",
+      "word": "adoptive",
+      "ipa": "/əˈdɑːptɪv/",
+      "pos": "adj.",
+      "cn": "过继的（通过转输免疫细胞使受者获得相应免疫功能）",
+      "exam_note": "adoptive cell therapy（ACT）译“过继细胞治疗”，adaptive immunity 才是“适应性免疫”。两词仅差一个元音字母，切忌把 adoptive 译成“适应性的”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "adopt-",
+          "meaning": "接受，引入"
+        },
+        {
+          "part": "-ive",
+          "meaning": "与某种作用有关的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "adoptive cell therapy",
+          "zh": "过继细胞治疗"
+        },
+        {
+          "en": "adoptive transfer of T cells",
+          "zh": "T 细胞过继转输"
+        }
+      ],
+      "sentence_en": "The persistence of tumor-reactive lymphocytes after adoptive transfer varies considerably among patients receiving similar numbers of cells.",
+      "sentence_zh": "即使过继转输的细胞数量相近，肿瘤反应性淋巴细胞在不同患者体内的存续时间仍可相差很大。",
+      "confusables": [
+        {
+          "word": "chimeric",
+          "diff": "嵌合描述受体等分子的组合结构，过继描述细胞转输方式。过继治疗也可采用未经嵌合受体改造的细胞。"
+        }
+      ]
+    },
+    {
+      "id": "w_chimeric",
+      "word": "chimeric",
+      "ipa": "/kaɪˈmɛrɪk/",
+      "pos": "adj.",
+      "cn": "嵌合的（由不同来源的成分组合而成）",
+      "exam_note": "chimeric antigen receptor（CAR）译“嵌合抗原受体”。chimeric 修饰 receptor，切勿把 antigen 单独理解为被嵌合的对象。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "chimer-",
+          "meaning": "不同来源成分的组合体"
+        },
+        {
+          "part": "-ic",
+          "meaning": "具有某种特征的"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "chimeric antigen receptor",
+          "zh": "嵌合抗原受体"
+        },
+        {
+          "en": "chimeric receptor signaling",
+          "zh": "嵌合受体信号转导"
+        }
+      ],
+      "sentence_en": "A chimeric antigen receptor combines an extracellular binding domain with intracellular domains that trigger T cell activation.",
+      "sentence_zh": "嵌合抗原受体由胞外结合结构域和触发 T 细胞活化的胞内结构域等部分组成。",
+      "confusables": [
+        {
+          "word": "adoptive",
+          "diff": "过继转输指把免疫细胞输给受者，嵌合抗原受体则指可赋予这些细胞特定识别能力的工程化受体。"
+        }
+      ]
+    },
+    {
+      "id": "w_recruit",
+      "word": "recruit",
+      "ipa": "/rɪˈkruːt/",
+      "pos": "v.",
+      "cn": "募集，招募，使聚集",
+      "exam_note": "recruit monocytes 译“募集单核细胞”，recruit patients 译“招募患者”，recruit a protein to the membrane 则是“将蛋白募集至膜上”。根据宾语选译。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "recruit",
+          "meaning": "吸引，募集（独立词基）"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "recruit immune cells",
+          "zh": "募集免疫细胞"
+        },
+        {
+          "en": "recruit monocytes to tumors",
+          "zh": "募集单核细胞至肿瘤部位"
+        }
+      ],
+      "sentence_en": "Chemokines produced by stromal cells can recruit monocytes to regions of the tumor undergoing extensive tissue remodeling.",
+      "sentence_zh": "间质细胞产生的趋化因子可将单核细胞募集至肿瘤内发生广泛组织重塑的区域。",
+      "confusables": [
+        {
+          "word": "chemotaxis",
+          "diff": "趋化描述细胞受化学梯度引导的定向运动，recruit 强调某种因素使细胞到达某一部位。"
+        },
+        {
+          "word": "trafficking",
+          "diff": "迁移可包括进入和离开组织，募集通常关注细胞受信号吸引而到达目标区域。"
+        }
+      ]
+    },
+    {
+      "id": "w_elicit",
+      "word": "elicit",
+      "ipa": "/ɪˈlɪsɪt/",
+      "pos": "v.",
+      "cn": "诱发，引起（应答或效应），引出（体征等）",
+      "exam_note": "elicit an immune response 译“诱导免疫应答”。临床查体中 elicit tenderness 指“查出压痛”，病史采集中 elicit a history 可译“问出病史”。",
+      "category": "tumor_immunity",
+      "category_label": "肿瘤免疫与微环境",
+      "freq": 5,
+      "morphemes": [
+        {
+          "part": "elicit",
+          "meaning": "引出，诱发（动词词基）"
+        }
+      ],
+      "collocations": [
+        {
+          "en": "elicit an immune response",
+          "zh": "诱导免疫应答"
+        },
+        {
+          "en": "elicit cytokine release",
+          "zh": "诱发细胞因子释放"
+        }
+      ],
+      "sentence_en": "Closely related tumor antigens can elicit different T cell responses even when presented by the same HLA molecule.",
+      "sentence_zh": "即使由同一种 HLA 分子提呈，彼此高度相似的肿瘤抗原也可诱发不同的 T 细胞应答。",
+      "confusables": [
+        {
+          "word": "confer",
+          "diff": "confer 常指使细胞获得某种优势或抗性，elicit 则强调刺激引发了何种应答或反应。"
+        }
+      ]
+    }
+  ]
+}

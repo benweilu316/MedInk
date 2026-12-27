@@ -1,0 +1,14 @@
+# Internal scratch & audit logs
+brief_*.txt
+codex_*.md
+tests/codex_*.txt
+tests/codex_*.md
+
+# Python / OS / Editor artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
