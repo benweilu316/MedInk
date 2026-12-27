@@ -262,6 +262,7 @@ namespace MedInk
 
         private readonly string _appDataDir;
         private readonly string _statePath;
+        private readonly string _syncCfgPath;
         private readonly string _backupDir;
         private readonly WebView2 _webView;
         private readonly JavaScriptSerializer _json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
@@ -271,6 +272,7 @@ namespace MedInk
         private string _enVoiceName;
         private volatile bool _disposed;
         private int _updateBusy = 0;
+        private int _syncBusy = 0;
         private const string RELEASE_API_URL = "https://api.github.com/repos/benweilu316/MedInk/releases/latest";
         private const string ALLOWED_DL_PREFIX = "https://github.com/benweilu316/MedInk/releases/download/";
 
@@ -281,6 +283,7 @@ namespace MedInk
             _appDataDir = appDataDir;
             Directory.CreateDirectory(_appDataDir);
             _statePath = Path.Combine(_appDataDir, "medink_state.json");
+            _syncCfgPath = Path.Combine(_appDataDir, "medink_sync.json");
             _backupDir = Path.Combine(_appDataDir, "backups");
             Directory.CreateDirectory(_backupDir);
 
@@ -510,10 +513,12 @@ namespace MedInk
                 if (type == "ready")
                 {
                     string saved = File.Exists(_statePath) ? File.ReadAllText(_statePath, Encoding.UTF8) : "";
+                    string syncSaved = File.Exists(_syncCfgPath) ? File.ReadAllText(_syncCfgPath, Encoding.UTF8) : "";
                     PostToWeb(new Dictionary<string, object>
                     {
                         { "type", "initData" },
                         { "stateJson", saved },
+                        { "syncCfgJson", syncSaved },
                         { "dataDir", _appDataDir },
                         { "ttsAvailable", _synth != null },
                         { "voiceName", _enVoiceName ?? "" },
@@ -599,8 +604,296 @@ namespace MedInk
                     string tag = msg.ContainsKey("tag") ? Convert.ToString(msg["tag"]) : "latest";
                     StartDownloadUpdateAsync(dlUrl, expSize, expSha, tag);
                 }
+                else if (type == "saveSyncCfg")
+                {
+                    string cfgJson = msg.ContainsKey("cfgJson") ? Convert.ToString(msg["cfgJson"]) : "{}";
+                    SaveSyncCfgAtomic(cfgJson);
+                }
+                else if (type == "syncPull")
+                {
+                    string cfgJson = msg.ContainsKey("cfgJson") ? Convert.ToString(msg["cfgJson"]) : "{}";
+                    string syncReqId = msg.ContainsKey("reqId") ? Convert.ToString(msg["reqId"]) : "";
+                    StartSyncPullAsync(cfgJson, syncReqId);
+                }
+                else if (type == "syncPush")
+                {
+                    string cfgJson = msg.ContainsKey("cfgJson") ? Convert.ToString(msg["cfgJson"]) : "{}";
+                    string stJson = msg.ContainsKey("stateJson") ? Convert.ToString(msg["stateJson"]) : "{}";
+                    string syncReqId = msg.ContainsKey("reqId") ? Convert.ToString(msg["reqId"]) : "";
+                    StartSyncPushAsync(cfgJson, stJson, syncReqId);
+                }
             }
             catch { }
+        }
+
+        private void SaveSyncCfgAtomic(string jsonText)
+        {
+            try
+            {
+                string tmp = _syncCfgPath + ".tmp";
+                File.WriteAllText(tmp, jsonText ?? "{}", s_utf8NoBom);
+                if (File.Exists(_syncCfgPath))
+                    File.Replace(tmp, _syncCfgPath, null, true);
+                else
+                    File.Move(tmp, _syncCfgPath);
+            }
+            catch { }
+        }
+
+        private void PostSyncEvent(Dictionary<string, object> payload)
+        {
+            payload["type"] = "syncEvent";
+            Dispatcher.BeginInvoke(new Action(() => PostToWeb(payload)));
+        }
+
+        private static string DictStr(Dictionary<string, object> d, string key)
+        {
+            if (d == null || !d.ContainsKey(key) || d[key] == null) return "";
+            return Convert.ToString(d[key]).Trim();
+        }
+
+        private static string ReadHttpErrorBody(WebException wex)
+        {
+            try
+            {
+                var resp = wex.Response as HttpWebResponse;
+                if (resp != null)
+                {
+                    int code = (int)resp.StatusCode;
+                    return "HTTP " + code;
+                }
+            }
+            catch { }
+            return wex.Message;
+        }
+
+        private void StartSyncPullAsync(string cfgJson, string syncReqId)
+        {
+            if (Interlocked.CompareExchange(ref _syncBusy, 1, 0) != 0)
+            {
+                PostSyncEvent(new Dictionary<string, object> { { "action", "pull" }, { "reqId", syncReqId }, { "ok", false }, { "error", "同步正在进行中，请稍候" } });
+                return;
+            }
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                try
+                {
+                    EnsureModernTls();
+                    var cfg = _json.Deserialize<Dictionary<string, object>>(cfgJson ?? "{}");
+                    string provider = DictStr(cfg, "provider");
+                    if (provider == "webdav")
+                    {
+                        string davUrl = DictStr(cfg, "davUrl");
+                        string davUser = DictStr(cfg, "davUser");
+                        string davPass = DictStr(cfg, "davPass");
+                        Uri u;
+                        if (!Uri.TryCreate(davUrl, UriKind.Absolute, out u) || !string.Equals(u.Scheme, "https", StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidOperationException("WebDAV 地址必须以 https:// 开头");
+                        var req = (HttpWebRequest)WebRequest.Create(u);
+                        req.Method = "GET";
+                        req.UserAgent = "MedInk-Desktop-Sync";
+                        req.Timeout = 15000;
+                        req.ReadWriteTimeout = 20000;
+                        if (!string.IsNullOrEmpty(davUser))
+                        {
+                            string b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(davUser + ":" + davPass));
+                            req.Headers["Authorization"] = "Basic " + b64;
+                        }
+                        try
+                        {
+                            using (var resp = (HttpWebResponse)req.GetResponse())
+                            using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                            {
+                                string body = sr.ReadToEnd();
+                                PostSyncEvent(new Dictionary<string, object> { { "action", "pull" }, { "reqId", syncReqId }, { "ok", true }, { "stateJson", body }, { "notFound", false } });
+                            }
+                        }
+                        catch (WebException wex)
+                        {
+                            var hr = wex.Response as HttpWebResponse;
+                            if (hr != null && (int)hr.StatusCode == 404)
+                                PostSyncEvent(new Dictionary<string, object> { { "action", "pull" }, { "reqId", syncReqId }, { "ok", true }, { "stateJson", "" }, { "notFound", true } });
+                            else
+                                throw new InvalidOperationException("WebDAV 读取失败：" + ReadHttpErrorBody(wex));
+                        }
+                    }
+                    else
+                    {
+                        string token = DictStr(cfg, "token");
+                        string gistId = DictStr(cfg, "gistId");
+                        if (string.IsNullOrEmpty(token)) throw new InvalidOperationException("请先填写 GitHub Gist Token");
+                        if (string.IsNullOrEmpty(gistId))
+                        {
+                            PostSyncEvent(new Dictionary<string, object> { { "action", "pull" }, { "reqId", syncReqId }, { "ok", true }, { "stateJson", "" }, { "notFound", true } });
+                            return;
+                        }
+                        string url = "https://api.github.com/gists/" + Uri.EscapeDataString(gistId);
+                        var req = (HttpWebRequest)WebRequest.Create(url);
+                        req.Method = "GET";
+                        req.UserAgent = "MedInk-Desktop-Sync";
+                        req.Accept = "application/vnd.github+json";
+                        req.Headers["Authorization"] = "Bearer " + token;
+                        req.Timeout = 15000;
+                        req.ReadWriteTimeout = 20000;
+                        try
+                        {
+                            using (var resp = (HttpWebResponse)req.GetResponse())
+                            using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                            {
+                                var obj = _json.Deserialize<Dictionary<string, object>>(sr.ReadToEnd());
+                                string content = "";
+                                if (obj != null && obj.ContainsKey("files"))
+                                {
+                                    var files = obj["files"] as Dictionary<string, object>;
+                                    if (files != null && files.ContainsKey("medink_sync_state.json"))
+                                    {
+                                        var f = files["medink_sync_state.json"] as Dictionary<string, object>;
+                                        if (f != null && f.ContainsKey("content"))
+                                            content = Convert.ToString(f["content"]);
+                                    }
+                                }
+                                PostSyncEvent(new Dictionary<string, object> { { "action", "pull" }, { "reqId", syncReqId }, { "ok", true }, { "stateJson", content }, { "notFound", string.IsNullOrEmpty(content) } });
+                            }
+                        }
+                        catch (WebException wex)
+                        {
+                            var hr = wex.Response as HttpWebResponse;
+                            if (hr != null && (int)hr.StatusCode == 404)
+                                PostSyncEvent(new Dictionary<string, object> { { "action", "pull" }, { "reqId", syncReqId }, { "ok", true }, { "stateJson", "" }, { "notFound", true } });
+                            else
+                                throw new InvalidOperationException("Gist 读取失败：" + ReadHttpErrorBody(wex));
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    PostSyncEvent(new Dictionary<string, object> { { "action", "pull" }, { "reqId", syncReqId }, { "ok", false }, { "error", ex.Message } });
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref _syncBusy, 0);
+                }
+            });
+        }
+
+        private void StartSyncPushAsync(string cfgJson, string stateJson, string syncReqId)
+        {
+            if (Interlocked.CompareExchange(ref _syncBusy, 1, 0) != 0)
+            {
+                PostSyncEvent(new Dictionary<string, object> { { "action", "push" }, { "reqId", syncReqId }, { "ok", false }, { "error", "同步正在进行中，请稍候" } });
+                return;
+            }
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                try
+                {
+                    EnsureModernTls();
+                    var cfg = _json.Deserialize<Dictionary<string, object>>(cfgJson ?? "{}");
+                    string provider = DictStr(cfg, "provider");
+                    if (provider == "webdav")
+                    {
+                        string davUrl = DictStr(cfg, "davUrl");
+                        string davUser = DictStr(cfg, "davUser");
+                        string davPass = DictStr(cfg, "davPass");
+                        Uri u;
+                        if (!Uri.TryCreate(davUrl, UriKind.Absolute, out u) || !string.Equals(u.Scheme, "https", StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidOperationException("WebDAV 地址必须以 https:// 开头");
+                        byte[] payload = Encoding.UTF8.GetBytes(stateJson ?? "{}");
+                        string authHdr = !string.IsNullOrEmpty(davUser)
+                            ? ("Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes(davUser + ":" + davPass)))
+                            : null;
+                        bool putDone = false;
+                        for (int attempt = 0; attempt < 2 && !putDone; attempt++)
+                        {
+                            var req = (HttpWebRequest)WebRequest.Create(u);
+                            req.Method = "PUT";
+                            req.ContentType = "application/json; charset=utf-8";
+                            req.UserAgent = "MedInk-Desktop-Sync";
+                            req.Timeout = 15000;
+                            req.ReadWriteTimeout = 20000;
+                            if (authHdr != null) req.Headers["Authorization"] = authHdr;
+                            req.ContentLength = payload.Length;
+                            using (var rs = req.GetRequestStream()) { rs.Write(payload, 0, payload.Length); }
+                            try
+                            {
+                                using (var resp = (HttpWebResponse)req.GetResponse()) { putDone = true; }
+                            }
+                            catch (WebException wex)
+                            {
+                                var hr = wex.Response as HttpWebResponse;
+                                int code = hr != null ? (int)hr.StatusCode : 0;
+                                if (attempt == 0 && (code == 404 || code == 409))
+                                {
+                                    // Try creating parent folder via MKCOL once
+                                    int slash = davUrl.LastIndexOf('/');
+                                    if (slash > 8)
+                                    {
+                                        try
+                                        {
+                                            var mk = (HttpWebRequest)WebRequest.Create(davUrl.Substring(0, slash + 1));
+                                            mk.Method = "MKCOL";
+                                            mk.UserAgent = "MedInk-Desktop-Sync";
+                                            mk.Timeout = 10000;
+                                            if (authHdr != null) mk.Headers["Authorization"] = authHdr;
+                                            using (var mkr = (HttpWebResponse)mk.GetResponse()) { }
+                                        }
+                                        catch { }
+                                    }
+                                    continue;
+                                }
+                                throw new InvalidOperationException("WebDAV 上传失败：" + ReadHttpErrorBody(wex));
+                            }
+                        }
+                        PostSyncEvent(new Dictionary<string, object> { { "action", "push" }, { "reqId", syncReqId }, { "ok", true }, { "gistId", "" } });
+                    }
+                    else
+                    {
+                        string token = DictStr(cfg, "token");
+                        string gistId = DictStr(cfg, "gistId");
+                        if (string.IsNullOrEmpty(token)) throw new InvalidOperationException("请先填写 GitHub Gist Token");
+                        bool isCreate = string.IsNullOrEmpty(gistId);
+                        string url = isCreate
+                            ? "https://api.github.com/gists"
+                            : ("https://api.github.com/gists/" + Uri.EscapeDataString(gistId));
+                        var bodyObj = new Dictionary<string, object>
+                        {
+                            { "description", "MedInk Personal Study Sync" },
+                            { "files", new Dictionary<string, object>
+                                {
+                                    { "medink_sync_state.json", new Dictionary<string, object> { { "content", stateJson ?? "{}" } } }
+                                }
+                            }
+                        };
+                        if (isCreate) bodyObj["public"] = false;
+                        byte[] payload = Encoding.UTF8.GetBytes(_json.Serialize(bodyObj));
+                        var req = (HttpWebRequest)WebRequest.Create(url);
+                        req.Method = isCreate ? "POST" : "PATCH";
+                        req.ContentType = "application/json; charset=utf-8";
+                        req.Accept = "application/vnd.github+json";
+                        req.UserAgent = "MedInk-Desktop-Sync";
+                        req.Headers["Authorization"] = "Bearer " + token;
+                        req.Timeout = 15000;
+                        req.ReadWriteTimeout = 20000;
+                        req.ContentLength = payload.Length;
+                        using (var rs = req.GetRequestStream()) { rs.Write(payload, 0, payload.Length); }
+                        using (var resp = (HttpWebResponse)req.GetResponse())
+                        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                        {
+                            var resObj = _json.Deserialize<Dictionary<string, object>>(sr.ReadToEnd());
+                            string outId = (resObj != null && resObj.ContainsKey("id")) ? Convert.ToString(resObj["id"]) : gistId;
+                            PostSyncEvent(new Dictionary<string, object> { { "action", "push" }, { "reqId", syncReqId }, { "ok", true }, { "gistId", outId ?? "" } });
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    PostSyncEvent(new Dictionary<string, object> { { "action", "push" }, { "reqId", syncReqId }, { "ok", false }, { "error", ex.Message } });
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref _syncBusy, 0);
+                }
+            });
         }
 
         private static void EnsureModernTls()

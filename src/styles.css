@@ -2854,8 +2854,16 @@ button {
   transition: transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.28s ease;
 }
 
-.word-card.swiping {
+.word-card-body.swiping {
   transition: none !important;
+}
+
+.word-card-body.swipe-settle {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-only-inline {
+  display: none;
 }
 
 .swipe-hint-bar {
@@ -2931,92 +2939,28 @@ button {
     padding-top: max(env(safe-area-inset-top, 0px), var(--android-safe-top, 0px));
   }
 
-  /* Compact frosted titlebar on mobile; primary tabs float in bottom liquid glass dock */
-  .titlebar {
-    height: 52px;
-    padding: 0 12px 0 14px;
-    background: rgba(231, 221, 208, 0.72);
-    backdrop-filter: blur(22px) saturate(1.25);
-    -webkit-backdrop-filter: blur(22px) saturate(1.25);
-    border-bottom: 0.5px solid rgba(255, 255, 255, 0.55);
+  /* Mobile minimalist card-first chrome: hide bulky multi-row desktop header & warmup box (all controls live in Settings drawer) */
+  .titlebar,
+  .study-bar,
+  .study-ribbon-slot {
+    display: none !important;
   }
 
-  [data-theme="celadon"] .titlebar { background: rgba(223, 234, 232, 0.74); }
-  [data-theme="xuanpaper"] .titlebar { background: rgba(232, 227, 217, 0.76); }
-  [data-theme="midnight"] .titlebar {
-    background: rgba(18, 22, 27, 0.76);
-    border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+  .mobile-only-inline {
+    display: inline-flex;
+    align-items: center;
   }
 
-  .titlebar .nav-tabs {
-    display: none;
+  .progress-rail {
+    width: calc(100% - 28px);
+    height: 2.5px;
+    margin: 6px auto 4px;
+    opacity: 0.85;
   }
 
-  .tb-left {
-    gap: 10px;
-  }
-
-  .brand-name {
-    font-size: 15px;
-  }
-
-  .tb-right {
-    gap: 5px;
-  }
-
-  .tb-today-pill {
-    padding: 3px 8px;
-    font-size: 11.5px;
-  }
-
-  .theme-dots {
-    gap: 4px;
-    padding: 3px 5px;
-  }
-
-  .theme-dot {
-    width: 14px;
-    height: 14px;
-  }
-
-  .icon-btn {
-    width: 34px;
-    height: 34px;
-  }
-
-  /* Main study stage optimized for one-handed thumb flow */
+  /* Main study stage fills entire vertical screen cleanly right down to bottom floating dock */
   .main-area {
-    padding-bottom: calc(74px + max(env(safe-area-inset-bottom, 0px), var(--android-safe-bottom, 0px)));
-  }
-
-  .study-bar {
-    padding: 8px 12px;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .study-controls {
-    width: 100%;
-    gap: 6px;
-    justify-content: space-between;
-  }
-
-  .study-counters {
-    width: 100%;
-    display: flex;
-    justify-content: flex-end;
-    font-size: 11.5px;
-    margin-top: -2px;
-  }
-
-  #catDropdown {
-    flex: 1;
-    min-width: 130px;
-  }
-
-  #catTrigger {
-    width: 100%;
-    justify-content: space-between;
+    padding-bottom: calc(68px + max(env(safe-area-inset-bottom, 0px), var(--android-safe-bottom, 0px)));
   }
 
   .dd-menu {
@@ -3035,24 +2979,26 @@ button {
   }
 
   .study-stage {
-    padding: 10px 12px 16px;
+    padding: 4px 12px 10px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
 
   .card-wrap {
     min-height: 100%;
+    gap: 10px;
   }
 
-  /* Alma luminous mobile card material — opaque high-floor surface avoids WebView backdrop-filter dark-frame flash */
+  /* Alma luminous mobile card material — stretches cleanly to eliminate empty gap above bottom dock, expands naturally when tall */
   .word-card,
   .pas-card,
   .lex-detail {
     border-radius: 22px;
     padding: 18px 16px 20px;
     overflow: visible;
-    flex: 0 0 auto;
-    min-height: auto;
+    flex: 1 0 auto;
+    min-height: 0;
     background: rgba(255, 253, 249, 0.96);
     border: 0.5px solid rgba(255, 255, 255, 0.88);
     box-shadow: 0 14px 32px -14px rgba(56, 34, 16, 0.14), 0 2px 6px rgba(56, 34, 16, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
@@ -3258,21 +3204,21 @@ button {
     grid-template-columns: 1fr;
   }
 
-  /* Alma PersonalGlass Floating Liquid Bottom Dock */
+  /* Alma PersonalGlass Floating Liquid Bottom Dock (4 items: 背词 / 精译 / 词典 / 设置) */
   .mobile-glass-dock {
     position: fixed;
     left: 50%;
-    bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--android-safe-bottom, 0px)));
+    bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--android-safe-bottom, 0px)));
     transform: translateX(-50%);
     z-index: 90;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     align-items: center;
-    width: min(316px, calc(100vw - 32px));
-    height: 56px;
+    width: min(344px, calc(100vw - 24px));
+    height: 54px;
     padding: 5px;
     border-radius: 999px;
-    background: rgba(255, 252, 246, 0.72);
+    background: rgba(255, 252, 246, 0.78);
     backdrop-filter: blur(26px) saturate(1.45);
     -webkit-backdrop-filter: blur(26px) saturate(1.45);
     border: 0.5px solid rgba(255, 255, 255, 0.85);
@@ -3284,11 +3230,11 @@ button {
   }
 
   [data-theme="celadon"] .mobile-glass-dock {
-    background: rgba(244, 251, 250, 0.74);
+    background: rgba(244, 251, 250, 0.78);
   }
 
   [data-theme="midnight"] .mobile-glass-dock {
-    background: rgba(24, 30, 38, 0.76);
+    background: rgba(24, 30, 38, 0.78);
     border: 0.5px solid rgba(255, 255, 255, 0.15);
     box-shadow:
       0 18px 40px -6px rgba(0, 0, 0, 0.65),
@@ -3299,7 +3245,7 @@ button {
     position: absolute;
     top: 5px;
     left: 5px;
-    width: calc((100% - 10px) / 3);
+    width: calc((100% - 10px) / 4);
     height: calc(100% - 10px);
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.92);

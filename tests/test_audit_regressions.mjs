@@ -302,4 +302,75 @@ test('v3.1.1 丝滑换词零闪屏回归：静态纸壳原地复用、高底限�
   assert.ok(waterJava.includes('clamp(') && waterJava.includes('resolution'), 'AGSL 着色器必须钳制采样边界防黑边闪烁');
 });
 
+test('v3.2.0 手机极简全屏 + 轻拂零弯曲滑动 + 翻面仅留上下词 + 免服务器双端云同步合并回归', () => {
+  const cssSrc = fs.readFileSync('src/styles.css', 'utf8');
+  const htmlSrc = fs.readFileSync('src/index.html', 'utf8');
+  const csSrc = fs.readFileSync('src/MedInkApp.cs', 'utf8');
+  const javaSrc = fs.readFileSync('android/app/src/main/java/com/medink/app/MainActivity.java', 'utf8');
+
+  // 1. Mobile declutter & full-height card & 4-btn dock
+  assert.ok(cssSrc.includes('.titlebar,') && cssSrc.includes('.study-ribbon-slot'), '手机端必须隐藏冗余多行顶栏与重复热身横幅');
+  assert.ok(cssSrc.includes('touch-action: pan-y;') && cssSrc.includes('flex: 1 0 auto;'), '手机端卡片自适应铺满消除底部空隙且允许高敏横划');
+  assert.ok(htmlSrc.includes('data-action="settings"'), '手机端悬浮玻璃底栏收纳设置入口');
+
+  // 2. Light-touch swipe & flipped clean prev/next bar
+  assert.equal(appSrc.includes('rotate(${rot}deg)'), false, '滑动切词禁止让卡片倾斜弯曲');
+  assert.ok(appSrc.includes('touchStartTime') && appSrc.includes('isFlick') && appSrc.includes('Math.abs(dx) >= 24'), '滑动切词支持速度判定轻拂即切');
+  assert.ok(appSrc.includes('id="btnNextAfterFlip"'), '选中没印象/模糊翻面出中文后仅显示上一词与下一词');
+
+  // 3. Isolated native sync bridges (Windows & Android)
+  assert.ok(csSrc.includes('medink_sync.json') && csSrc.includes('StartSyncPullAsync') && csSrc.includes('StartSyncPushAsync'), 'Windows 原生双通道云同步桥接就位');
+  assert.ok(javaSrc.includes('medink_sync.json') && javaSrc.includes('startAndroidSyncPull') && javaSrc.includes('startAndroidSyncPush'), 'Android 原生双通道云同步桥接就位');
+
+  // 4. Real VM execution test of mergeSyncStates & pairing code roundtrip
+  const plainMatch = appSrc.match(/function isPlainObj\(x\)[\s\S]*?\n  \}/);
+  const sanMatch = appSrc.match(/function sanitizeStateObject\(rawObj, strict = false\)[\s\S]*?\n  \}/);
+  const normMatch = appSrc.match(/function normalizeSyncCfg\(raw\)[\s\S]*?\n  \}/);
+  const cfgCheckMatch = appSrc.match(/function isSyncConfigured\(cfg\)[\s\S]*?\n  \}/);
+  const encMatch = appSrc.match(/function encodeSyncCode\(cfg\)[\s\S]*?\n  \}/);
+  const decMatch = appSrc.match(/function decodeSyncCode\(code\)[\s\S]*?\n  \}/);
+  const mergeMatch = appSrc.match(/function mergeSyncStates\(localRaw, remoteRaw\)[\s\S]*?\n  \}/);
+  assert.ok(plainMatch && sanMatch && normMatch && cfgCheckMatch && encMatch && decMatch && mergeMatch);
+
+  const ctx = {
+    THEMES: { dunhuang: 1, celadon: 1, xuanpaper: 1, midnight: 1 },
+    DEFAULT_SETTINGS: { theme: 'dunhuang', wordFont: 'serif', fontPreset: 'editorial', surfaceTexture: 'xuan', clickFeel: 'silk', dailyNewLimit: 20, dailyReviewLimit: 120, desiredRetention: 0.9, examDate: '', autoSpeak: true, speakRate: 0.95, soundFx: true, waterTouch: true },
+    syncCfg: {},
+    TextEncoder, TextDecoder, btoa, atob
+  };
+  vm.runInNewContext([plainMatch[0], sanMatch[0], normMatch[0], cfgCheckMatch[0], encMatch[0], decMatch[0], mergeMatch[0],
+    'this.mergeSyncStates = mergeSyncStates; this.encodeSyncCode = encodeSyncCode; this.decodeSyncCode = decodeSyncCode;'].join('\n'), ctx);
+
+  const pcState = {
+    progress: {
+      w_a: { wordId: 'w_a', state: 'review', reps: 3, stability: 10, difficulty: 5, lastReview: 2000, due: 9000, starred: true, note: 'pc-note' },
+      w_pc_only: { wordId: 'w_pc_only', state: 'review', reps: 1, stability: 4, difficulty: 5, lastReview: 1500, due: 5000 }
+    },
+    dailyLogs: { '2026-12-27': { reviews: 12, newLearned: 8, lapses: 1, rtSum: 10000, rtCount: 10 } },
+    settings: { theme: 'dunhuang', examDate: '' }
+  };
+  const phoneState = {
+    progress: {
+      w_a: { wordId: 'w_a', state: 'review', reps: 2, stability: 6, difficulty: 5, lastReview: 1000, due: 6000, starred: false, note: '' },
+      w_phone_only: { wordId: 'w_phone_only', state: 'review', reps: 4, stability: 20, difficulty: 4, lastReview: 3000, due: 12000 }
+    },
+    dailyLogs: { '2026-12-27': { reviews: 20, newLearned: 15, lapses: 2, rtSum: 18000, rtCount: 16 } },
+    settings: { theme: 'midnight', examDate: '2027-03-15' }
+  };
+  const merged = ctx.mergeSyncStates(pcState, phoneState);
+  assert.equal(Object.keys(merged.progress).length, 3, '电脑独有词与手机独有词必须全部保留');
+  assert.equal(merged.progress.w_a.lastReview, 2000, '同词保留最新复习时间戳');
+  assert.equal(merged.progress.w_a.note, 'pc-note');
+  assert.equal(merged.progress.w_phone_only.reps, 4);
+  assert.equal(merged.dailyLogs['2026-12-27'].reviews, 20, '当日统计取较大值不倒扣');
+  assert.equal(merged.settings.theme, 'dunhuang', '保留本机主题偏好不被另一端覆盖');
+  assert.equal(merged.settings.examDate, '2027-03-15', '继承已设置的考博目标日期');
+
+  const pairCode = ctx.encodeSyncCode({ provider: 'gist', token: 'ghp_test123', gistId: 'abc999' });
+  const dec = ctx.decodeSyncCode(pairCode);
+  assert.equal(dec.provider, 'gist');
+  assert.equal(dec.token, 'ghp_test123');
+  assert.equal(dec.gistId, 'abc999');
+});
+
 console.log(`\nAUDIT_REGRESSION_TESTS: ${pass}/${pass} PASS | 100% PASS`);

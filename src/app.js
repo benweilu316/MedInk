@@ -15,10 +15,11 @@
   const IS_MOBILE_UI = () => (typeof window !== 'undefined' && window.matchMedia)
     ? window.matchMedia(MOBILE_MQ).matches
     : IS_ANDROID;
-  const APP_VERSION = '3.1.1';
+  const APP_VERSION = '3.2.0';
   const GITHUB_RELEASE_API = 'https://api.github.com/repos/benweilu316/MedInk/releases/latest';
   const GITHUB_RELEASE_PAGE = 'https://github.com/benweilu316/MedInk/releases/latest';
   const STORAGE_KEY = 'medink_state_v1';
+  const SYNC_CFG_KEY = 'medink_sync_cfg_v1';
 
   const THEMES = {
     dunhuang: { name: '敦煌岩彩', bg: '#efe7da', dark: false },
@@ -101,6 +102,12 @@
   let nativeDataDir = '';
   let nativeVoiceName = '';
   let updateUiState = { stage: 'idle', latest: null, pct: 0, loaded: 0, total: 0, message: '' };
+  let syncCfg = { provider: 'gist', token: '', gistId: '', davUrl: '', davUser: '', davPass: '', autoSync: true, lastSyncAt: 0 };
+  let syncUiState = { stage: 'idle', message: '', lastMergedWords: 0 };
+  let syncDebounceTimer = null;
+  let syncPendingMap = {};
+  let syncReqSeq = 0;
+  let suppressAutoSyncPush = false;
 
   // Lexicon view state
   let lexTab = 'words';
@@ -298,6 +305,7 @@
       try { window.MedInkAndroid.saveState(raw); } catch (e) {}
     }
     try { localStorage.setItem(STORAGE_KEY, raw); } catch (e) {}
+    if (!suppressAutoSyncPush) scheduleAutoSyncPush();
   }
 
   function speakText(text, customRate) {
@@ -1305,16 +1313,16 @@
         </div>`;
     }
 
-    // Quiet phase chip
+    // Quiet phase chip (on mobile also exposes 1-tap skip warmup / track switch so no bulky top chrome is needed)
     let phaseChipHtml = '';
     if (isPeeking) {
       phaseChipHtml = `<span class="tag-chip phase-hist">回看刚过词 · 不重复计分</span>`;
     } else if (warmupActive) {
-      phaseChipHtml = `<span class="tag-chip phase-new">趁热快检</span>`;
+      phaseChipHtml = `<span class="tag-chip phase-new">快检 ${esc(warmupIdx + 1)}/${esc(warmupQueue.length)}</span><button class="btn-link-subtle mobile-only-inline" id="btnSkipWarmupInline" style="font-size:11.5px;">跳过</button>`;
     } else if (studyTrack === 'new') {
-      phaseChipHtml = `<span class="tag-chip phase-new">新词初学</span>`;
+      phaseChipHtml = `<button class="tag-chip phase-new" id="btnQuickTrackToggle" title="切换学新词 / 去复习">新词初学</button>`;
     } else {
-      phaseChipHtml = `<span class="tag-chip phase-rev">到期复习</span>`;
+      phaseChipHtml = `<button class="tag-chip phase-rev" id="btnQuickTrackToggle" title="切换学新词 / 去复习">到期复习</button>`;
     }
 
     // Word Front / Hero
@@ -1520,26 +1528,20 @@
           </div>`;
       }
     } else {
-      const focusTier = flippedReason === 'again' ? 1
-        : (flippedReason === 'hard' ? 2
-        : (studyMode === 'spell' ? (spellWasCorrect ? 3 : 1) : 1));
+      const tagHint = flippedReason === 'again' ? '已记为没印象 · 后台安排高频巩固'
+        : (flippedReason === 'hard' ? '已记为模糊 · 后台加密巩固'
+        : (studyMode === 'spell' ? (spellWasCorrect ? '拼写准确 · 已记为记住' : '拼写有偏差 · 后台安排重练') : '已展开释义'));
       actionsHtml = `
         <div class="action-bar">
           <div class="pre-flip-actions">
             <button class="btn-nav-side" id="btnPrevWord" ${hasPrev ? '' : 'disabled'}>
               <span class="kbd">←</span><span>上一词</span>
             </button>
-            <button class="btn-tier-again${focusTier === 1 ? ' is-focused' : ''}" id="btnTierAgain" title="没印象：后台自动安排高频巩固 (1)">
-              <span>没印象</span><span class="kbd">${focusTier === 1 ? '→' : '1'}</span>
-            </button>
-            <button class="btn-tier-hard${focusTier === 2 ? ' is-focused' : ''}" id="btnTierHard" title="模糊：后台自动加密巩固 (2)">
-              <span>模糊</span><span class="kbd">${focusTier === 2 ? '→' : '2'}</span>
-            </button>
-            <button class="btn-good-direct" id="btnTierGood" title="记住了：后台拉长复习间隔 (3)">
-              <span>记住了</span><span class="kbd">${focusTier === 3 ? '→' : '3'}</span>
+            <button class="btn-good-direct" id="btnNextAfterFlip" style="flex:1.8;" title="继续下一词 (→ / Space)">
+              <span>下一词</span><span class="kbd">→</span>
             </button>
           </div>
-          <div class="shortcut-hint">按 1 没印象 / 2 模糊 / 3 记住了，或直接按 → 确认并切下一词 · ← 回看 · X 秒斩 · Z 撤销</div>
+          <div class="shortcut-hint">${tagHint} · 按 → 或 Space 切下一词 · ← 回看 · X 秒斩 · Z 撤销</div>
         </div>`;
     }
 
@@ -1579,8 +1581,8 @@
       if (ribbonSlot.innerHTML !== ribbonHtml) ribbonSlot.innerHTML = ribbonHtml;
       existingCard.classList.toggle('is-front-center', isCenterFront);
       existingCard.classList.toggle('is-history', isPeeking);
-      existingCard.classList.remove('swiping');
-      existingCard.style.transform = '';
+      existingBody.classList.remove('swiping', 'swipe-settle');
+      existingBody.style.transform = '';
       existingBody.innerHTML = bodyInnerHtml;
       actionsSlot.innerHTML = actionsHtml;
       existingBody.classList.remove('anim-next', 'anim-prev');
@@ -1627,11 +1629,24 @@
     if (bUndo) bUndo.onclick = undoLastRating;
     const bSkipWarm = $('#btnSkipWarmup');
     if (bSkipWarm) bSkipWarm.onclick = skipWarmupNow;
+    const bSkipWarmInline = $('#btnSkipWarmupInline');
+    if (bSkipWarmInline) bSkipWarmInline.onclick = skipWarmupNow;
+    const bQuickTrack = $('#btnQuickTrackToggle');
+    if (bQuickTrack) {
+      bQuickTrack.onclick = () => {
+        playQuietSound('click');
+        studyTrack = studyTrack === 'new' ? 'review' : 'new';
+        rebuildStudyQueue(0, false);
+        showToast(studyTrack === 'new' ? '已切换至：学新词' : '已切换至：去复习');
+      };
+    }
 
     const bPrev = $('#btnPrevWord');
     if (bPrev) bPrev.onclick = goPrevHistory;
     const bRet = $('#btnReturnLive');
     if (bRet) bRet.onclick = handleNextKey;
+    const bNextFlip = $('#btnNextAfterFlip');
+    if (bNextFlip) bNextFlip.onclick = handleNextKey;
 
     const directLearn = isDirectLearnView();
     const bTierAgain = $('#btnTierAgain');
@@ -2100,6 +2115,444 @@
     openDrawer();
   }
 
+  // ==================== ZERO-SERVER CLOUD SYNC (GitHub Private Gist + WebDAV) ====================
+  function normalizeSyncCfg(raw) {
+    const obj = isPlainObj(raw) ? raw : {};
+    return {
+      provider: obj.provider === 'webdav' ? 'webdav' : 'gist',
+      token: typeof obj.token === 'string' ? obj.token.trim() : '',
+      gistId: typeof obj.gistId === 'string' ? obj.gistId.trim() : '',
+      davUrl: typeof obj.davUrl === 'string' ? obj.davUrl.trim() : '',
+      davUser: typeof obj.davUser === 'string' ? obj.davUser.trim() : '',
+      davPass: typeof obj.davPass === 'string' ? obj.davPass : '',
+      autoSync: obj.autoSync !== false,
+      lastSyncAt: Number.isFinite(Number(obj.lastSyncAt)) ? Math.max(0, Number(obj.lastSyncAt)) : 0
+    };
+  }
+
+  function isSyncConfigured(cfg) {
+    const c = cfg || syncCfg;
+    if (c.provider === 'webdav') return Boolean(c.davUrl && /^https:\/\//i.test(c.davUrl));
+    return Boolean(c.token);
+  }
+
+  function persistSyncConfig() {
+    const raw = JSON.stringify(syncCfg);
+    if (IS_NATIVE) {
+      postNative({ type: 'saveSyncCfg', cfgJson: raw });
+    } else if (IS_ANDROID && window.MedInkAndroid.saveSyncConfig) {
+      try { window.MedInkAndroid.saveSyncConfig(raw); } catch (e) {}
+    }
+    try { localStorage.setItem(SYNC_CFG_KEY, raw); } catch (e) {}
+  }
+
+  function encodeSyncCode(cfg) {
+    const c = normalizeSyncCfg(cfg);
+    const payload = {
+      provider: c.provider,
+      token: c.token,
+      gistId: c.gistId,
+      davUrl: c.davUrl,
+      davUser: c.davUser,
+      davPass: c.davPass
+    };
+    const jsonStr = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(jsonStr);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return 'MEDINK_SYNC_V1:' + btoa(bin);
+  }
+
+  function decodeSyncCode(code) {
+    const s = String(code || '').trim();
+    if (!s.startsWith('MEDINK_SYNC_V1:')) throw new Error('配对码格式不正确（应以 MEDINK_SYNC_V1: 开头）');
+    const b64 = s.slice('MEDINK_SYNC_V1:'.length).trim();
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    const cfg = normalizeSyncCfg(parsed);
+    if (!isSyncConfigured(cfg)) throw new Error('配对码缺少有效同步凭据');
+    return cfg;
+  }
+
+  // Deterministic CRDT-style per-word merge: newer review always wins, never loses progress across devices
+  function mergeSyncStates(localRaw, remoteRaw) {
+    const local = sanitizeStateObject(localRaw, false);
+    const remote = sanitizeStateObject(remoteRaw, false);
+    const out = sanitizeStateObject(local, false);
+
+    function pickNewerCard(a, b) {
+      if (!a) return JSON.parse(JSON.stringify(b));
+      if (!b) return JSON.parse(JSON.stringify(a));
+      const ta = Number(a.lastReview) || 0;
+      const tb = Number(b.lastReview) || 0;
+      let win = a, lose = b;
+      if (tb > ta) { win = b; lose = a; }
+      else if (tb === ta) {
+        const ra = Number(a.reps) || 0, rb = Number(b.reps) || 0;
+        if (rb > ra || (rb === ra && (Number(b.stability) || 0) > (Number(a.stability) || 0))) {
+          win = b; lose = a;
+        }
+      }
+      const merged = JSON.parse(JSON.stringify(win));
+      if ((!merged.note || !String(merged.note).trim()) && lose.note && String(lose.note).trim()) {
+        merged.note = lose.note;
+      }
+      if (ta === tb) {
+        merged.starred = Boolean(a.starred || b.starred);
+      }
+      return merged;
+    }
+
+    const allWordIds = new Set(Object.keys(local.progress).concat(Object.keys(remote.progress)));
+    out.progress = {};
+    allWordIds.forEach((id) => {
+      out.progress[id] = pickNewerCard(local.progress[id], remote.progress[id]);
+    });
+
+    const allPasIds = new Set(Object.keys(local.passageProgress).concat(Object.keys(remote.passageProgress)));
+    out.passageProgress = {};
+    allPasIds.forEach((id) => {
+      out.passageProgress[id] = pickNewerCard(local.passageProgress[id], remote.passageProgress[id]);
+    });
+
+    const allDraftIds = new Set(Object.keys(local.passageDrafts).concat(Object.keys(remote.passageDrafts)));
+    out.passageDrafts = {};
+    allDraftIds.forEach((id) => {
+      const ld = String(local.passageDrafts[id] || '');
+      const rd = String(remote.passageDrafts[id] || '');
+      if (!ld) out.passageDrafts[id] = rd;
+      else if (!rd) out.passageDrafts[id] = ld;
+      else {
+        const lRev = (local.passageProgress[id] && local.passageProgress[id].lastReview) || 0;
+        const rRev = (remote.passageProgress[id] && remote.passageProgress[id].lastReview) || 0;
+        out.passageDrafts[id] = rRev > lRev ? rd : (ld.length >= rd.length ? ld : rd);
+      }
+    });
+
+    const allDates = new Set(Object.keys(local.dailyLogs).concat(Object.keys(remote.dailyLogs)));
+    out.dailyLogs = {};
+    allDates.forEach((d) => {
+      const la = local.dailyLogs[d] || { reviews: 0, newLearned: 0, lapses: 0, rtSum: 0, rtCount: 0 };
+      const ra = remote.dailyLogs[d] || { reviews: 0, newLearned: 0, lapses: 0, rtSum: 0, rtCount: 0 };
+      const useR = (ra.rtCount || 0) > (la.rtCount || 0);
+      out.dailyLogs[d] = {
+        reviews: Math.max(la.reviews || 0, ra.reviews || 0),
+        newLearned: Math.max(la.newLearned || 0, ra.newLearned || 0),
+        lapses: Math.max(la.lapses || 0, ra.lapses || 0),
+        rtSum: useR ? (ra.rtSum || 0) : (la.rtSum || 0),
+        rtCount: useR ? (ra.rtCount || 0) : (la.rtCount || 0)
+      };
+    });
+
+    const cwMap = new Map();
+    (local.customWords || []).forEach((w) => { if (w && w.word) cwMap.set(w.word.toLowerCase(), w); });
+    (remote.customWords || []).forEach((w) => {
+      if (w && w.word && !cwMap.has(w.word.toLowerCase())) cwMap.set(w.word.toLowerCase(), w);
+    });
+    out.customWords = Array.from(cwMap.values());
+
+    out.rtBaseline = (remote.rtBaseline.length > local.rtBaseline.length ? remote.rtBaseline : local.rtBaseline).slice(-40);
+    // Keep each device's local UI preferences; inherit examDate if unset locally
+    if (!out.settings.examDate && remote.settings.examDate) {
+      out.settings.examDate = remote.settings.examDate;
+    }
+    return out;
+  }
+
+  function handleSyncNativeEvent(ev) {
+    if (!ev || !ev.reqId) return;
+    const entry = syncPendingMap[ev.reqId];
+    if (!entry) return;
+    delete syncPendingMap[ev.reqId];
+    entry.resolve(ev);
+  }
+
+  function nativeSyncCall(action, cfgObj, stateJson) {
+    const reqId = 'sync_' + (++syncReqSeq) + '_' + Date.now();
+    const cfgRaw = JSON.stringify(cfgObj);
+    if (IS_NATIVE) {
+      return new Promise((resolve) => {
+        syncPendingMap[reqId] = { resolve };
+        if (action === 'pull') postNative({ type: 'syncPull', cfgJson: cfgRaw, reqId });
+        else postNative({ type: 'syncPush', cfgJson: cfgRaw, stateJson: stateJson || '{}', reqId });
+        setTimeout(() => {
+          if (syncPendingMap[reqId]) {
+            delete syncPendingMap[reqId];
+            resolve({ ok: false, error: '同步请求超时，请检查网络连接' });
+          }
+        }, 25000);
+      });
+    }
+    if (IS_ANDROID && window.MedInkAndroid.syncPull && window.MedInkAndroid.syncPush) {
+      return new Promise((resolve) => {
+        syncPendingMap[reqId] = { resolve };
+        try {
+          if (action === 'pull') window.MedInkAndroid.syncPull(cfgRaw, reqId);
+          else window.MedInkAndroid.syncPush(cfgRaw, stateJson || '{}', reqId);
+        } catch (e) {
+          delete syncPendingMap[reqId];
+          resolve({ ok: false, error: String(e && e.message ? e.message : e) });
+          return;
+        }
+        setTimeout(() => {
+          if (syncPendingMap[reqId]) {
+            delete syncPendingMap[reqId];
+            resolve({ ok: false, error: '同步请求超时，请检查网络连接' });
+          }
+        }, 25000);
+      });
+    }
+    // Browser / Offline HTML direct fetch fallback (GitHub Gist supports full CORS)
+    return (async () => {
+      try {
+        if (cfgObj.provider === 'webdav') {
+          if (!/^https:\/\//i.test(cfgObj.davUrl || '')) throw new Error('WebDAV 地址必须以 https:// 开头');
+          const hdrs = {};
+          if (cfgObj.davUser) hdrs['Authorization'] = 'Basic ' + btoa(unescape(encodeURIComponent(cfgObj.davUser + ':' + (cfgObj.davPass || ''))));
+          if (action === 'pull') {
+            const resp = await fetch(cfgObj.davUrl, { method: 'GET', headers: hdrs });
+            if (resp.status === 404) return { ok: true, stateJson: '', notFound: true };
+            if (!resp.ok) throw new Error('WebDAV HTTP ' + resp.status);
+            return { ok: true, stateJson: await resp.text(), notFound: false };
+          } else {
+            hdrs['Content-Type'] = 'application/json; charset=utf-8';
+            const resp = await fetch(cfgObj.davUrl, { method: 'PUT', headers: hdrs, body: stateJson || '{}' });
+            if (!resp.ok) throw new Error('WebDAV HTTP ' + resp.status);
+            return { ok: true, gistId: '' };
+          }
+        } else {
+          if (!cfgObj.token) throw new Error('请先填写 GitHub Gist Token');
+          const hdrs = {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': 'Bearer ' + cfgObj.token
+          };
+          if (action === 'pull') {
+            if (!cfgObj.gistId) return { ok: true, stateJson: '', notFound: true };
+            const resp = await fetch('https://api.github.com/gists/' + encodeURIComponent(cfgObj.gistId), { method: 'GET', headers: hdrs });
+            if (resp.status === 404) return { ok: true, stateJson: '', notFound: true };
+            if (!resp.ok) throw new Error('Gist HTTP ' + resp.status);
+            const data = await resp.json();
+            const f = data && data.files && data.files['medink_sync_state.json'];
+            const content = f && typeof f.content === 'string' ? f.content : '';
+            return { ok: true, stateJson: content, notFound: !content };
+          } else {
+            const isCreate = !cfgObj.gistId;
+            const url = isCreate ? 'https://api.github.com/gists' : ('https://api.github.com/gists/' + encodeURIComponent(cfgObj.gistId));
+            hdrs['Content-Type'] = 'application/json; charset=utf-8';
+            const payload = {
+              description: 'MedInk Personal Study Sync',
+              files: { 'medink_sync_state.json': { content: stateJson || '{}' } }
+            };
+            if (isCreate) payload.public = false;
+            const resp = await fetch(url, { method: isCreate ? 'POST' : 'PATCH', headers: hdrs, body: JSON.stringify(payload) });
+            if (!resp.ok) throw new Error('Gist HTTP ' + resp.status);
+            const data = await resp.json();
+            return { ok: true, gistId: (data && data.id) ? String(data.id) : cfgObj.gistId };
+          }
+        }
+      } catch (e) {
+        return { ok: false, error: String(e && e.message ? e.message : e) };
+      }
+    })();
+  }
+
+  function scheduleAutoSyncPush() {
+    if (!syncCfg.autoSync || !isSyncConfigured()) return;
+    if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = setTimeout(() => {
+      syncDebounceTimer = null;
+      triggerSyncNow(true);
+    }, 12000);
+  }
+
+  async function triggerSyncNow(silent) {
+    if (stateLoadCorrupted) {
+      if (!silent) showToast('当前处于只读保护模式，已暂停云同步防止覆盖');
+      return;
+    }
+    if (!isSyncConfigured()) {
+      if (!silent) showToast('请先填写同步凭据或导入配对码');
+      return;
+    }
+    if (syncUiState.stage === 'syncing') return;
+    syncUiState = { stage: 'syncing', message: '正在拉取并智能合并云端进度…', lastMergedWords: syncUiState.lastMergedWords };
+    renderSyncBox();
+
+    try {
+      const pullRes = await nativeSyncCall('pull', syncCfg);
+      if (!pullRes || !pullRes.ok) {
+        throw new Error((pullRes && pullRes.error) || '云端拉取失败');
+      }
+      let remoteApplied = false;
+      if (!pullRes.notFound && pullRes.stateJson) {
+        let remoteObj = null;
+        try { remoteObj = JSON.parse(pullRes.stateJson); } catch (e) { remoteObj = null; }
+        if (remoteObj && isPlainObj(remoteObj)) {
+          const beforeStr = JSON.stringify(userState.progress) + '|' + JSON.stringify(userState.passageProgress) + '|' + JSON.stringify(userState.dailyLogs);
+          const merged = mergeSyncStates(userState, remoteObj);
+          const afterStr = JSON.stringify(merged.progress) + '|' + JSON.stringify(merged.passageProgress) + '|' + JSON.stringify(merged.dailyLogs);
+          if (afterStr !== beforeStr || (merged.customWords.length !== userState.customWords.length)) {
+            userState = merged;
+            suppressAutoSyncPush = true;
+            persistState();
+            suppressAutoSyncPush = false;
+            remoteApplied = true;
+          }
+        }
+      }
+
+      const pushRes = await nativeSyncCall('push', syncCfg, JSON.stringify(userState));
+      if (!pushRes || !pushRes.ok) {
+        throw new Error((pushRes && pushRes.error) || '云端上传失败');
+      }
+      if (syncCfg.provider === 'gist' && pushRes.gistId && pushRes.gistId !== syncCfg.gistId) {
+        syncCfg.gistId = String(pushRes.gistId);
+      }
+      syncCfg.lastSyncAt = Date.now();
+      persistSyncConfig();
+
+      const totalWords = Object.keys(userState.progress || {}).length;
+      syncUiState = { stage: 'ok', message: '双向同步完成 · 共 ' + totalWords + ' 词', lastMergedWords: totalWords };
+      if (remoteApplied) {
+        rebuildWordIndex();
+        renderCategoryMenus();
+        updateStudyCounters();
+        if (currentView === 'lexicon') renderLexicon();
+        if (currentView === 'passages') renderPassagesView();
+      }
+      renderSyncBox();
+      if (!silent) showToast('云同步完成：已按词条时间戳双向合并（' + totalWords + ' 词）');
+    } catch (e) {
+      const msg = String(e && e.message ? e.message : e);
+      syncUiState = { stage: 'error', message: msg, lastMergedWords: syncUiState.lastMergedWords };
+      renderSyncBox();
+      if (!silent) showToast('云同步失败：' + msg);
+    }
+  }
+
+  function formatSyncTime(ts) {
+    if (!ts) return '尚未同步';
+    const d = new Date(ts);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function renderSyncBox() {
+    const box = $('#syncBox');
+    if (!box) return;
+    const c = syncCfg;
+    const st = syncUiState;
+    const isDav = c.provider === 'webdav';
+    const configured = isSyncConfigured(c);
+    const statusLine = st.stage === 'syncing'
+      ? `<div class="setting-desc" style="color:var(--primary);">${esc(st.message)}</div>`
+      : (st.stage === 'error'
+        ? `<div class="setting-desc" style="color:var(--c-again);">同步异常：${esc(st.message)}</div>`
+        : `<div class="update-ok-line" style="font-size:12px;">${configured ? `已配置（${isDav ? 'WebDAV' : 'GitHub 私有 Gist'}）· 上次同步：${esc(formatSyncTime(c.lastSyncAt))}` : '未配置（平时 100% 离线，配置后电脑与手机自动双向合并）'}</div>`);
+
+    box.innerHTML = `
+      <div class="update-card">
+        <div class="intensity-pills cols-2" id="syncProviderPills">
+          <button class="intensity-pill ${!isDav ? 'active' : ''}" data-sprov="gist">GitHub 私有 Gist</button>
+          <button class="intensity-pill ${isDav ? 'active' : ''}" data-sprov="webdav">坚果云 / WebDAV</button>
+        </div>
+
+        ${!isDav ? `
+          <input class="setting-input" id="inpSyncToken" type="password" placeholder="粘贴 GitHub Token（仅需勾选 gist 权限）" value="${esc(c.token)}" autocomplete="off" />
+          <input class="setting-input" id="inpSyncGistId" placeholder="Gist ID（首次留空自动创建私有 Gist）" value="${esc(c.gistId)}" autocomplete="off" />
+        ` : `
+          <input class="setting-input" id="inpDavUrl" placeholder="https://dav.jianguoyun.com/dav/MedInk/state.json" value="${esc(c.davUrl)}" autocomplete="off" />
+          <input class="setting-input" id="inpDavUser" placeholder="WebDAV 账号（如坚果云注册邮箱）" value="${esc(c.davUser)}" autocomplete="off" />
+          <input class="setting-input" id="inpDavPass" type="password" placeholder="WebDAV 应用密码" value="${esc(c.davPass)}" autocomplete="off" />
+        `}
+
+        <div style="display:flex;gap:6px;">
+          <input class="setting-input" id="inpSyncPairCode" style="flex:1;min-width:0;font-size:11.5px;" placeholder="或粘贴另一端导出的配对码 MEDINK_SYNC_V1:..." />
+          <button class="btn-secondary" style="height:34px;padding:0 10px;font-size:12px;flex-shrink:0;" id="btnApplyPairCode">一键配对</button>
+        </div>
+
+        <div class="toggle-row" style="padding:2px 0;">
+          <span style="font-size:12.5px;color:var(--fg-2);">启动与背词后自动静默同步</span>
+          <button class="switch ${c.autoSync ? 'on' : ''}" id="swAutoSync"></button>
+        </div>
+
+        ${statusLine}
+
+        <div style="display:flex;gap:8px;margin-top:2px;">
+          <button class="btn-primary" style="flex:1;height:36px;font-size:12.5px;" id="btnSyncNow" ${st.stage === 'syncing' ? 'disabled' : ''}>${st.stage === 'syncing' ? '同步中…' : '保存并立即双向同步'}</button>
+          ${configured ? `<button class="btn-secondary" style="height:36px;padding:0 12px;font-size:12px;flex-shrink:0;" id="btnCopyPairCode">复制配对码</button>` : ''}
+        </div>
+        <div class="setting-desc" style="font-size:11px;">凭据仅保存在本机独立文件，导出学习备份绝不泄露；按词条最新复习时间智能合并，电脑和手机同时背词绝不互覆盖。</div>
+      </div>`;
+
+    box.querySelectorAll('#syncProviderPills .intensity-pill').forEach((btn) => {
+      btn.onclick = () => {
+        syncCfg.provider = btn.dataset.sprov === 'webdav' ? 'webdav' : 'gist';
+        persistSyncConfig();
+        renderSyncBox();
+      };
+    });
+    const swAuto = $('#swAutoSync');
+    if (swAuto) {
+      swAuto.onclick = () => {
+        syncCfg.autoSync = !syncCfg.autoSync;
+        persistSyncConfig();
+        renderSyncBox();
+      };
+    }
+    const bApply = $('#btnApplyPairCode');
+    if (bApply) {
+      bApply.onclick = () => {
+        const inp = $('#inpSyncPairCode');
+        try {
+          const decoded = decodeSyncCode(inp ? inp.value : '');
+          decoded.autoSync = true;
+          syncCfg = decoded;
+          persistSyncConfig();
+          renderSyncBox();
+          triggerSyncNow(false);
+        } catch (e) {
+          showToast(String(e && e.message ? e.message : e));
+        }
+      };
+    }
+    const bCopy = $('#btnCopyPairCode');
+    if (bCopy) {
+      bCopy.onclick = () => {
+        const code = encodeSyncCode(syncCfg);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(
+            () => showToast('已复制配对码，发到另一端粘贴即可 10 秒同步'),
+            () => { const inp = $('#inpSyncPairCode'); if (inp) { inp.value = code; inp.select(); } showToast('配对码已填入上方输入框，请长按复制'); }
+          );
+        } else {
+          const inp = $('#inpSyncPairCode');
+          if (inp) { inp.value = code; inp.select(); }
+          showToast('配对码已填入上方输入框，请复制');
+        }
+      };
+    }
+    const bSync = $('#btnSyncNow');
+    if (bSync) {
+      bSync.onclick = () => {
+        if (syncCfg.provider === 'webdav') {
+          const u = $('#inpDavUrl'), usr = $('#inpDavUser'), pw = $('#inpDavPass');
+          syncCfg.davUrl = u ? u.value.trim() : '';
+          syncCfg.davUser = usr ? usr.value.trim() : '';
+          syncCfg.davPass = pw ? pw.value : '';
+        } else {
+          const tok = $('#inpSyncToken'), gid = $('#inpSyncGistId');
+          syncCfg.token = tok ? tok.value.trim() : '';
+          syncCfg.gistId = gid ? gid.value.trim() : '';
+        }
+        persistSyncConfig();
+        triggerSyncNow(false);
+      };
+    }
+  }
+
   // ==================== SETTINGS DRAWER ====================
   function compareSemver(a, b) {
     const parse = (s) => String(s || '').replace(/^v/i, '').split('-')[0].split('.').map(x => parseInt(x, 10) || 0);
@@ -2297,6 +2750,15 @@
       `<button class="tag-chip" style="cursor:pointer;" data-set-jump-cat="${esc(c.id)}">${esc(c.label)}</button>`
     ).join('');
 
+    const bookQuickOptions = [
+      { id: 'all', label: '医学考博全科（默认）' },
+      { id: 'book_cet6', label: '大学英语六级' },
+      { id: 'book_ielts', label: '雅思核心词' },
+      { id: 'starred', label: '重点星标' },
+      { id: 'lapsed', label: '曾遗忘易错' }
+    ];
+    const themeEntries = Object.keys(THEMES);
+
     $('#drawerTitle').textContent = '学习计划与偏好';
     const body = $('#drawerBody');
     body.innerHTML = `
@@ -2315,6 +2777,32 @@
         </div>
       </div>
       ${examCountdownHtml}
+
+      <div class="setting-row">
+        <label class="setting-label"><span>学习轨道与模式</span></label>
+        <div class="intensity-pills cols-2" id="drawerTrackPills">
+          <button class="intensity-pill ${studyTrack === 'new' ? 'active' : ''}" data-dtrack="new">学新词</button>
+          <button class="intensity-pill ${studyTrack === 'review' ? 'active' : ''}" data-dtrack="review">去复习${poolStats.dueTotal > 0 ? ` (${esc(poolStats.dueTotal)})` : ''}</button>
+        </div>
+        <div class="intensity-pills cols-2" id="drawerModePills" style="margin-top:6px;">
+          <button class="intensity-pill ${studyMode === 'recall' ? 'active' : ''}" data-dmode="recall">词卡模式</button>
+          <button class="intensity-pill ${studyMode === 'spell' ? 'active' : ''}" data-dmode="spell">拼写模式</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label class="setting-label"><span>当前词书与范围</span></label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="drawerBookPills">
+          ${bookQuickOptions.map(b => `<button class="tag-chip${studyCategory === b.id ? ' phase-rev' : ''}" style="cursor:pointer;" data-dbook="${esc(b.id)}">${esc(b.label)}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label class="setting-label"><span>护眼主题配色</span></label>
+        <div class="intensity-pills cols-2" id="drawerThemePills">
+          ${themeEntries.map(tid => `<button class="intensity-pill ${s.theme === tid ? 'active' : ''}" data-dtheme="${esc(tid)}">${esc(THEMES[tid].name)}</button>`).join('')}
+        </div>
+      </div>
 
       <div class="setting-row">
         <label class="setting-label"><span>每日新词目标</span><span style="font-family:var(--font-mono)" id="lblDailyNew">${esc(s.dailyNewLimit)} 词</span></label>
@@ -2407,6 +2895,10 @@
       </div>
 
       <div class="card-divider"></div>
+      <div class="sec-head"><span>电脑 ↔ 手机自动云同步</span></div>
+      <div id="syncBox"></div>
+
+      <div class="card-divider"></div>
       <div class="sec-head"><span>版本与在线更新</span></div>
       <div id="updateBox"></div>
 
@@ -2419,6 +2911,45 @@
       ${nativeDataDir ? `<div class="setting-desc selectable" style="word-break:break-all;">本地存档目录：${esc(nativeDataDir)}</div>` : ''}
     `;
 
+    body.querySelectorAll('#drawerTrackPills .intensity-pill').forEach(btn => {
+      btn.onclick = () => {
+        const nextTrack = btn.dataset.dtrack === 'review' ? 'review' : 'new';
+        studyTrack = nextTrack;
+        playQuietSound('click');
+        rebuildStudyQueue(0, false);
+        closeDrawer();
+        showToast(nextTrack === 'new' ? '已切换至：学新词' : '已切换至：去复习');
+      };
+    });
+    body.querySelectorAll('#drawerModePills .intensity-pill').forEach(btn => {
+      btn.onclick = () => {
+        studyMode = btn.dataset.dmode === 'spell' ? 'spell' : 'recall';
+        $$('#modeControl .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === studyMode));
+        resetCurrentCardUi();
+        renderStudyCard();
+        playQuietSound('click');
+        closeDrawer();
+        showToast(studyMode === 'spell' ? '已切换至：拼写模式' : '已切换至：词卡模式');
+      };
+    });
+    body.querySelectorAll('#drawerBookPills [data-dbook]').forEach(btn => {
+      btn.onclick = () => {
+        studyCategory = btn.dataset.dbook;
+        renderCategoryMenus();
+        rebuildStudyQueue(0, false);
+        switchView('study');
+        closeDrawer();
+        showToast(`已切换词书：${btn.textContent.trim()}`);
+      };
+    });
+    body.querySelectorAll('#drawerThemePills .intensity-pill').forEach(btn => {
+      btn.onclick = () => {
+        applyTheme(btn.dataset.dtheme, true);
+        body.querySelectorAll('#drawerThemePills .intensity-pill').forEach(b => b.classList.toggle('active', b === btn));
+        playQuietSound('click');
+        showToast(`已切换主题：${THEMES[btn.dataset.dtheme].name}`);
+      };
+    });
     $('#setDailyNew').oninput = (e) => {
       s.dailyNewLimit = Number(e.target.value);
       $('#lblDailyNew').textContent = `${s.dailyNewLimit} 词`;
@@ -2508,6 +3039,7 @@
     });
     $('#btnExport').onclick = exportUserBackup;
     $('#btnImport').onclick = importUserBackup;
+    renderSyncBox();
     renderUpdateBox();
 
     openDrawer();
@@ -3338,6 +3870,9 @@
         if (d.type === 'initData') {
           nativeDataDir = d.dataDir || '';
           nativeVoiceName = d.voiceName || '';
+          if (d.syncCfgJson) {
+            try { syncCfg = normalizeSyncCfg(JSON.parse(d.syncCfgJson)); } catch (e) {}
+          }
           if (d.stateJson) {
             try {
               userState = sanitizeStateObject(JSON.parse(d.stateJson), false);
@@ -3356,6 +3891,8 @@
           applyImportedJson(d.stateJson || '');
         } else if (d.type === 'updateEvent') {
           handleUpdateEvent(d);
+        } else if (d.type === 'syncEvent') {
+          handleSyncNativeEvent(d);
         }
       });
     }
@@ -3366,6 +3903,12 @@
     });
     $$('.mobile-dock-btn').forEach(btn => {
       btn.onclick = () => {
+        if (btn.dataset.action === 'settings') {
+          androidHaptic('selection');
+          playQuietSound('click');
+          openSettingsDrawer();
+          return;
+        }
         if (currentView === btn.dataset.view) {
           // Only pop list-detail view when re-tapping passages or lexicon (fixes M08)
           if (currentView === 'passages' || currentView === 'lexicon') {
@@ -3380,13 +3923,20 @@
       };
     });
 
-    // Mobile & Android fluid touch gestures: horizontal swipe on study stage + fallback water wake
-    let touchStartX = 0, touchStartY = 0, touchTracking = false, touchAxis = '';
-    const resetSwipeState = () => {
-      const card = $('#studyCardWrap .word-card');
-      if (card) {
-        card.classList.remove('swiping');
-        card.style.transform = '';
+    // Mobile & Android ultra-silky horizontal swipe: light-touch flick + velocity, ZERO card bending/rotation
+    let touchStartX = 0, touchStartY = 0, touchStartTime = 0, touchTracking = false, touchAxis = '';
+    const resetSwipeState = (animateBack) => {
+      const bodyEl = $('#studyCardWrap .word-card-body');
+      if (bodyEl) {
+        bodyEl.classList.remove('swiping');
+        if (animateBack) {
+          bodyEl.classList.add('swipe-settle');
+          bodyEl.style.transform = '';
+          setTimeout(() => { bodyEl.classList.remove('swipe-settle'); }, 180);
+        } else {
+          bodyEl.classList.remove('swipe-settle');
+          bodyEl.style.transform = '';
+        }
       }
       touchTracking = false;
       touchAxis = '';
@@ -3395,44 +3945,50 @@
     if (stageEl) {
       stageEl.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) {
-          if (touchTracking) resetSwipeState();
+          if (touchTracking) resetSwipeState(true);
           return;
         }
         const tag = (e.target && e.target.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea') return;
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
+        touchStartTime = performance.now();
         touchTracking = true;
         touchAxis = '';
       }, { passive: true });
       stageEl.addEventListener('touchmove', (e) => {
         if (!touchTracking) return;
-        if (e.touches.length !== 1) { resetSwipeState(); return; }
+        if (e.touches.length !== 1) { resetSwipeState(true); return; }
         const dx = e.touches[0].clientX - touchStartX;
         const dy = e.touches[0].clientY - touchStartY;
-        if (!touchAxis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
-          touchAxis = Math.abs(dx) > Math.abs(dy) * 1.4 ? 'x' : 'y';
+        if (!touchAxis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+          touchAxis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
         }
         if (touchAxis === 'x') {
-          const card = $('#studyCardWrap .word-card');
-          if (card) {
-            card.classList.add('swiping');
-            const damp = Math.sign(dx) * Math.min(96, Math.abs(dx) * 0.42);
-            const rot = damp * 0.032;
-            card.style.transform = `translate3d(${damp}px, 0, 0) rotate(${rot}deg)`;
+          const bodyEl = $('#studyCardWrap .word-card-body');
+          if (bodyEl) {
+            bodyEl.classList.remove('swipe-settle');
+            bodyEl.classList.add('swiping');
+            const absDx = Math.abs(dx);
+            const glide = absDx <= 48 ? absDx * 0.78 : Math.min(72, 37.44 + (absDx - 48) * 0.28);
+            bodyEl.style.transform = `translate3d(${Math.sign(dx) * glide}px, 0, 0)`;
           }
         }
       }, { passive: true });
-      stageEl.addEventListener('touchcancel', resetSwipeState, { passive: true });
+      stageEl.addEventListener('touchcancel', () => resetSwipeState(true), { passive: true });
       stageEl.addEventListener('touchend', (e) => {
         if (!touchTracking) return;
         const endT = e.changedTouches && e.changedTouches[0];
         const dx = (endT ? endT.clientX : touchStartX) - touchStartX;
         const dy = (endT ? endT.clientY : touchStartY) - touchStartY;
+        const dt = Math.max(16, performance.now() - touchStartTime);
+        const vx = Math.abs(dx) / dt;
         const axis = touchAxis;
-        resetSwipeState();
-        // Verify final gesture vector is genuinely horizontal before triggering swipe action (fixes U07)
-        if (axis === 'x' && Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.4 && currentView === 'study') {
+        const isFlick = Math.abs(dx) >= 24 && vx >= 0.22;
+        const isShortDrag = Math.abs(dx) >= 38;
+        const triggered = axis === 'x' && (isFlick || isShortDrag) && Math.abs(dx) > Math.abs(dy) * 1.05 && currentView === 'study';
+        resetSwipeState(!triggered);
+        if (triggered) {
           if (dx < 0) {
             // Never bypass spell check by swiping left in unflipped spell mode (fixes U08)
             if (studyMode === 'spell' && !cardFlipped && historyIdx < 0) {
@@ -3460,6 +4016,12 @@
     window.__medinkOnAndroidImport = (rawJson) => applyImportedJson(rawJson || '');
     window.__medinkOnAndroidToast = (msg) => showToast(msg || '');
     window.__medinkOnUpdateEvent = (ev) => handleUpdateEvent(ev);
+    window.__medinkOnSyncEvent = (ev) => handleSyncNativeEvent(ev);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && syncCfg.autoSync && isSyncConfigured()) {
+        if (Date.now() - (syncCfg.lastSyncAt || 0) > 45000) triggerSyncNow(true);
+      }
+    });
     window.__medinkAndroidBack = () => {
       if ($('#addWordModal') && $('#addWordModal').classList.contains('open')) {
         $('#addWordModal').classList.remove('open');
@@ -3718,6 +4280,9 @@
     syncSoundFxButton();
     renderCategoryMenus();
     rebuildStudyQueue(0, true);
+    if (syncCfg.autoSync && isSyncConfigured()) {
+      setTimeout(() => triggerSyncNow(true), 1400);
+    }
   }
 
   function boot() {
@@ -3728,6 +4293,10 @@
       try {
         nativeDataDir = (window.MedInkAndroid.getDataDir && window.MedInkAndroid.getDataDir()) || '';
         nativeVoiceName = (window.MedInkAndroid.getVoiceName && window.MedInkAndroid.getVoiceName()) || 'Android Offline TTS';
+        if (window.MedInkAndroid.loadSyncConfig) {
+          const scRaw = window.MedInkAndroid.loadSyncConfig();
+          if (scRaw) syncCfg = normalizeSyncCfg(JSON.parse(scRaw));
+        }
         if (window.MedInkAndroid.getInitialStateEnvelope) {
           const env = JSON.parse(window.MedInkAndroid.getInitialStateEnvelope());
           if (env.status === 'error') {
@@ -3757,6 +4326,10 @@
       }
       finishBoot();
     } else {
+      try {
+        const scRaw = localStorage.getItem(SYNC_CFG_KEY);
+        if (scRaw) syncCfg = normalizeSyncCfg(JSON.parse(scRaw));
+      } catch (e) {}
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {

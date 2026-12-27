@@ -78,6 +78,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     private File stateFile;
     private File stateBakFile;
+    private File syncCfgFile;
     private File backupDir;
     private String pendingExportJson;
     private String pendingImportJson;
@@ -90,7 +91,9 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private File pendingInstallApk;
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService syncExecutor = Executors.newSingleThreadExecutor();
     private final AtomicBoolean updateBusy = new AtomicBoolean(false);
+    private final AtomicBoolean syncBusy = new AtomicBoolean(false);
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -106,6 +109,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
         stateFile = new File(getFilesDir(), "medink_state.json");
         stateBakFile = new File(getFilesDir(), "medink_state.json.bak");
+        syncCfgFile = new File(getFilesDir(), "medink_sync.json");
         backupDir = new File(getFilesDir(), "backups");
         if (!backupDir.exists()) {
             //noinspection ResultOfMethodCallIgnored
@@ -329,6 +333,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     protected void onDestroy() {
         ioExecutor.shutdown();
         updateExecutor.shutdown();
+        syncExecutor.shutdown();
         if (tts != null) {
             try {
                 tts.stop();
@@ -863,6 +868,26 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         }
 
         @JavascriptInterface
+        public String loadSyncConfig() {
+            return readSyncCfgSafe();
+        }
+
+        @JavascriptInterface
+        public boolean saveSyncConfig(String cfgJson) {
+            return saveSyncCfgAtomic(cfgJson);
+        }
+
+        @JavascriptInterface
+        public void syncPull(String cfgJson, String reqId) {
+            startAndroidSyncPull(cfgJson, reqId);
+        }
+
+        @JavascriptInterface
+        public void syncPush(String cfgJson, String stateJson, String reqId) {
+            startAndroidSyncPush(cfgJson, stateJson, reqId);
+        }
+
+        @JavascriptInterface
         public void importBackup() {
             runOnUiThread(() -> {
                 try {
@@ -876,5 +901,273 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 }
             });
         }
+    }
+
+    private synchronized String readSyncCfgSafe() {
+        if (syncCfgFile == null || !syncCfgFile.exists()) return "";
+        try (FileInputStream fis = new FileInputStream(syncCfgFile)) {
+            return readAllUtf8Bounded(fis, 65536);
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    private synchronized boolean saveSyncCfgAtomic(String cfgJson) {
+        try {
+            byte[] bytes = (cfgJson == null ? "{}" : cfgJson).getBytes(StandardCharsets.UTF_8);
+            File tmp = new File(getFilesDir(), "medink_sync.json.tmp");
+            try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                fos.write(bytes);
+                fos.getFD().sync();
+            }
+            if (!tmp.renameTo(syncCfgFile)) {
+                if (syncCfgFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    syncCfgFile.delete();
+                }
+                return tmp.renameTo(syncCfgFile);
+            }
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void emitSyncEvent(JSONObject obj) {
+        final String js = "window.__medinkOnSyncEvent && window.__medinkOnSyncEvent(" + obj.toString() + ");";
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private static String basicAuthHeader(String user, String pass) {
+        String raw = (user == null ? "" : user) + ":" + (pass == null ? "" : pass);
+        return "Basic " + android.util.Base64.encodeToString(raw.getBytes(StandardCharsets.UTF_8), android.util.Base64.NO_WRAP);
+    }
+
+    private void startAndroidSyncPull(final String cfgJson, final String reqId) {
+        if (!syncBusy.compareAndSet(false, true)) {
+            try {
+                JSONObject err = new JSONObject();
+                err.put("action", "pull");
+                err.put("reqId", reqId == null ? "" : reqId);
+                err.put("ok", false);
+                err.put("error", "同步正在进行中，请稍候");
+                emitSyncEvent(err);
+            } catch (Throwable ignored) { }
+            return;
+        }
+        syncExecutor.execute(() -> {
+            JSONObject out = new JSONObject();
+            try {
+                out.put("action", "pull");
+                out.put("reqId", reqId == null ? "" : reqId);
+                JSONObject cfg = new JSONObject(cfgJson == null || cfgJson.isEmpty() ? "{}" : cfgJson);
+                String provider = cfg.optString("provider", "gist").trim();
+                if ("webdav".equals(provider)) {
+                    String davUrl = cfg.optString("davUrl", "").trim();
+                    String davUser = cfg.optString("davUser", "").trim();
+                    String davPass = cfg.optString("davPass", "");
+                    URL u = new URL(davUrl);
+                    if (!"https".equalsIgnoreCase(u.getProtocol())) {
+                        throw new IOException("WebDAV 地址必须以 https:// 开头");
+                    }
+                    HttpURLConnection conn = (HttpURLConnection) u.openConnection();
+                    conn.setRequestMethod("GET");
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(20000);
+                    conn.setRequestProperty("User-Agent", "MedInk-Android-Sync");
+                    if (!davUser.isEmpty()) conn.setRequestProperty("Authorization", basicAuthHeader(davUser, davPass));
+                    try {
+                        int code = conn.getResponseCode();
+                        if (code == 404) {
+                            out.put("ok", true);
+                            out.put("stateJson", "");
+                            out.put("notFound", true);
+                        } else if (code >= 200 && code < 300) {
+                            String body = readAllUtf8Bounded(conn.getInputStream(), MAX_IMPORT_BYTES);
+                            out.put("ok", true);
+                            out.put("stateJson", body);
+                            out.put("notFound", false);
+                        } else {
+                            throw new IOException("WebDAV 读取失败：HTTP " + code);
+                        }
+                    } finally {
+                        conn.disconnect();
+                    }
+                } else {
+                    String token = cfg.optString("token", "").trim();
+                    String gistId = cfg.optString("gistId", "").trim();
+                    if (token.isEmpty()) throw new IOException("请先填写 GitHub Gist Token");
+                    if (gistId.isEmpty()) {
+                        out.put("ok", true);
+                        out.put("stateJson", "");
+                        out.put("notFound", true);
+                    } else {
+                        URL u = new URL("https://api.github.com/gists/" + Uri.encode(gistId));
+                        HttpURLConnection conn = (HttpURLConnection) u.openConnection();
+                        conn.setRequestMethod("GET");
+                        conn.setConnectTimeout(15000);
+                        conn.setReadTimeout(20000);
+                        conn.setRequestProperty("User-Agent", "MedInk-Android-Sync");
+                        conn.setRequestProperty("Accept", "application/vnd.github+json");
+                        conn.setRequestProperty("Authorization", "Bearer " + token);
+                        try {
+                            int code = conn.getResponseCode();
+                            if (code == 404) {
+                                out.put("ok", true);
+                                out.put("stateJson", "");
+                                out.put("notFound", true);
+                            } else if (code >= 200 && code < 300) {
+                                JSONObject root = new JSONObject(readAllUtf8Bounded(conn.getInputStream(), MAX_IMPORT_BYTES));
+                                JSONObject files = root.optJSONObject("files");
+                                JSONObject f = files != null ? files.optJSONObject("medink_sync_state.json") : null;
+                                String content = f != null ? f.optString("content", "") : "";
+                                out.put("ok", true);
+                                out.put("stateJson", content);
+                                out.put("notFound", content.isEmpty());
+                            } else {
+                                throw new IOException("Gist 读取失败：HTTP " + code);
+                            }
+                        } finally {
+                            conn.disconnect();
+                        }
+                    }
+                }
+            } catch (Throwable t) {
+                try {
+                    out.put("ok", false);
+                    out.put("error", t.getMessage() == null ? "同步读取异常" : t.getMessage());
+                } catch (Throwable ignored) { }
+            } finally {
+                syncBusy.set(false);
+                emitSyncEvent(out);
+            }
+        });
+    }
+
+    private void startAndroidSyncPush(final String cfgJson, final String stateJson, final String reqId) {
+        if (!syncBusy.compareAndSet(false, true)) {
+            try {
+                JSONObject err = new JSONObject();
+                err.put("action", "push");
+                err.put("reqId", reqId == null ? "" : reqId);
+                err.put("ok", false);
+                err.put("error", "同步正在进行中，请稍候");
+                emitSyncEvent(err);
+            } catch (Throwable ignored) { }
+            return;
+        }
+        syncExecutor.execute(() -> {
+            JSONObject out = new JSONObject();
+            try {
+                out.put("action", "push");
+                out.put("reqId", reqId == null ? "" : reqId);
+                JSONObject cfg = new JSONObject(cfgJson == null || cfgJson.isEmpty() ? "{}" : cfgJson);
+                String provider = cfg.optString("provider", "gist").trim();
+                if ("webdav".equals(provider)) {
+                    String davUrl = cfg.optString("davUrl", "").trim();
+                    String davUser = cfg.optString("davUser", "").trim();
+                    String davPass = cfg.optString("davPass", "");
+                    URL u = new URL(davUrl);
+                    if (!"https".equalsIgnoreCase(u.getProtocol())) {
+                        throw new IOException("WebDAV 地址必须以 https:// 开头");
+                    }
+                    byte[] payload = (stateJson == null ? "{}" : stateJson).getBytes(StandardCharsets.UTF_8);
+                    String authHdr = !davUser.isEmpty() ? basicAuthHeader(davUser, davPass) : null;
+                    boolean done = false;
+                    for (int attempt = 0; attempt < 2 && !done; attempt++) {
+                        HttpURLConnection conn = (HttpURLConnection) u.openConnection();
+                        conn.setRequestMethod("PUT");
+                        conn.setDoOutput(true);
+                        conn.setConnectTimeout(15000);
+                        conn.setReadTimeout(20000);
+                        conn.setRequestProperty("User-Agent", "MedInk-Android-Sync");
+                        conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                        if (authHdr != null) conn.setRequestProperty("Authorization", authHdr);
+                        try {
+                            try (OutputStream os = conn.getOutputStream()) {
+                                os.write(payload);
+                                os.flush();
+                            }
+                            int code = conn.getResponseCode();
+                            if (code >= 200 && code < 300) {
+                                done = true;
+                            } else if (attempt == 0 && (code == 404 || code == 409)) {
+                                int slash = davUrl.lastIndexOf('/');
+                                if (slash > 8) {
+                                    try {
+                                        HttpURLConnection mk = (HttpURLConnection) new URL(davUrl.substring(0, slash + 1)).openConnection();
+                                        mk.setRequestMethod("MKCOL");
+                                        mk.setConnectTimeout(10000);
+                                        mk.setRequestProperty("User-Agent", "MedInk-Android-Sync");
+                                        if (authHdr != null) mk.setRequestProperty("Authorization", authHdr);
+                                        mk.getResponseCode();
+                                        mk.disconnect();
+                                    } catch (Throwable ignored) { }
+                                }
+                            } else {
+                                throw new IOException("WebDAV 上传失败：HTTP " + code);
+                            }
+                        } finally {
+                            conn.disconnect();
+                        }
+                    }
+                    out.put("ok", true);
+                    out.put("gistId", "");
+                } else {
+                    String token = cfg.optString("token", "").trim();
+                    String gistId = cfg.optString("gistId", "").trim();
+                    if (token.isEmpty()) throw new IOException("请先填写 GitHub Gist Token");
+                    boolean isCreate = gistId.isEmpty();
+                    URL u = new URL(isCreate ? "https://api.github.com/gists" : ("https://api.github.com/gists/" + Uri.encode(gistId)));
+                    JSONObject fileObj = new JSONObject();
+                    fileObj.put("content", stateJson == null ? "{}" : stateJson);
+                    JSONObject filesObj = new JSONObject();
+                    filesObj.put("medink_sync_state.json", fileObj);
+                    JSONObject reqBody = new JSONObject();
+                    reqBody.put("description", "MedInk Personal Study Sync");
+                    if (isCreate) reqBody.put("public", false);
+                    reqBody.put("files", filesObj);
+                    byte[] payload = reqBody.toString().getBytes(StandardCharsets.UTF_8);
+
+                    HttpURLConnection conn = (HttpURLConnection) u.openConnection();
+                    conn.setRequestMethod(isCreate ? "POST" : "PATCH");
+                    conn.setDoOutput(true);
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(20000);
+                    conn.setRequestProperty("User-Agent", "MedInk-Android-Sync");
+                    conn.setRequestProperty("Accept", "application/vnd.github+json");
+                    conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                    conn.setRequestProperty("Authorization", "Bearer " + token);
+                    try {
+                        try (OutputStream os = conn.getOutputStream()) {
+                            os.write(payload);
+                            os.flush();
+                        }
+                        int code = conn.getResponseCode();
+                        if (code >= 200 && code < 300) {
+                            JSONObject res = new JSONObject(readAllUtf8Bounded(conn.getInputStream(), MAX_IMPORT_BYTES));
+                            out.put("ok", true);
+                            out.put("gistId", res.optString("id", gistId));
+                        } else {
+                            throw new IOException("Gist 上传失败：HTTP " + code);
+                        }
+                    } finally {
+                        conn.disconnect();
+                    }
+                }
+            } catch (Throwable t) {
+                try {
+                    out.put("ok", false);
+                    out.put("error", t.getMessage() == null ? "同步上传异常" : t.getMessage());
+                } catch (Throwable ignored) { }
+            } finally {
+                syncBusy.set(false);
+                emitSyncEvent(out);
+            }
+        });
     }
 }

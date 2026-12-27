@@ -6,9 +6,9 @@
 
 ## 快速下载（Windows / Android 手机 / 跨平台离线网页，无需配置环境）
 
-- **Windows 独立桌面绿色版（推荐电脑用）**：下载 Releases 中的 `MedInk_Win_v3.1.1.exe` 或仓内 [`dist/MedInk_杏林词砚.exe`](dist/MedInk_杏林词砚.exe)（约 3.6 MB，双击即开，支持高 DPI 全幅铺满、静纸活墨零闪屏切词、离线英语朗读与**应用内一键检查/自动覆盖更新**）
-- **Android 原生手机版（仿 Alma 开源安卓流水液体触感）**：下载 Releases 中的 `MedInk_Android_v3.1.1.apk` 直接安装（平时 100% 纯离线运行，点击设置「检查更新」即可**应用内下载并覆盖升级**；支持 Android 13+ 硬件级 AGSL `RuntimeShader` 120Hz 浅水波拖尾折射、零闪屏静态纸壳换词、线性马达微震、悬浮磨砂液态玻璃底部导航、单手左右滑切词与离线英语朗读）
-- **跨平台纯离线网页版（macOS / Linux / iOS / 平板）**：下载 Releases 中的 `MedInk_Preview_v3.1.1.html` 或仓内 [`dist/MedInk_Preview.html`](dist/MedInk_Preview.html)（约 2.7 MB，任意浏览器离线打开，内置一键检查新版直链下载）
+- **Windows 独立桌面绿色版（推荐电脑用）**：下载 Releases 中的 `MedInk_Win_v3.2.0.exe` 或仓内 [`dist/MedInk_杏林词砚.exe`](dist/MedInk_杏林词砚.exe)（约 3.6 MB，双击即开，支持高 DPI 全幅铺满、静纸活墨零闪屏切词、**电脑↔手机无服务器云同步**、离线英语朗读与**应用内一键检查/自动覆盖更新**）
+- **Android 原生手机版（仿 Alma 开源安卓流水液体触感）**：下载 Releases 中的 `MedInk_Android_v3.2.0.apk` 直接安装（平时 100% 纯离线运行，点击底部「设置」即可**一键配对电脑自动云同步**或**应用内下载覆盖升级**；极简全屏卡片布局去除冗余顶栏与底部空隙、轻拂即切零弯曲丝滑手势、Android 13+ AGSL 浅水波拖尾与线性马达微震、悬浮液态玻璃四键底栏）
+- **跨平台纯离线网页版（macOS / Linux / iOS / 平板）**：下载 Releases 中的 `MedInk_Preview_v3.2.0.html` 或仓内 [`dist/MedInk_Preview.html`](dist/MedInk_Preview.html)（约 2.7 MB，任意浏览器离线打开，内置云同步与一键检查新版）
 
 ---
 
