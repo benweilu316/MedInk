@@ -27,8 +27,9 @@ CATEGORIES = [
      "desc": "T细胞耗竭、抗原提呈、免疫逃逸、髓系极化与三级淋巴结构"},
 ]
 LABELS = {cat["id"]: cat["label"] for cat in CATEGORIES}
-WORD_FIELDS = ("id word ipa pos cn exam_note category category_label freq morphemes "
+WORD_FIELDS = ("id word ipa pos cn plain_cn exam_note category category_label freq morphemes "
                "collocations sentence_en sentence_zh confusables")
+PLAIN_BAN_PREFIX = re.compile(r"^(?:通俗来说|简单来说|简单说就是|说白了就是|指的是|是指|也就是|即)")
 
 # Reviewed non-drug vocabulary for v1, grouped by stressed vowel. A new head
 # requires review even if it has no INN stem (e.g. a brand name). The vowel
@@ -239,6 +240,7 @@ def validate(addon, core):
     sentences = {" ".join(tokens(w["sentence_en"])) for w in core["words"]}
     translations = {norm(w["sentence_zh"]) for w in core["words"]}
     notes = {norm(w["exam_note"]) for w in core["words"]}
+    plains = {norm(w["plain_cn"]) for w in core["words"] if w.get("plain_cn")}
     counts, lengths = Counter(), []
     used, frames, edges = set(), set(), set()
 
@@ -257,7 +259,12 @@ def validate(addon, core):
         check_ipa(head, string(w["ipa"], head + ".ipa"))
         require(w["pos"] in ("n.", "adj.", "v."), f"{head}: invalid part of speech")
         require(type(w["freq"]) is int and w["freq"] in (3, 4, 5), f"{head}: invalid freq")
-        string(w["cn"], head + ".cn", 2)
+        cn_val = string(w["cn"], head + ".cn", 2)
+        require(not re.search(r"（[^（）]{15,}）$", cn_val), f"{head}: cn still has verbose trailing parenthesis")
+        plain = string(w["plain_cn"], head + ".plain_cn", 12)
+        require(len(HAN.findall(plain)) <= 40 and len(plain) <= 48, f"{head}: plain_cn too long ({len(plain)})")
+        require(not PLAIN_BAN_PREFIX.search(plain), f"{head}: plain_cn starts with banned template phrase")
+        add_unique(plains, plain, head + ".plain_cn")
         note = string(w["exam_note"], head + ".exam_note", 10)
         add_unique(notes, note, head + ".exam_note")
         for key in TRAPS.get(head, ()):

@@ -38,8 +38,9 @@ GROUPS = (
     "anabolism catabolism",
     "hypoxia hypoxemia hypercapnia",
 )
-WORD_KEYS = ("id word ipa pos cn exam_note category category_label freq morphemes "
+WORD_KEYS = ("id word ipa pos cn plain_cn exam_note category category_label freq morphemes "
              "collocations sentence_en sentence_zh confusables")
+PLAIN_BAN_PREFIX = re.compile(r"^(?:通俗来说|简单来说|简单说就是|说白了就是|指的是|是指|也就是|即)")
 HAN = re.compile(r"[\u3400-\u9fff]")
 TOKEN = re.compile(r"[A-Za-z]+(?:[-‐‑'’][A-Za-z]+)*")
 JUNK = re.compile(
@@ -98,7 +99,7 @@ def pct(n, total):
 def validate(data):
     errors = []
     ids, affixes, names = set(), set(), set()
-    sentences, translations, notes, frames = set(), set(), set(), set()
+    sentences, translations, notes, frames, plains = set(), set(), set(), set(), set()
     edges, used = set(), set()
     counts, levels = Counter(), Counter()
     misses, stem_misses, lengths = [], [], []
@@ -208,6 +209,11 @@ def validate(data):
               and re.search(r"[aeiouæɑɒɔəɛɚɜɝɪʊʌ]", ipa), f"{loc}.ipa 音标格式错误")
         pos = string(w, "pos", loc)
         string(w, "cn", loc, True)
+        plain = string(w, "plain_cn", loc, True)
+        unique(plains, plain, loc + ".plain_cn")
+        check(12 <= len(HAN.findall(plain)) <= 40 and len(plain) <= 48,
+              f"{loc}.plain_cn 长度须为 12–40 汉字且总长 ≤48（实际 {len(HAN.findall(plain))} 汉字 / {len(plain)} 字符）")
+        check(not PLAIN_BAN_PREFIX.search(plain), f"{loc}.plain_cn 禁止使用模板套话开头")
         unique(notes, string(w, "exam_note", loc, True), loc + ".exam_note")
         en = string(w, "sentence_en", loc)
         zh = string(w, "sentence_zh", loc, True)

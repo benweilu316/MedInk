@@ -61,9 +61,10 @@ BRAND_DRUG_RE = re.compile(
 )
 
 WORD_KEYS = {
-    "id", "word", "ipa", "pos", "cn", "exam_note", "category", "category_label",
+    "id", "word", "ipa", "pos", "cn", "plain_cn", "exam_note", "category", "category_label",
     "freq", "morphemes", "collocations", "sentence_en", "sentence_zh", "confusables",
 }
+PLAIN_BAN_PREFIX = re.compile(r"^(?:通俗来说|简单来说|简单说就是|说白了就是|指的是|是指|也就是|即)")
 
 ONCOLOGY_CATS = {
     "onco_biology": "肿瘤发生与演化",
@@ -301,6 +302,7 @@ def validate_vocab_module(path: Path, mode: str, peer_paths: list[Path]):
     local_words = set()
     local_ids = set()
     local_notes = set()
+    local_plains = set()
     local_sents = set()
     local_zh_sents = set()
     local_frames = set()
@@ -355,7 +357,18 @@ def validate_vocab_module(path: Path, mode: str, peer_paths: list[Path]):
         if pos not in VALID_POS:
             errors.append(f"{loc}.pos invalid: {pos!r}")
 
-        check_text(w["cn"], f"{loc}.cn", errors, min_zh=2)
+        cn_val = check_text(w["cn"], f"{loc}.cn", errors, min_zh=2)
+        if re.search(r"（[^（）]{15,}）$", cn_val):
+            errors.append(f"{loc}.cn still has verbose trailing academic parenthesis")
+        plain = check_text(w["plain_cn"], f"{loc}.plain_cn", errors, min_zh=12)
+        if plain:
+            if len(HAN_RE.findall(plain)) > 40 or len(plain) > 48:
+                errors.append(f"{loc}.plain_cn too long ({len(HAN_RE.findall(plain))} zh / {len(plain)} chars)")
+            if PLAIN_BAN_PREFIX.search(plain):
+                errors.append(f"{loc}.plain_cn starts with banned template prefix")
+            if norm(plain) in local_plains:
+                errors.append(f"{loc}.plain_cn duplicate")
+            local_plains.add(norm(plain))
         note = check_text(w["exam_note"], f"{loc}.exam_note", errors, min_zh=8)
         if norm(note) in local_notes:
             errors.append(f"{loc}.exam_note duplicate")
@@ -698,6 +711,7 @@ def main():
         total_med = 0
         onco_med = 0
         seen_all = set()
+        seen_plains_all = set()
         for p in [core_p, addon_p, onco_p, clin_p]:
             if p.exists():
                 d = load_json(p)
@@ -707,8 +721,15 @@ def main():
                         all_errors.append(f"GLOBAL DUPLICATE WORD: {w['word']}")
                     seen_all.add(k)
                     total_med += 1
+                    pl = str(w.get("plain_cn") or "").strip()
+                    if len(HAN_RE.findall(pl)) < 12 or len(pl) > 48:
+                        all_errors.append(f"GLOBAL PLAIN_CN INVALID in {p.name}:{w['id']}: {pl!r}")
+                    elif norm(pl) in seen_plains_all:
+                        all_errors.append(f"GLOBAL DUPLICATE PLAIN_CN in {p.name}:{w['id']}: {pl!r}")
+                    else:
+                        seen_plains_all.add(norm(pl))
                     # Scan every built-in medical word (including core + addon) for forbidden drugs & banned institution words
-                    for field in ("word", "cn", "exam_note", "sentence_en", "sentence_zh"):
+                    for field in ("word", "cn", "plain_cn", "exam_note", "sentence_en", "sentence_zh"):
                         val = str(w.get(field) or "")
                         dm = DRUG_RE.search(val)
                         if dm:

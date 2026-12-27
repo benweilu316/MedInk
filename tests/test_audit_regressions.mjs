@@ -373,4 +373,28 @@ test('v3.2.0 手机极简全屏 + 轻拂零弯曲滑动 + 翻面仅留上下词 
   assert.equal(dec.gistId, 'abc999');
 });
 
+test('v3.2.1 全库 1,250 医学词双层大白话释义回归：100% 覆盖、唯一、无模板套话、无长括号残留与极简呈现', () => {
+  const seenPlain = new Set();
+  const banPrefix = /^(?:通俗来说|简单来说|简单说就是|说白了就是|指的是|是指|也就是|即)/;
+  const hanRe = /[\u3400-\u9fff]/g;
+  for (const w of LEX.words) {
+    assert.equal(typeof w.cn, 'string');
+    assert.ok(w.cn.trim().length >= 1, `${w.id}.cn 不能为空`);
+    assert.equal(/（[^（）]{15,}）$/.test(w.cn), false, `${w.id}.cn 不应残留超长学术括号: ${w.cn}`);
+    assert.equal(typeof w.plain_cn, 'string', `${w.id} 必须包含 plain_cn 大白话释义`);
+    const pl = w.plain_cn.trim();
+    const hanCnt = (pl.match(hanRe) || []).length;
+    assert.ok(hanCnt >= 12 && hanCnt <= 40 && pl.length <= 48, `${w.id}.plain_cn 长度异常 (${hanCnt} 汉字 / ${pl.length} 字符): ${pl}`);
+    assert.equal(banPrefix.test(pl), false, `${w.id}.plain_cn 不得使用模板套话开头: ${pl}`);
+    const key = pl.toLowerCase();
+    assert.equal(seenPlain.has(key), false, `${w.id}.plain_cn 与其他词重复: ${pl}`);
+    seenPlain.add(key);
+  }
+  assert.equal(seenPlain.size, 1250, '1,250 个内置医学词必须全部拥有唯一大白话释义');
+  assert.ok(appSrc.includes('class="cn-plain selectable"') && appSrc.includes('class="spell-plain"'), '前端背词卡、拼写题与词典详情均呈现大白话副行');
+  assert.ok(appSrc.includes('${w.plain_cn || \'\'}'), '词典搜索支持按大白话检索');
+  const cssSrc = fs.readFileSync('src/styles.css', 'utf8');
+  assert.ok(cssSrc.includes('.cn-plain {') && cssSrc.includes('.spell-plain {'), '桌面与移动端 .cn-plain / .spell-plain 样式已就位');
+});
+
 console.log(`\nAUDIT_REGRESSION_TESTS: ${pass}/${pass} PASS | 100% PASS`);

@@ -15,7 +15,7 @@
   const IS_MOBILE_UI = () => (typeof window !== 'undefined' && window.matchMedia)
     ? window.matchMedia(MOBILE_MQ).matches
     : IS_ANDROID;
-  const APP_VERSION = '3.2.0';
+  const APP_VERSION = '3.2.1';
   const GITHUB_RELEASE_API = 'https://api.github.com/repos/benweilu316/MedInk/releases/latest';
   const GITHUB_RELEASE_PAGE = 'https://github.com/benweilu316/MedInk/releases/latest';
   const STORAGE_KEY = 'medink_state_v1';
@@ -627,6 +627,7 @@
           ipa: typeof w.ipa === 'string' ? w.ipa : '',
           pos: typeof w.pos === 'string' ? w.pos : 'n.',
           cn: typeof w.cn === 'string' ? w.cn : '',
+          plain_cn: typeof w.plain_cn === 'string' ? w.plain_cn : '',
           exam_note: typeof w.exam_note === 'string' ? w.exam_note : '',
           category: typeof w.category === 'string' ? w.category : 'clinical_ebm',
           category_label: typeof w.category_label === 'string' ? w.category_label : '自定义医学词',
@@ -809,6 +810,7 @@
           cw.id = exist.id;
         }
         if (cw.cn) exist.cn = cw.cn;
+        if (cw.plain_cn) exist.plain_cn = cw.plain_cn;
         if (cw.ipa) exist.ipa = cw.ipa;
         if (cw.pos) exist.pos = cw.pos;
         if (cw.sentence_en) exist.sentence_en = cw.sentence_en;
@@ -1349,6 +1351,7 @@
       frontHtml = `
         <div class="spell-prompt">
           <div class="spell-cn">${esc(word.cn)}</div>
+          ${word.plain_cn ? `<div class="spell-plain">${esc(word.plain_cn)}</div>` : ''}
           <div class="spell-input-row">
             <input class="spell-input${cls}" id="spellInput" value="${esc(spellUserInput)}" ${cardFlipped ? 'readonly' : ''} autocomplete="off" spellcheck="false" placeholder="键入英文单词，按 Enter 检验..." />
             <button class="speak-circle" id="btnSpeakWord" style="width:42px;height:42px;flex-shrink:0;" title="听音 (R)">
@@ -1438,6 +1441,7 @@
 
           <div class="meaning-block">
             <div class="cn-meaning selectable">${esc(word.cn)}</div>
+            ${word.plain_cn ? `<div class="cn-plain selectable">${esc(word.plain_cn)}</div>` : ''}
           </div>
 
           ${collocHtml ? `
@@ -3142,7 +3146,7 @@
       if (lexStat === 'lapsed' && !(p && p.lapses > 0)) return false;
       if (lexStat === 'due' && !(p && p.reps > 0 && p.due <= now)) return false;
       if (q) {
-        const hay = `${w.word} ${w.cn} ${(w.morphemes || []).map(m => m.part + ' ' + m.meaning).join(' ')} ${w.category_label || ''}`.toLowerCase();
+        const hay = `${w.word} ${w.cn} ${w.plain_cn || ''} ${(w.morphemes || []).map(m => m.part + ' ' + m.meaning).join(' ')} ${w.category_label || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -3291,6 +3295,7 @@
 
         <div class="meaning-block">
           <div class="cn-meaning selectable">${esc(word.cn)}</div>
+          ${word.plain_cn ? `<div class="cn-plain selectable">${esc(word.plain_cn)}</div>` : ''}
           ${word.exam_note ? `<div class="exam-note"><strong>医学要点：</strong>${esc(word.exam_note)}</div>` : ''}
         </div>
 
