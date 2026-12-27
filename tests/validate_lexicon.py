@@ -9,7 +9,7 @@ from collections import Counter
 from itertools import combinations
 from pathlib import Path
 
-DEFAULT = Path(__file__).resolve().parents[1] / "data" / "med_fudan_core.json"
+DEFAULT = Path(__file__).resolve().parents[1] / "data" / "med_core.json"
 CATEGORIES = {
     "clinical_ebm": "临床与循证",
     "cardio": "心血管系统",
@@ -153,8 +153,8 @@ def validate(data):
     cats = array(root, "categories", "$", len(CATEGORIES))
     meta = obj(root.get("meta"), "name version target_exam word_count morpheme_count", "meta")
     for key, expected in (
-        ("name", "复旦临床医学考博核心词库"), ("version", "1.0.0"),
-        ("target_exam", "复旦大学上海医学院临床医学博士入学考试（专业英语·翻译与阅读）"),
+        ("name", "临床医学核心词库"), ("version", "1.0.0"),
+        ("target_exam", "临床医学博士入学考试与高阶医学文献阅读（专业英语·翻译与阅读）"),
         ("word_count", len(words)), ("morpheme_count", len(morphs)),
     ):
         check(type(meta.get(key)) is type(expected) and meta[key] == expected,

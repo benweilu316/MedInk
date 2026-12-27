@@ -182,7 +182,10 @@
   function previewRatings(card, nowMs, options = {}) {
     const now = timestamp(nowMs);
     const w = weightsOf(options.weights);
-    const target = effectiveRetention(options.desiredRetention ?? options.baseRetention,
+    const target = effectiveRetention(
+      options.desiredRetention !== undefined && options.desiredRetention !== null
+        ? options.desiredRetention
+        : options.baseRetention,
       options.examDateISO, now);
     const cap = clamp(count(options.maxIntervalDays, 3650), 2, MAX_INTERVAL_DAYS);
     const fresh = card.state === 'new';
@@ -214,7 +217,7 @@
           difficulty: fresh ? initDifficulty(rating, w) : nextDifficulty(d, rating, w),
           elapsedDays, lastReview: now,
           reps: count(count(card.reps) + 1), lapses: count(count(card.lapses) + Number(lapse)),
-          rtHistory: history.slice(-8), starred: Boolean(card.starred), note: String(card.note ?? '')
+          rtHistory: history.slice(-8), starred: Boolean(card.starred), note: String(card.note != null ? card.note : '')
         }
       };
     }
@@ -275,13 +278,13 @@
     return { card: next, log, rtTelemetry };
   }
 
-  const normalize = text => String(text ?? '').trim().toLowerCase();
+  const normalize = text => String(text != null ? text : '').trim().toLowerCase();
 
   // ==================== NEURO ANTI-INTERFERENCE (ORTHO + SEMANTIC + LCS) ====================
   const CN_STOP_RE = /[的了和与或在为是有不一种性症病学化度率之于被对将把使作以及及其可于后前中内上下大小多高低温无非重轻急性慢性临床]/g;
 
   function chineseBigrams(cn) {
-    const raw = String(cn ?? '');
+    const raw = String(cn != null ? cn : '');
     const chunks = raw.replace(/[^\u4e00-\u9fff]+/g, ' ').trim().split(/\s+/);
     const grams = new Set();
     for (const chunk of chunks) {
@@ -405,7 +408,7 @@
 
     // 1. Expert curated confusables first
     for (const cf of targetWord.confusables || []) {
-      const cname = normalize(typeof cf === 'string' ? cf : cf?.word);
+      const cname = normalize(typeof cf === 'string' ? cf : (cf ? cf.word : ''));
       if (!cname || seen.has(cname)) continue;
       seen.add(cname);
       const linked = byName.get(cname);
@@ -473,11 +476,11 @@
       if (typeof ref === 'string') refs.add(normalize(ref));
       else if (ref) {
         refs.add(normalize(ref.word));
-        refs.add(normalize(ref.id ?? ref.wordId));
+        refs.add(normalize(ref.id != null ? ref.id : ref.wordId));
       }
     }
     refs.delete('');
-    const parts = (word.morphemes || []).map(m => normalize(m?.part))
+    const parts = (word.morphemes || []).map(m => normalize(m ? m.part : ''))
       .filter(part => part.length >= 4).map(part => part.replace(/^-+|-+$/g, ''));
     const grams = autoDetect ? chineseBigrams(word.cn) : null;
     return { word, tier, due, r, id: normalize(word.id), name: normalize(word.word), refs, parts, grams, autoDetect };
@@ -516,7 +519,11 @@
   }
 
   function interleave(groups, gap) {
-    const original = groups.flatMap(({ pool, limit }) => pool.slice(0, limit));
+    const original = [];
+    for (const g of groups) {
+      const slice = g.pool.slice(0, g.limit);
+      for (let i = 0; i < slice.length; i++) original.push(slice[i]);
+    }
     const placed = [];
 
     // 对相邻冲突加重惩罚。换位时两张卡之间的距离不变，可跳过彼此。
@@ -596,12 +603,12 @@
     const urgent = [], reviews = [], fresh = [];
     const seen = new Set();
     for (const word of words || []) {
-      if (word?.id == null || seen.has(word.id)) continue;
+      if (!word || word.id == null || seen.has(word.id)) continue;
       if (category !== 'all' && word.category !== category) continue;
       seen.add(word.id);
       const card = progressMap instanceof Map ? progressMap.get(word.id)
         : Object.prototype.hasOwnProperty.call(progressMap || {}, word.id) ? progressMap[word.id] : null;
-      const due = finite(card?.due, now);
+      const due = finite(card ? card.due : undefined, now);
       if (due > now) continue;
       if (!card || card.state === 'new') {
         if (mode !== 'review' && newLimit) fresh.push(candidate(word, 'new', due, 0, autoDetect));
@@ -747,7 +754,9 @@
     const now = timestamp(nowMs);
     const today = calendarDay(now);
     const w = weightsOf(options.weights);
-    const iso = options.examDateISO ?? options.examDate;
+    const iso = options.examDateISO !== undefined && options.examDateISO !== null
+      ? options.examDateISO
+      : options.examDate;
     const exam = examInfo(iso, now);
     const target = Number.isFinite(options.desiredRetention)
       ? clamp(options.desiredRetention, 0.8, 0.96)

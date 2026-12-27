@@ -1,8 +1,8 @@
 {
   "meta": {
-    "name": "复旦临床医学考博核心词库",
+    "name": "临床医学核心词库",
     "version": "1.0.0",
-    "target_exam": "复旦大学上海医学院临床医学博士入学考试（专业英语·翻译与阅读）",
+    "target_exam": "临床医学博士入学考试与高阶医学文献阅读（专业英语·翻译与阅读）",
     "word_count": 350,
     "morpheme_count": 85
   },
@@ -5585,8 +5585,8 @@
           "zh": "突发吞咽痛"
         }
       ],
-      "sentence_en": "Endoscopy performed for severe odynophagia revealed discrete ulcers in the middle third of the esophagus after a course of doxycycline.",
-      "sentence_zh": "患者服用一疗程多西环素后出现重度吞咽痛，内镜检查显示食管中段有散在溃疡。",
+      "sentence_en": "Endoscopy performed for severe odynophagia revealed discrete mucosal ulcers in the middle third of the esophagus after pill-induced esophageal injury.",
+      "sentence_zh": "患者因药物滞留致食管黏膜损伤出现重度吞咽痛，内镜检查显示食管中段有散在溃疡。",
       "confusables": [
         {
           "word": "dysphagia",
@@ -7822,7 +7822,7 @@
       "ipa": "/ˌdɪskəˈniːʒə/",
       "pos": "n.",
       "cn": "运动障碍；异动症",
-      "exam_note": "帕金森病治疗文献中的 levodopa-induced dyskinesia 译为“左旋多巴诱导的异动症”。",
+      "exam_note": "神经科文献中 treatment-induced dyskinesia 或 peak-dose dyskinesia 译为“治疗诱导的异动症 / 剂峰异动症”，区别于运动迟缓（bradykinesia）。",
       "category": "neuro",
       "category_label": "神经与精神",
       "freq": 4,
@@ -7846,8 +7846,8 @@
           "zh": "剂峰异动症"
         }
       ],
-      "sentence_en": "Patients recorded the daily duration of troublesome dyskinesia separately from periods when the benefit of levodopa had worn off.",
-      "sentence_zh": "患者分别记录每天影响生活的异动症持续时间和左旋多巴药效消退的时段。",
+      "sentence_en": "Patients with advanced parkinsonism recorded daily durations of troublesome dyskinesia separately from periods when motor symptoms re-emerged.",
+      "sentence_zh": "晚期帕金森综合征患者分别记录每天影响生活的异动症持续时间，以及运动症状再次加重的时段。",
       "confusables": [
         {
           "word": "ataxia",
@@ -12646,7 +12646,7 @@
       "ipa": "/ˌθrɑːmboʊˌsaɪtəˈpiːniə/",
       "pos": "n.",
       "cn": "血小板减少；血小板减少症",
-      "exam_note": "thrombocyte 整体指血小板。heparin-induced thrombocytopenia 可伴血栓形成，勿误译为血栓减少。",
+      "exam_note": "thrombocyte 整体指血小板。immune-mediated thrombocytopenia 与药物免疫相关血小板减少均可能伴随反常血栓形成，勿误译为“血栓减少”。",
       "category": "renal_heme",
       "category_label": "肾脏与血液",
       "freq": 5,
@@ -12670,8 +12670,8 @@
           "zh": "免疫性血小板减少症"
         },
         {
-          "en": "heparin-induced thrombocytopenia",
-          "zh": "肝素诱导的血小板减少症"
+          "en": "severe consumptive thrombocytopenia",
+          "zh": "重度消耗性血小板减少症"
         }
       ],
       "sentence_en": "Platelet clumping on the peripheral blood smear explained the apparent thrombocytopenia in an otherwise healthy blood donor.",

@@ -1,6 +1,6 @@
 /* ==========================================================================
    杏林词砚 · MedInk — Core Application Controller
-   FSRS-6 Cognitive Scheduler + 3-Step Scaffolding + Fudan PhD Translation Mode
+   FSRS-6 Cognitive Scheduler + 3-Step Scaffolding + Top-Journal Translation Mode
    ========================================================================== */
 (function () {
   'use strict';
@@ -10,6 +10,11 @@
   const GEN_BOOKS_RAW = window.MEDINK_GENERAL_BOOKS || { meta: { books: [] }, books: {} };
   const PASSAGES = window.MEDINK_PASSAGES || { meta: { examiner_playbook: [] }, topics: [], items: [] };
   const IS_NATIVE = !!(window.chrome && window.chrome.webview);
+  const IS_ANDROID = !!(window.MedInkAndroid);
+  const MOBILE_MQ = '(max-width: 768px), (pointer: coarse) and (max-width: 960px)';
+  const IS_MOBILE_UI = () => (typeof window !== 'undefined' && window.matchMedia)
+    ? window.matchMedia(MOBILE_MQ).matches
+    : IS_ANDROID;
   const STORAGE_KEY = 'medink_state_v1';
 
   const THEMES = {
@@ -31,7 +36,8 @@
     examDate: '',
     autoSpeak: true,
     speakRate: 0.95,
-    soundFx: true
+    soundFx: true,
+    waterTouch: true
   };
 
   // Persistent user state
@@ -148,11 +154,143 @@
     }
   }
 
+  function androidHaptic(kind) {
+    if (userState.settings && (userState.settings.clickFeel === 'quiet' || userState.settings.waterTouch === false)) return;
+    if (IS_ANDROID && window.MedInkAndroid.haptic) {
+      try { window.MedInkAndroid.haptic(String(kind || 'selection')); } catch (e) {}
+      return;
+    }
+    if (IS_MOBILE_UI() && navigator.vibrate) {
+      try {
+        const map = { selection: 8, light: 10, soft: 12, medium: 16, rigid: 14, success: [12, 40, 18] };
+        navigator.vibrate(map[kind] || 10);
+      } catch (e) {}
+    }
+  }
+
+  const _cachedNativeShader = (function () {
+    try { return IS_ANDROID && window.MedInkAndroid.hasNativeShader && !!window.MedInkAndroid.hasNativeShader(); }
+    catch (e) { return false; }
+  })();
+
+  function isReduceMotionActive() {
+    try {
+      if (IS_ANDROID && window.MedInkAndroid.isReduceMotionEnabled && window.MedInkAndroid.isReduceMotionEnabled()) return true;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function hasNativeWaterShader() {
+    return _cachedNativeShader;
+  }
+
+  // Fallback subtle fluid wave ripple canvas for Android < 13 & mobile browsers (Android 13+ uses true AGSL RuntimeShader)
+  const fallbackWater = (function () {
+    let canvas = null, ctx = null, ripples = [], wakes = [], rafId = 0, lastX = null, lastY = null;
+    function ensure() {
+      if (hasNativeWaterShader() || isReduceMotionActive()) return false;
+      if (!userState.settings || userState.settings.waterTouch === false || userState.settings.clickFeel === 'quiet') return false;
+      if (!IS_MOBILE_UI()) return false;
+      if (!canvas) {
+        canvas = $('#liquidFallbackCanvas');
+        if (!canvas) return false;
+        ctx = canvas.getContext('2d');
+      }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.floor(window.innerWidth * dpr), h = Math.floor(window.innerHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      canvas.classList.add('active');
+      return true;
+    }
+    function loop() {
+      if (!ctx || !canvas) { rafId = 0; return; }
+      const now = performance.now();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isDark = document.documentElement.getAttribute('data-theme') === 'midnight';
+      const strokeRgb = isDark ? '124,214,201' : '255,255,255';
+      const shadeRgb = isDark ? '255,255,255' : '156,47,27';
+
+      wakes = wakes.filter(p => now - p.t < 480);
+      for (const p of wakes) {
+        const k = (now - p.t) / 480;
+        const r = (14 + k * 42) * dpr;
+        const a = (1 - k) * (1 - k) * (isDark ? 0.14 : 0.24);
+        const grad = ctx.createRadialGradient(p.x * dpr, p.y * dpr, r * 0.25, p.x * dpr, p.y * dpr, r);
+        grad.addColorStop(0, `rgba(${strokeRgb},0)`);
+        grad.addColorStop(0.68, `rgba(${strokeRgb},${a})`);
+        grad.addColorStop(1, `rgba(${shadeRgb},0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x * dpr, p.y * dpr, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ripples = ripples.filter(rp => now - rp.t < 900);
+      for (const rp of ripples) {
+        const k = (now - rp.t) / 900;
+        const ease = 1 - Math.pow(1 - k, 3);
+        const maxR = Math.hypot(window.innerWidth, window.innerHeight) * (0.45 + 0.35 * rp.str);
+        const r = (24 + ease * maxR) * dpr;
+        const alpha = (1 - k) * (1 - k) * (isDark ? 0.22 : 0.32);
+        ctx.strokeStyle = `rgba(${strokeRgb},${alpha})`;
+        ctx.lineWidth = (2.5 + (1 - k) * 6) * dpr;
+        ctx.beginPath();
+        ctx.arc(rp.x * dpr, rp.y * dpr, r, 0, Math.PI * 2);
+        ctx.stroke();
+        if (r > 26 * dpr) {
+          ctx.strokeStyle = `rgba(${shadeRgb},${alpha * 0.28})`;
+          ctx.lineWidth = (1.5 + (1 - k) * 3) * dpr;
+          ctx.beginPath();
+          ctx.arc(rp.x * dpr, rp.y * dpr, r - 14 * dpr, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      if (wakes.length || ripples.length) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        rafId = 0;
+        canvas.classList.remove('active');
+      }
+    }
+    return {
+      wake(x, y) {
+        if (!ensure()) return;
+        if (lastX !== null && Math.hypot(x - lastX, y - lastY) < 14) return;
+        lastX = x; lastY = y;
+        wakes.push({ x, y, t: performance.now() });
+        if (wakes.length > 26) wakes.shift();
+        if (!rafId) rafId = requestAnimationFrame(loop);
+      },
+      resetWake() { lastX = null; lastY = null; },
+      burst(x, y, str) {
+        if (!ensure()) return;
+        ripples.push({ x, y, str: str || 1, t: performance.now() });
+        if (!rafId) rafId = requestAnimationFrame(loop);
+      }
+    };
+  })();
+
+  function triggerLiquidWave(xNorm = 0.5, yNorm = 0.85, strength = 1.0) {
+    if (isReduceMotionActive()) return;
+    if (!userState.settings || userState.settings.waterTouch === false || userState.settings.clickFeel === 'quiet') return;
+    if (IS_ANDROID && hasNativeWaterShader() && window.MedInkAndroid.triggerWave) {
+      try { window.MedInkAndroid.triggerWave(Number(xNorm), Number(yNorm), Number(strength)); return; } catch (e) {}
+    }
+    if (!hasNativeWaterShader()) {
+      fallbackWater.burst(window.innerWidth * xNorm, window.innerHeight * yNorm, strength);
+    }
+  }
+
   function persistState() {
     if (stateLoadCorrupted) return; // Never overwrite an unparseable user save file with empty defaults (fixes B1)
     const raw = JSON.stringify(userState);
     if (IS_NATIVE) {
       postNative({ type: 'saveState', stateJson: raw });
+    }
+    if (IS_ANDROID && window.MedInkAndroid.saveState) {
+      try { window.MedInkAndroid.saveState(raw); } catch (e) {}
     }
     try { localStorage.setItem(STORAGE_KEY, raw); } catch (e) {}
   }
@@ -172,6 +310,9 @@
     if (IS_NATIVE) {
       postNative({ type: 'speak', text: text, rate: rate });
       return;
+    }
+    if (IS_ANDROID && window.MedInkAndroid.speak) {
+      try { window.MedInkAndroid.speak(String(text), Number(rate)); return; } catch (e) {}
     }
     if (window.speechSynthesis) {
       try {
@@ -282,13 +423,23 @@
     s.clickFeel = feel;
     s.fontPreset = fp;
     s.wordFont = fp === 'modern' ? 'sans' : 'serif';
+    s.waterTouch = s.waterTouch === undefined ? true : Boolean(s.waterTouch);
     document.documentElement.setAttribute('data-theme', tid);
     document.documentElement.setAttribute('data-surface', surf);
     document.documentElement.setAttribute('data-feel', feel);
     document.documentElement.setAttribute('data-fontpreset', fp);
     document.documentElement.setAttribute('data-wordfont', s.wordFont);
+    if (IS_ANDROID) document.documentElement.setAttribute('data-platform', 'android');
+    const metaTc = $('#metaThemeColor');
+    if (metaTc) metaTc.setAttribute('content', THEMES[tid].bg);
     $$('.theme-dot').forEach(b => b.classList.toggle('active', b.dataset.setTheme === tid));
     postNative({ type: 'setThemeBg', hex: THEMES[tid].bg, dark: THEMES[tid].dark });
+    if (IS_ANDROID) {
+      try {
+        if (window.MedInkAndroid.setThemeChrome) window.MedInkAndroid.setThemeChrome(THEMES[tid].bg, !!THEMES[tid].dark);
+        if (window.MedInkAndroid.setWaterEnabled) window.MedInkAndroid.setWaterEnabled(s.waterTouch !== false && feel !== 'quiet');
+      } catch (e) {}
+    }
     if (persist) persistState();
   }
 
@@ -347,6 +498,13 @@
     if (strict && rawSet.fontPreset !== undefined && !validFonts.includes(rawSet.fontPreset)) {
       throw new Error('settings.fontPreset 无效');
     }
+    const parseBool = (v, fallback, fieldName) => {
+      if (v === undefined) return fallback;
+      if (strict && typeof v !== 'boolean') {
+        throw new Error(`settings.${fieldName} 必须为布尔值`);
+      }
+      return Boolean(v);
+    };
     const inferredFont = validFonts.includes(rawSet.fontPreset)
       ? rawSet.fontPreset
       : (rawSet.wordFont === 'sans' ? 'modern' : DEFAULT_SETTINGS.fontPreset);
@@ -360,9 +518,10 @@
       dailyReviewLimit: Math.round(parseNum(rawSet.dailyReviewLimit, 10, 500, DEFAULT_SETTINGS.dailyReviewLimit, 'dailyReviewLimit')),
       desiredRetention: parseNum(rawSet.desiredRetention, 0.80, 0.96, DEFAULT_SETTINGS.desiredRetention, 'desiredRetention'),
       examDate: (typeof rawSet.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawSet.examDate)) ? rawSet.examDate : '',
-      autoSpeak: rawSet.autoSpeak === undefined ? DEFAULT_SETTINGS.autoSpeak : Boolean(rawSet.autoSpeak),
+      autoSpeak: parseBool(rawSet.autoSpeak, DEFAULT_SETTINGS.autoSpeak, 'autoSpeak'),
       speakRate: parseNum(rawSet.speakRate, 0.70, 1.20, DEFAULT_SETTINGS.speakRate, 'speakRate'),
-      soundFx: rawSet.soundFx === undefined ? DEFAULT_SETTINGS.soundFx : Boolean(rawSet.soundFx)
+      soundFx: parseBool(rawSet.soundFx, DEFAULT_SETTINGS.soundFx, 'soundFx'),
+      waterTouch: parseBool(rawSet.waterTouch, DEFAULT_SETTINGS.waterTouch, 'waterTouch')
     };
 
     const sanitizeCard = (c, k, label) => {
@@ -503,32 +662,55 @@
     };
   }
 
-  function migrateLegacyBookProgress(canonicalByLower) {
+  function mergeProgressCard(prog, oldKey, targetId) {
+    if (!prog || !prog[oldKey] || oldKey === targetId) return false;
+    const oldCard = prog[oldKey];
+    const curCard = prog[targetId];
+    const mergedStar = Boolean(oldCard.starred || (curCard && curCard.starred));
+    const mergedNote = (curCard && curCard.note) ? curCard.note : (oldCard.note || '');
+    const pickOld = !curCard
+      || (oldCard.reps || 0) > (curCard.reps || 0)
+      || ((oldCard.reps || 0) === (curCard.reps || 0) && (oldCard.stability || 0) > (curCard.stability || 0))
+      || ((oldCard.reps || 0) === (curCard.reps || 0) && (oldCard.stability || 0) === (curCard.stability || 0) && (oldCard.lastReview || 0) > (curCard.lastReview || 0));
+    if (pickOld) {
+      prog[targetId] = Object.assign({}, oldCard, { wordId: targetId, starred: mergedStar, note: mergedNote });
+    } else {
+      curCard.starred = mergedStar;
+      if (mergedNote && !curCard.note) curCard.note = mergedNote;
+    }
+    delete prog[oldKey];
+    return true;
+  }
+
+  function migrateLegacyBookProgress(canonicalByLower, explicitAliases) {
     const prog = userState.progress || {};
-    const keys = Object.keys(prog);
-    keys.forEach(k => {
-      const m = k.match(/^book_(?:cet6|ielts)_(.+)$/);
+    let changed = false;
+    // 1. Migrate explicit custom/passage alias IDs whose headword was promoted into built-in v3 medical lexicon (fixes U03)
+    if (explicitAliases) {
+      explicitAliases.forEach((targetId, oldId) => {
+        if (mergeProgressCard(prog, oldId, targetId)) changed = true;
+      });
+    }
+    // 2. Migrate legacy book_cet6_* / book_ielts_* AND v2 w_gen_* IDs promoted into v3 medical lexicon (fixes U01)
+    Object.keys(prog).forEach(k => {
+      const m = k.match(/^(?:book_(?:cet6|ielts)_|w_gen_)(.+)$/);
       if (!m) return;
-      const wSpace = m[1].replace(/_/g, ' ');
-      const wHyphen = m[1].replace(/_/g, '-');
-      const target = canonicalByLower.get(wSpace) || canonicalByLower.get(wHyphen) || canonicalByLower.get(m[1]);
+      const slug = m[1];
+      const wSpace = slug.replace(/_/g, ' ');
+      const wHyphen = slug.replace(/_/g, '-');
+      const target = canonicalByLower.get(wSpace) || canonicalByLower.get(wHyphen) || canonicalByLower.get(slug);
       if (target && target.id !== k) {
-        const oldCard = prog[k];
-        const curCard = prog[target.id];
-        if (!curCard || (oldCard.reps || 0) > (curCard.reps || 0)) {
-          prog[target.id] = Object.assign({}, oldCard, { wordId: target.id, starred: Boolean(oldCard.starred || (curCard && curCard.starred)) });
-        } else if (oldCard.starred) {
-          curCard.starred = true;
-        }
-        delete prog[k];
+        if (mergeProgressCard(prog, k, target.id)) changed = true;
       }
     });
+    return changed;
   }
 
   function rebuildWordIndex() {
     wordMap = new Map();
     generalBookMap = new Map();
     const canonicalByLower = new Map();
+    const explicitAliases = new Map();
     const combined = [];
     const medList = [];
 
@@ -544,7 +726,8 @@
       }
     });
 
-    // 2. General books (CET-6 / IELTS) register canonical shared IDs (w_gen_<slug>)
+    // 2. General books (CET-6 / IELTS): share canonical progress ID with overlapping medical headwords
+    // while preserving the original general-book definition inside the CET-6 / IELTS book view (fixes U02)
     const metas = (GEN_BOOKS_RAW.meta && GEN_BOOKS_RAW.meta.books) || [];
     const booksObj = GEN_BOOKS_RAW.books || {};
     metas.forEach(bm => {
@@ -581,22 +764,37 @@
           canonicalByLower.set(low, obj);
           wordMap.set(obj.id, obj);
           combined.push(obj);
+          bookArr.push(obj);
         } else {
           if (!Array.isArray(obj.books)) obj.books = [];
           if (!obj.books.includes(bm.id)) obj.books.push(bm.id);
+          if (!obj.isGeneral && r[3]) {
+            // Overlapping medical + general headword: keep general meaning primary in CET6/IELTS view, share canonical ID
+            const genView = Object.assign({}, obj, {
+              cn: `${r[3]}  ｜  【医学】${obj.cn}`,
+              category: bm.id,
+              category_label: bm.label,
+              isGeneral: true
+            });
+            bookArr.push(genView);
+          } else {
+            bookArr.push(obj);
+          }
         }
-        bookArr.push(obj);
       });
       generalBookMap.set(bm.id, bookArr);
     });
 
-    // 3. Merge customWords: if headword exists in ANY built-in/general book, reuse its canonical ID & preserve starred/progress!
-    // If new headword collides with an existing word's ID (B3), mint a safe distinct canonical ID so wordMap never corrupts.
+    // 3. Merge customWords: if headword exists in ANY built-in/general book, reuse canonical ID & migrate legacy custom/pas progress (fixes U03)
     (userState.customWords || []).forEach(cw => {
       const key = String(cw.word || '').trim().toLowerCase();
       if (!key) return;
       const exist = canonicalByLower.get(key);
       if (exist) {
+        if (cw.id && cw.id !== exist.id) {
+          explicitAliases.set(cw.id, exist.id);
+          cw.id = exist.id;
+        }
         if (cw.cn) exist.cn = cw.cn;
         if (cw.ipa) exist.ipa = cw.ipa;
         if (cw.pos) exist.pos = cw.pos;
@@ -611,7 +809,7 @@
           let seq = 2;
           while (wordMap.has(candId)) { candId = `w_custom_${slug}_${seq++}`; }
           clone.id = candId;
-          cw.id = candId; // Write deduplicated ID back onto persisted customWord so later edits never collide (fixes B3)
+          cw.id = candId;
         }
         canonicalByLower.set(key, clone);
         wordMap.set(clone.id, clone);
@@ -621,7 +819,8 @@
     });
 
     medWords = medList;
-    migrateLegacyBookProgress(canonicalByLower);
+    const migrated = migrateLegacyBookProgress(canonicalByLower, explicitAliases);
+    if (migrated) persistState();
     allWords = combined;
     if (!selectedWordId && medWords.length > 0) selectedWordId = medWords[0].id;
     if (!selectedPasId && (PASSAGES.items || []).length > 0) selectedPasId = PASSAGES.items[0].id;
@@ -882,7 +1081,7 @@
 
     const studyMenu = $('#catMenu');
     studyMenu.innerHTML =
-      `<div style="padding:4px 8px;font-size:11px;color:var(--fg-3);font-weight:600;">一、复旦临床考博精编词库</div>` +
+      `<div style="padding:4px 8px;font-size:11px;color:var(--fg-3);font-weight:600;">一、临床医学与肿瘤专精词库</div>` +
       medItems.map(it =>
         `<button class="dd-item ${studyCategory === it.id ? 'active' : ''}" data-cat="${esc(it.id)}">
            <span>${esc(it.label)}</span><span class="cnt">${esc(it.cnt)}</span>
@@ -1651,9 +1850,19 @@
       }
     }
 
-    if (completedCycle) playQuietSound('complete');
-    else if (rating === 1 || opts.markedHard) playQuietSound('hard');
-    else playQuietSound('next');
+    if (completedCycle) {
+      playQuietSound('complete');
+      androidHaptic('success');
+      triggerLiquidWave(0.5, 0.82, 1.15);
+    } else if (rating === 1 || opts.markedHard) {
+      playQuietSound('hard');
+      androidHaptic(rating === 1 ? 'soft' : 'light');
+      triggerLiquidWave(rating === 1 ? 0.22 : 0.45, 0.86, 0.72);
+    } else {
+      playQuietSound('next');
+      androidHaptic('medium');
+      triggerLiquidWave(0.72, 0.86, 0.95);
+    }
 
     persistState();
     resetCurrentCardUi();
@@ -1845,9 +2054,13 @@
 
     body.querySelectorAll('[data-drawer-word]').forEach(btn => {
       btn.onclick = () => {
-        selectedWordId = btn.dataset.drawerWord;
+        const w = wordMap.get(btn.dataset.drawerWord);
         closeDrawer();
-        switchView('lexicon');
+        if (w) jumpToLexiconWord(w.word);
+        else {
+          selectedWordId = btn.dataset.drawerWord;
+          switchView('lexicon');
+        }
       };
     });
     openDrawer();
@@ -1869,7 +2082,7 @@
       if (Number.isFinite(examMs)) {
         const daysLeft = Math.ceil((examMs - now) / 86400000);
         if (daysLeft > 0) {
-          examCountdownHtml = `<div style="padding:8px 12px;border-radius:8px;background:var(--primary-soft);color:var(--primary);font-size:12.5px;text-align:center;font-weight:500;">距复旦临床考博还有 ${esc(daysLeft)} 天 · 后台已自动微调复习节奏</div>`;
+          examCountdownHtml = `<div style="padding:8px 12px;border-radius:8px;background:var(--primary-soft);color:var(--primary);font-size:12.5px;text-align:center;font-weight:500;">距医学考博目标日还有 ${esc(daysLeft)} 天 · 后台已自动微调复习节奏</div>`;
         }
       }
     }
@@ -1922,7 +2135,7 @@
       <div class="setting-row">
         <label class="setting-label"><span>英文朗读语速</span><span style="font-family:var(--font-mono)" id="lblRate">${esc(Number(s.speakRate || 0.95).toFixed(2))}x</span></label>
         <input type="range" class="range-input" id="setRate" min="0.70" max="1.20" step="0.05" value="${esc(Number(s.speakRate || 0.95))}" />
-        <div class="setting-desc">${IS_NATIVE ? `离线系统语音：${esc(nativeVoiceName || 'Windows SAPI English')}` : '浏览器离线语音'}</div>
+        <div class="setting-desc">${IS_NATIVE ? `离线系统语音：${esc(nativeVoiceName || 'Windows SAPI English')}` : (IS_ANDROID ? `离线系统语音：${esc(nativeVoiceName || 'Android Offline TTS')}` : '浏览器离线语音')}</div>
       </div>
 
       <div class="setting-row">
@@ -1971,6 +2184,15 @@
         </div>
         <button class="switch ${s.soundFx !== false ? 'on' : ''}" id="swSoundFx"></button>
       </div>
+
+      ${(IS_ANDROID || IS_MOBILE_UI()) ? `
+      <div class="toggle-row">
+        <div>
+          <div style="font-size:13px;font-weight:500;">流水液体触感</div>
+          <div class="setting-desc">手机端滑屏水波折射尾迹、切词涟漪与线性马达微震</div>
+        </div>
+        <button class="switch ${s.waterTouch !== false ? 'on' : ''}" id="swWaterTouch"></button>
+      </div>` : ''}
 
       <div class="card-divider"></div>
       <div>
@@ -2052,6 +2274,19 @@
       if (s.soundFx) playQuietSound('click');
       persistState();
     };
+    const swWater = $('#swWaterTouch');
+    if (swWater) {
+      swWater.onclick = () => {
+        s.waterTouch = (s.waterTouch === false);
+        swWater.classList.toggle('on', s.waterTouch !== false);
+        applyAppearance(true);
+        if (s.waterTouch) {
+          androidHaptic('selection');
+          triggerLiquidWave(0.5, 0.5, 0.85);
+        }
+        showToast(s.waterTouch ? '已开启流水液体触感' : '已关闭流水液体触感');
+      };
+    }
     body.querySelectorAll('[data-set-jump-cat]').forEach(btn => {
       btn.onclick = () => {
         studyCategory = btn.dataset.setJumpCat;
@@ -2073,6 +2308,9 @@
       postNative({ type: 'exportBackup', stateJson: raw });
       return;
     }
+    if (IS_ANDROID && window.MedInkAndroid.exportBackup) {
+      try { window.MedInkAndroid.exportBackup(raw); return; } catch (e) {}
+    }
     const blob = new Blob([raw], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -2085,6 +2323,9 @@
     if (IS_NATIVE) {
       postNative({ type: 'importBackup' });
       return;
+    }
+    if (IS_ANDROID && window.MedInkAndroid.importBackup) {
+      try { window.MedInkAndroid.importBackup(); return; } catch (e) {}
     }
     const inp = document.createElement('input');
     inp.type = 'file';
@@ -2196,6 +2437,11 @@
         selectedWordId = btn.dataset.wid;
         listEl.querySelectorAll('.lex-row').forEach(r => r.classList.toggle('active', r.dataset.wid === selectedWordId));
         renderLexDetail(wordMap.get(selectedWordId));
+        if (IS_MOBILE_UI()) {
+          const lay = $('#viewLexicon .lex-layout');
+          if (lay) lay.classList.add('mobile-detail-open');
+          androidHaptic('selection');
+        }
       };
     });
 
@@ -2227,6 +2473,10 @@
     }
     if (currentView !== 'lexicon') switchView('lexicon');
     else renderLexicon();
+    if (IS_MOBILE_UI()) {
+      const lay = $('#viewLexicon .lex-layout');
+      if (lay) lay.classList.add('mobile-detail-open');
+    }
   }
 
   function renderLexDetail(word) {
@@ -2265,6 +2515,9 @@
     }).join('');
 
     $('#lexRight').innerHTML = `
+      <div class="mobile-back-bar">
+        <button class="mobile-back-btn" id="btnLexMobileBack">← 返回词典列表</button>
+      </div>
       <div class="lex-detail">
         <div class="card-meta-row">
           <div class="meta-left">
@@ -2295,7 +2548,7 @@
 
         <div class="meaning-block">
           <div class="cn-meaning selectable">${esc(word.cn)}</div>
-          ${word.exam_note ? `<div class="exam-note"><strong>复旦考博点拨：</strong>${esc(word.exam_note)}</div>` : ''}
+          ${word.exam_note ? `<div class="exam-note"><strong>医学要点：</strong>${esc(word.exam_note)}</div>` : ''}
         </div>
 
         ${morphHtml ? `<div><div class="sec-head"><span>词素拆解</span></div><div class="morph-row">${morphHtml}</div></div>` : ''}
@@ -2317,6 +2570,14 @@
       </div>`;
 
     $('#btnLexSpeak').onclick = () => speakText(word.word);
+    const bLexBack = $('#btnLexMobileBack');
+    if (bLexBack) {
+      bLexBack.onclick = () => {
+        const lay = $('#viewLexicon .lex-layout');
+        if (lay) lay.classList.remove('mobile-detail-open');
+        androidHaptic('selection');
+      };
+    }
     $('#btnLexSpeakSlow').onclick = () => speakText(word.word, 0.72);
     const lss = $('#btnLexSpeakSent');
     if (lss) lss.onclick = () => speakText(word.sentence_en);
@@ -2343,9 +2604,15 @@
     $('#lexList').innerHTML = `
       <div style="padding:14px 12px;font-size:12.5px;color:var(--fg-2);line-height:1.6;">
         共收录 <strong>${(BUILTIN.morphemes || []).length}</strong> 枚高频临床医学词素（前缀 / 词根 / 后缀）。<br><br>
-        医学英语 70% 以上的长难专业词均由希腊语/拉丁语词素拼合而成。点击右侧任意词素，即可一键归拢词库内全部同源词。
+        医学英语 70% 以上的长难专业词均由希腊语/拉丁语词素拼合而成。点击任意词素，即可一键归拢词库内全部同源词。
+      </div>
+      <div style="padding:0 12px 12px;">
+        <button class="dd-trigger" id="btnOpenMorphGridMobile" style="width:100%;justify-content:center;display:${IS_MOBILE_UI() ? 'inline-flex' : 'none'};">浏览全部 ${morphs.length} 枚词素卡片 →</button>
       </div>`;
     $('#lexRight').innerHTML = `
+      <div class="mobile-back-bar">
+        <button class="mobile-back-btn" id="btnMorphMobileBack">← 返回词库</button>
+      </div>
       <div class="morph-grid">
         ${morphs.map(m => {
           const typeCn = m.type === 'prefix' ? '前缀' : (m.type === 'suffix' ? '后缀' : '词根');
@@ -2360,6 +2627,27 @@
             </button>`;
         }).join('')}
       </div>`;
+    const bOpenGrid = $('#btnOpenMorphGridMobile');
+    if (bOpenGrid) {
+      bOpenGrid.onclick = () => {
+        const lay = $('#viewLexicon .lex-layout');
+        if (lay) lay.classList.add('mobile-detail-open');
+      };
+    }
+    const bMorphBack = $('#btnMorphMobileBack');
+    if (bMorphBack) {
+      bMorphBack.onclick = () => {
+        lexTab = 'words';
+        $$('#lexTabControl .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.lextab === 'words'));
+        const lay = $('#viewLexicon .lex-layout');
+        if (lay) lay.classList.remove('mobile-detail-open');
+        renderLexicon();
+      };
+    }
+    if (IS_MOBILE_UI()) {
+      const lay = $('#viewLexicon .lex-layout');
+      if (lay) lay.classList.add('mobile-detail-open');
+    }
     $('#lexRight').querySelectorAll('[data-atlas-morph]').forEach(b => {
       b.onclick = () => openMorphemeDrawer(b.dataset.atlasMorph);
     });
@@ -2477,7 +2765,7 @@
       pos: 'phr.',
       cn: kt.meaning || '',
       exam_note: kt.trap || `摘自顶刊精译：${passage.title}`,
-      category: passage.topic === 'tumor_immuno' ? 'tumor_immunity' : (passage.topic === 'csc_time' ? 'csc_plasticity' : 'clinical_ebm'),
+      category: passage.topic === 'tumor_immuno' ? 'tumor_immunity' : (passage.topic === 'csc_time' ? 'csc_plasticity' : (passage.topic === 'onco_metab_omics' ? 'onco_metab_meta' : (passage.topic === 'onco_clinical_trial' ? 'onco_patho_trial' : 'clinical_ebm'))),
       category_label: passage.topic_label || '顶刊精译摘录',
       freq: 5,
       morphemes: [],
@@ -2496,10 +2784,10 @@
 
   function openExaminerPlaybookDrawer() {
     const tips = (PASSAGES.meta && PASSAGES.meta.examiner_playbook) || [];
-    $('#drawerTitle').textContent = '复旦上医出题人视角 · 命题规律';
+    $('#drawerTitle').textContent = '顶刊命题视角 · 精译规律';
     $('#drawerBody').innerHTML = `
       <div style="font-size:13px;color:var(--fg-2);line-height:1.65;">
-        复旦大学上海医学院博士专业英语采用自主命题，英译中（15分）与高难阅读极少考日常泛科普，核心选材高度集中在 <strong>CNS（Cell / Nature / Science）</strong> 与 <strong>临床四大刊（NEJM / Lancet / JAMA / BMJ）</strong> 的机制总结句、引言痛点段与临床试验摘要。
+        医学博士专业英语与顶刊阅读精译极少考日常泛科普，核心选材高度集中在 <strong>CNS（Cell / Nature / Science）</strong> 与 <strong>临床四大刊（NEJM / Lancet / JAMA / BMJ）</strong> 的机制总结句、引言痛点段与临床试验摘要。
       </div>
       ${tips.map(t => `
         <div class="panel-card" style="padding:14px 16px;">
@@ -2558,6 +2846,11 @@
         pasShowTerms = false;
         pasShowAnswer = false;
         renderPassagesView();
+        if (IS_MOBILE_UI()) {
+          const lay = $('#viewPassages .lex-layout');
+          if (lay) lay.classList.add('mobile-detail-open');
+          androidHaptic('selection');
+        }
       };
     });
 
@@ -2605,6 +2898,9 @@
         </div>`}` : '';
 
     $('#pasRight').innerHTML = `
+      <div class="mobile-back-bar">
+        <button class="mobile-back-btn" id="btnPasMobileBack">← 返回精译列表</button>
+      </div>
       <article class="pas-card">
         <div class="card-meta-row">
           <div class="meta-left">
@@ -2633,6 +2929,14 @@
       </article>`;
 
     $('#btnSpeakPas').onclick = () => speakText(item.en);
+    const bPasBack = $('#btnPasMobileBack');
+    if (bPasBack) {
+      bPasBack.onclick = () => {
+        const lay = $('#viewPassages .lex-layout');
+        if (lay) lay.classList.remove('mobile-detail-open');
+        androidHaptic('selection');
+      };
+    }
     $('#btnSpeakPasSlow').onclick = () => speakText(item.en, 0.78);
     $('#btnToggleTerms').onclick = () => {
       pasShowTerms = !pasShowTerms;
@@ -2642,6 +2946,10 @@
     $('#btnTogglePasAns').onclick = () => {
       pasShowAnswer = !pasShowAnswer;
       playQuietSound('reveal');
+      if (pasShowAnswer) {
+        androidHaptic('light');
+        triggerLiquidWave(0.5, 0.55, 0.75);
+      }
       renderPassageDetail(item, filteredList);
     };
     const bNextPas = $('#btnNextPas');
@@ -2708,6 +3016,10 @@
   function switchView(viewName) {
     currentView = ['study', 'passages', 'lexicon'].includes(viewName) ? viewName : 'study';
     $$('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === currentView));
+    const dockIdx = currentView === 'study' ? 0 : (currentView === 'passages' ? 1 : 2);
+    $$('.mobile-dock-btn').forEach(b => b.classList.toggle('active', b.dataset.view === currentView));
+    const dockPill = $('#mobileDockPill');
+    if (dockPill) dockPill.style.transform = `translateX(${dockIdx * 100}%)`;
     $('#viewStudy').classList.toggle('active', currentView === 'study');
     $('#viewPassages').classList.toggle('active', currentView === 'passages');
     $('#viewLexicon').classList.toggle('active', currentView === 'lexicon');
@@ -2835,10 +3147,138 @@
       });
     }
 
-    // Tabs
+    // Tabs (Desktop top bar + Mobile floating liquid glass dock)
     $$('.nav-tab').forEach(btn => {
       btn.onclick = () => switchView(btn.dataset.view);
     });
+    $$('.mobile-dock-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (currentView === btn.dataset.view) {
+          // Only pop list-detail view when re-tapping passages or lexicon (fixes M08)
+          if (currentView === 'passages' || currentView === 'lexicon') {
+            const activeLay = $(currentView === 'passages' ? '#viewPassages .lex-layout' : '#viewLexicon .lex-layout');
+            if (activeLay) activeLay.classList.remove('mobile-detail-open');
+          }
+          return;
+        }
+        androidHaptic('selection');
+        playQuietSound('click');
+        switchView(btn.dataset.view);
+      };
+    });
+
+    // Mobile & Android fluid touch gestures: horizontal swipe on study stage + fallback water wake
+    let touchStartX = 0, touchStartY = 0, touchTracking = false, touchAxis = '';
+    const resetSwipeState = () => {
+      const card = $('#studyCardWrap .word-card');
+      if (card) {
+        card.classList.remove('swiping');
+        card.style.transform = '';
+      }
+      touchTracking = false;
+      touchAxis = '';
+    };
+    const stageEl = $('#studyStage');
+    if (stageEl) {
+      stageEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) {
+          if (touchTracking) resetSwipeState();
+          return;
+        }
+        const tag = (e.target && e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea') return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchTracking = true;
+        touchAxis = '';
+      }, { passive: true });
+      stageEl.addEventListener('touchmove', (e) => {
+        if (!touchTracking) return;
+        if (e.touches.length !== 1) { resetSwipeState(); return; }
+        const dx = e.touches[0].clientX - touchStartX;
+        const dy = e.touches[0].clientY - touchStartY;
+        if (!touchAxis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
+          touchAxis = Math.abs(dx) > Math.abs(dy) * 1.4 ? 'x' : 'y';
+        }
+        if (touchAxis === 'x') {
+          const card = $('#studyCardWrap .word-card');
+          if (card) {
+            card.classList.add('swiping');
+            const damp = Math.sign(dx) * Math.min(96, Math.abs(dx) * 0.42);
+            const rot = damp * 0.032;
+            card.style.transform = `translate3d(${damp}px, 0, 0) rotate(${rot}deg)`;
+          }
+        }
+      }, { passive: true });
+      stageEl.addEventListener('touchcancel', resetSwipeState, { passive: true });
+      stageEl.addEventListener('touchend', (e) => {
+        if (!touchTracking) return;
+        const endT = e.changedTouches && e.changedTouches[0];
+        const dx = (endT ? endT.clientX : touchStartX) - touchStartX;
+        const dy = (endT ? endT.clientY : touchStartY) - touchStartY;
+        const axis = touchAxis;
+        resetSwipeState();
+        // Verify final gesture vector is genuinely horizontal before triggering swipe action (fixes U07)
+        if (axis === 'x' && Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.4 && currentView === 'study') {
+          if (dx < 0) {
+            // Never bypass spell check by swiping left in unflipped spell mode (fixes U08)
+            if (studyMode === 'spell' && !cardFlipped && historyIdx < 0) {
+              const aw = getActiveStudyWord();
+              if (aw) checkSpellAndReveal(aw);
+            } else {
+              handleNextKey();
+            }
+          } else {
+            androidHaptic('light');
+            goPrevHistory();
+          }
+        }
+      }, { passive: true });
+    }
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length === 1 && !hasNativeWaterShader()) {
+        fallbackWater.wake(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    document.addEventListener('touchend', () => fallbackWater.resetWake(), { passive: true });
+    document.addEventListener('touchcancel', () => fallbackWater.resetWake(), { passive: true });
+
+    // Android native callbacks & hardware back button handler
+    window.__medinkOnAndroidImport = (rawJson) => applyImportedJson(rawJson || '');
+    window.__medinkOnAndroidToast = (msg) => showToast(msg || '');
+    window.__medinkAndroidBack = () => {
+      if ($('#addWordModal') && $('#addWordModal').classList.contains('open')) {
+        $('#addWordModal').classList.remove('open');
+        return true;
+      }
+      if ($('#drawer') && $('#drawer').classList.contains('open')) {
+        closeDrawer();
+        return true;
+      }
+      if (document.querySelector('.custom-dd.open')) {
+        $$('.custom-dd').forEach(d => d.classList.remove('open'));
+        return true;
+      }
+      if (currentView === 'passages') {
+        const lay = $('#viewPassages .lex-layout');
+        if (lay && lay.classList.contains('mobile-detail-open')) {
+          lay.classList.remove('mobile-detail-open');
+          return true;
+        }
+      }
+      if (currentView === 'lexicon') {
+        const lay = $('#viewLexicon .lex-layout');
+        if (lay && lay.classList.contains('mobile-detail-open')) {
+          lay.classList.remove('mobile-detail-open');
+          return true;
+        }
+      }
+      if (currentView !== 'study') {
+        switchView('study');
+        return true;
+      }
+      return false;
+    };
 
     // Themes
     $$('.theme-dot').forEach(btn => {
@@ -3070,6 +3510,38 @@
     bindGlobalEvents();
     if (IS_NATIVE) {
       postNative({ type: 'ready' });
+    } else if (IS_ANDROID) {
+      try {
+        nativeDataDir = (window.MedInkAndroid.getDataDir && window.MedInkAndroid.getDataDir()) || '';
+        nativeVoiceName = (window.MedInkAndroid.getVoiceName && window.MedInkAndroid.getVoiceName()) || 'Android Offline TTS';
+        if (window.MedInkAndroid.getInitialStateEnvelope) {
+          const env = JSON.parse(window.MedInkAndroid.getInitialStateEnvelope());
+          if (env.status === 'error') {
+            stateLoadCorrupted = true;
+            setTimeout(() => showToast('本地存档读取失败，已进入只读保护（未覆盖原文件）'), 200);
+          } else if (env.status === 'ok' && env.data) {
+            userState = sanitizeStateObject(JSON.parse(env.data), false);
+            stateLoadCorrupted = false;
+          } else if (env.status === 'missing') {
+            // First launch or migration from localStorage mirror
+            const lsRaw = localStorage.getItem(STORAGE_KEY);
+            if (lsRaw) {
+              userState = sanitizeStateObject(JSON.parse(lsRaw), false);
+            }
+            stateLoadCorrupted = false;
+          }
+        } else {
+          const raw = window.MedInkAndroid.getInitialState ? window.MedInkAndroid.getInitialState() : '';
+          if (raw) {
+            userState = sanitizeStateObject(JSON.parse(raw), false);
+            stateLoadCorrupted = false;
+          }
+        }
+      } catch (e) {
+        stateLoadCorrupted = true;
+        setTimeout(() => showToast('检测到本地存档异常，已进入只读保护（可导入备份恢复）'), 200);
+      }
+      finishBoot();
     } else {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);

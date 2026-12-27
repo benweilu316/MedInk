@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 
-BANK = Path(__file__).resolve().parents[1] / "data" / "fudan_passages.json"
+BANK = Path(__file__).resolve().parents[1] / "data" / "top_passages.json"
 TOPICS = {
     "csc_time": "肿瘤干细胞与可塑性",
     "tumor_immuno": "肿瘤免疫与微环境",
@@ -129,7 +129,7 @@ def validate(raw):
     fields(data, {"meta", "topics", "items"}, "root")
     meta = data["meta"]
     fields(meta, {"name", "version", "total_count", "examiner_playbook"}, "meta")
-    require(meta["name"] == "复旦临床考博·顶刊长难句与摘要精译库", "meta.name: mismatch")
+    require(meta["name"] == "顶刊长难句与摘要精译库", "meta.name: mismatch")
     require(meta["version"] == "1.0.0", "meta.version: expected 1.0.0")
     require(type(meta["total_count"]) is int and meta["total_count"] == 24,
             "meta.total_count: expected integer 24")

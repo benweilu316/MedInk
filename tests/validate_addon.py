@@ -16,7 +16,7 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 META = {
-    "name": "复旦考博专精增补·肿瘤干细胞与免疫微环境",
+    "name": "肿瘤干细胞与免疫微环境专精词库",
     "version": "1.0.0",
     "word_count": 100,
 }
@@ -308,7 +308,7 @@ def validate(addon, core):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path, nargs="?", default=DATA / "med_csc_time_addon.json")
-    parser.add_argument("--core", type=Path, default=DATA / "med_fudan_core.json")
+    parser.add_argument("--core", type=Path, default=DATA / "med_core.json")
     args = parser.parse_args()
     try:
         report = validate(read_json(args.path), read_json(args.core))

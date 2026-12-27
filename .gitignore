@@ -4,6 +4,13 @@ codex_*.md
 tests/codex_*.txt
 tests/codex_*.md
 
+# Android build intermediates (rebuilt automatically by build.py --bundle-only & Gradle)
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/www/
+dist_android/
+
 # Python / OS / Editor artifacts
 __pycache__/
 *.py[cod]

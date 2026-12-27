@@ -1,0 +1,96 @@
+name: Build MedInk Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional existing GitHub release tag to checkout & attach APK (e.g. v3.0.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact target ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag != '' && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
+
+      - name: Set up Python & Pillow for bundle + icons
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: python3 -m pip install --quiet pillow
+
+      - name: Build offline bundle and sync Android assets & icons
+        run: python3 build.py --bundle-only
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Prepare persistent release signing keystore (PKCS12 unified password)
+        env:
+          KEYSTORE_B64: ${{ secrets.MEDINK_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.MEDINK_KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.MEDINK_KEY_ALIAS }}
+        run: |
+          KS_FILE="${{ runner.temp }}/medink_release.p12"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KS_FILE"
+            echo "MEDINK_KEYSTORE_PATH=$KS_FILE" >> "$GITHUB_ENV"
+            echo "MEDINK_KEYSTORE_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+            echo "MEDINK_KEY_ALIAS=${KEY_ALIAS:-medink}" >> "$GITHUB_ENV"
+            echo "Using persistent repository signing keystore."
+          else
+            echo "ERROR: Persistent secrets MEDINK_KEYSTORE_B64 / MEDINK_KEYSTORE_PASS are missing!"
+            exit 1
+          fi
+
+      - name: Run Android unit tests, lint & assemble signed Release APK
+        working-directory: android
+        run: |
+          gradle testReleaseUnitTest lintRelease assembleRelease --no-daemon --stacktrace
+          TAG_VER="${{ inputs.release_tag != '' && inputs.release_tag || (startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v3.0.0') }}"
+          mkdir -p ../dist_android
+          cp app/build/outputs/apk/release/app-release.apk "../dist_android/MedInk_Android_${TAG_VER}.apk"
+          ls -lh "../dist_android/MedInk_Android_${TAG_VER}.apk"
+          echo "APK_NAME=MedInk_Android_${TAG_VER}.apk" >> "$GITHUB_ENV"
+          echo "TARGET_TAG=${TAG_VER}" >> "$GITHUB_ENV"
+
+      - name: Verify APK signature via apksigner
+        run: |
+          APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs "dist_android/${APK_NAME}"
+
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MedInk-Android-APK
+          path: dist_android/*.apk
+          if-no-files-found: error
+
+      - name: Attach APK to GitHub Release & verify upload
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$TARGET_TAG" >/dev/null
+          gh release upload "$TARGET_TAG" "dist_android/${APK_NAME}" --clobber
+          gh release view "$TARGET_TAG" --json assets --jq '.assets[].name' | grep -Fx "${APK_NAME}"

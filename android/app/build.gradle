@@ -1,0 +1,84 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.medink.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.medink.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 30000
+        versionName '3.0.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    signingConfigs {
+        release {
+            def ksPath = System.getenv('MEDINK_KEYSTORE_PATH')
+            def ksPass = System.getenv('MEDINK_KEYSTORE_PASS')
+            if (ksPath != null && file(ksPath).exists() && ksPass != null && !ksPass.isEmpty()) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias System.getenv('MEDINK_KEY_ALIAS') ?: 'medink'
+                // PKCS12 requires keyPassword to equal storePassword under JDK 17 keytool
+                keyPassword ksPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            } else {
+                // Fail loudly on release build if explicitly requested via CI without keystore
+                if (System.getenv('CI') == 'true') {
+                    throw new GradleException('CI release build requires MEDINK_KEYSTORE_PATH and MEDINK_KEYSTORE_PASS')
+                }
+                signingConfig signingConfigs.debug
+            }
+        }
+        debug {
+            applicationIdSuffix '.debug'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds true
+    }
+}
+
+tasks.register('verifyBundledWebAsset') {
+    doLast {
+        def assetFile = file('src/main/assets/www/index.html')
+        if (!assetFile.exists() || assetFile.length() < 500000L) {
+            throw new GradleException(
+                "Missing or empty Android web bundle at ${assetFile}. Run `python build.py --bundle-only` first!"
+            )
+        }
+    }
+}
+
+tasks.configureEach { t ->
+    if (t.name == 'preBuild') {
+        t.dependsOn('verifyBundledWebAsset')
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    testImplementation 'junit:junit:4.13.2'
+}

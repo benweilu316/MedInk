@@ -129,7 +129,7 @@ test('v2 无感隐式反应时评级：秒答->4 Easy，正常->3 Good，长卡�
 
 test('v2 易混连击成组排程：新词有意将形近/专家易混词紧邻成组（ileum/ilium、adapt/adopt）且区分大小写 ID', () => {
   const now = Date.now();
-  const med = JSON.parse(fs.readFileSync('data/med_fudan_core.json', 'utf8')).words;
+  const med = JSON.parse(fs.readFileSync('data/med_core.json', 'utf8')).words;
   const resMed = NEURO.buildContrastiveNewQueue(med, {}, now, { dailyNewLimit: 30, maxClusterSize: 3 });
   assert.equal(resMed.queue.length, 30);
   assert.ok(resMed.clusterCount >= 5, `30 医学新词应至少自动聚出 5 组易混连击（实测 ${resMed.clusterCount}）`);

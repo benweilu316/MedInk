@@ -33,9 +33,9 @@ const hlCtx = {};
 vm.runInNewContext(`${escMatch[0]}\n${hlMatch[0]}\nthis.highlightPassageTerms = highlightPassageTerms;`, hlCtx);
 const highlightPassageTerms = hlCtx.highlightPassageTerms;
 
-test('B01 回归：全部 30 道顶刊精译 100% 术语点击下标精准对齐且 0 嵌套标签破坏', () => {
-  assert.equal(PAS.items.length, 30);
-  assert.equal(PAS.meta.total_count, 30, 'M07: meta.total_count 必须等于 30');
+test('B01 回归：全部 105 道顶刊精译 100% 术语点击下标精准对齐且 0 嵌套标签破坏', () => {
+  assert.equal(PAS.items.length, 105);
+  assert.equal(PAS.meta.total_count, 105, 'M07: meta.total_count 必须等于 105');
   let totalHighlights = 0;
   for (const item of PAS.items) {
     const html = highlightPassageTerms(item.en, item.key_terms);
@@ -51,7 +51,7 @@ test('B01 回归：全部 30 道顶刊精译 100% 术语点击下标精准对齐
     const stripped = html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
     assert.equal(stripped, item.en, `${item.id} 剥离标签后必须与原文逐字一致`);
   }
-  assert.ok(totalHighlights >= 130, `总精准高亮数 ${totalHighlights} >= 130`);
+  assert.ok(totalHighlights >= 480, `总精准高亮数 ${totalHighlights} >= 480`);
 
   // 专项对抗：含 "class" 和 "span" 关键字的术语绝不破坏 HTML 属性
   const advHtml = highlightPassageTerms('MHC class I molecules span the membrane in biology.', [
@@ -73,10 +73,21 @@ test('B09 回归：通用词库医学硬伤已修正（delusion=妄想/错觉，
   }
 });
 
-test('B08 回归：全局唯一主键机制消灭跨词书重复悬空 ID', () => {
-  assert.equal(LEX.words.length, 450);
-  assert.equal(LEX.morphemes.length, 103);
-  assert.equal(LEX.categories.length, 12);
+test('B08 & v3.0 扩编回归：1,250 医学词 + 153 词素 + 17 分类、0 禁用机构词残留、原 450 词 ID 100% 向下兼容', () => {
+  assert.equal(LEX.words.length, 1250);
+  assert.equal(LEX.morphemes.length, 153);
+  assert.equal(LEX.categories.length, 17);
+  // Check original 450 medical IDs remain 100% intact
+  const coreIds = JSON.parse(fs.readFileSync('data/med_core.json', 'utf8')).words.map(w => w.id);
+  const addonIds = JSON.parse(fs.readFileSync('data/med_csc_time_addon.json', 'utf8')).words.map(w => w.id);
+  const lexIdSet = new Set(LEX.words.map(w => w.id));
+  for (const id of [...coreIds, ...addonIds]) {
+    assert.ok(lexIdSet.has(id), `原 450 词 ID ${id} 必须 100% 保留`);
+  }
+  // Strict zero-institution-name regression on compiled HTML bundle
+  assert.equal(/\u590d\u65e6|\x66\x75\x64\x61\x6e/i.test(previewHtml), false, '最终构建的 Preview HTML 绝不能包含任何机构残留词');
+  // Check Android liquid touch bridge & mobile floating glass dock wired
+  assert.ok(previewHtml.includes('mobile-glass-dock') && previewHtml.includes('MedInkAndroid') && previewHtml.includes('waterTouch'), '移动端液态玻璃悬浮栏与 Android 流水触感桥接已就位');
   // Check that app.js uses canonical w_gen_ key and migrateLegacyBookProgress
   assert.ok(appSrc.includes("id: 'w_gen_' +"), '通用词条采用统一规范主键 w_gen_');
   assert.ok(appSrc.includes('migrateLegacyBookProgress'), '保留旧存档平滑迁移');
@@ -106,7 +117,7 @@ test('M05/M06/M10/M11 & Round-2 精修回归：词素精确匹配、e.Source 校
   // 真实提取并执行 sanitizeStateObject 对 6 种坏备份逐一验证拒收
   const sanCtx = {
     THEMES: { dunhuang: 1, celadon: 1, xuanpaper: 1, midnight: 1 },
-    DEFAULT_SETTINGS: { theme: 'dunhuang', wordFont: 'serif', fontPreset: 'editorial', surfaceTexture: 'xuan', clickFeel: 'silk', dailyNewLimit: 20, dailyReviewLimit: 120, desiredRetention: 0.9, examDate: '', autoSpeak: true, speakRate: 0.95, soundFx: true }
+    DEFAULT_SETTINGS: { theme: 'dunhuang', wordFont: 'serif', fontPreset: 'editorial', surfaceTexture: 'xuan', clickFeel: 'silk', dailyNewLimit: 20, dailyReviewLimit: 120, desiredRetention: 0.9, examDate: '', autoSpeak: true, speakRate: 0.95, soundFx: true, waterTouch: true }
   };
   const plainMatch = appSrc.match(/function isPlainObj\(x\)[\s\S]*?\n  \}/);
   const sanMatch = appSrc.match(/function sanitizeStateObject\(rawObj, strict = false\)[\s\S]*?\n  \}/);
@@ -116,6 +127,8 @@ test('M05/M06/M10/M11 & Round-2 精修回归：词素精确匹配、e.Source 校
     { progress: {}, speakRate: 'bad' },
     { progress: {}, dailyLogs: null },
     { progress: {}, settings: { speakRate: 'bad' } },
+    { progress: {}, settings: { waterTouch: 'false' } },
+    { progress: {}, settings: { autoSpeak: 'true' } },
     { progress: { a: null } },
     { progress: [] },
     { progress: {}, settings: { unknownKey: 1 } },
@@ -124,6 +137,13 @@ test('M05/M06/M10/M11 & Round-2 精修回归：词素精确匹配、e.Source 校
   ]) {
     assert.throws(() => sanCtx.sanitizeStateObject(bad, true), `应拒收坏备份 ${JSON.stringify(bad)}`);
   }
+  // v2.3 旧备份兼容：缺失 waterTouch 默认 true，显式 false 保留
+  const v23Compat = sanCtx.sanitizeStateObject({
+    progress: { w_stemness: { state: 'review', reps: 4, stability: 12, difficulty: 5, due: Date.now() } },
+    settings: { theme: 'dunhuang', soundFx: false }
+  }, true);
+  assert.equal(v23Compat.settings.waterTouch, true, '旧备份缺省 waterTouch 兼容为 true');
+  assert.equal(v23Compat.settings.soundFx, false, '显式 soundFx:false 保留');
   // B1 回归：非 strict 启动模式遇到局部字段损坏（rtBaseline:{} 或数组态 progress）绝不丢进度
   const recovered = sanCtx.sanitizeStateObject({
     progress: { w_stemness: { state: 'review', reps: 3, stability: 5, difficulty: 5, due: Date.now() } },
@@ -145,7 +165,7 @@ test('M05/M06/M10/M11 & Round-2 精修回归：词素精确匹配、e.Source 校
   assert.ok(appSrc.includes('playQuietSound') && appSrc.includes('anim-next') && appSrc.includes('anim-prev'), '含书房轻音效与方向感切词流动特效');
   // v2.1 精简纯净词卡与三档自评红线回归
   const studyRenderBlock = appSrc.slice(appSrc.indexOf('function renderStudyCard()'), appSrc.indexOf('function bindStudyCardEvents('));
-  for (const removed of ['词素拆解', '学术文献语境', '复旦考博点拨', 'cardNoteInput', '有点难 · 稍后重考']) {
+  for (const removed of ['词素拆解', '学术文献语境', '考博点拨', '医学要点', 'exam-note', 'cardNoteInput', '有点难 · 稍后重考']) {
     assert.ok(!studyRenderBlock.includes(removed), `背词卡不得再包含 ${removed}`);
   }
   assert.ok(studyRenderBlock.includes('没印象') && studyRenderBlock.includes('模糊') && studyRenderBlock.includes('记住了'), '统一使用没印象/模糊/记住了三档');
@@ -189,6 +209,59 @@ test('v2.0 体验红线回归：双轨新词/复习、左右键秒切免空格�
   const queriedIds = [...new Set([...appSrc.matchAll(/\$\('#([A-Za-z0-9_-]+)'\)/g)].map(m => m[1]))];
   const dangling = queriedIds.filter(id => !definedIds.has(id));
   assert.deepEqual(dangling, [], `发现悬空 DOM ID 引用: ${dangling.join(', ')}`);
+});
+
+test('v3.0 深度行为回归：Android 8 ES2018 语法零阻断 + 16 重叠词/自建词进度无损幂等迁移', () => {
+  // 1. P0-02: Zero ES2020+ ?? / ?. / flatMap syntax in fsrs6_engine.js and app.js for old Android WebViews
+  const fsrsSrc = fs.readFileSync('src/fsrs6_engine.js', 'utf8');
+  for (const [name, src] of [['fsrs6_engine.js', fsrsSrc], ['app.js', appSrc]]) {
+    assert.equal(src.includes('??'), false, `${name} 不得含 ?? (防旧 Android WebView 崩溃)`);
+    assert.equal(/\?\.[A-Za-z_$\[]/.test(src), false, `${name} 不得含可选链 ?. (防旧 Android WebView 崩溃)`);
+    assert.equal(src.includes('.flatMap('), false, `${name} 不得含 flatMap (防旧 Android WebView 崩溃)`);
+  }
+
+  // 2. U01 + U03: Real execution test of mergeProgressCard & migrateLegacyBookProgress
+  const mergeMatch = appSrc.match(/function mergeProgressCard\(prog, oldKey, targetId\)[\s\S]*?\n  \}/);
+  const migMatch = appSrc.match(/function migrateLegacyBookProgress\(canonicalByLower, explicitAliases\)[\s\S]*?\n  \}/);
+  assert.ok(mergeMatch && migMatch, '必须能提取 mergeProgressCard 与 migrateLegacyBookProgress');
+
+  const canonicalByLower = new Map();
+  for (const w of LEX.words) canonicalByLower.set(w.word.toLowerCase(), w);
+
+  const overlapWords = ['drainage', 'murmur', 'velocity', 'fusion', 'margin', 'purity', 'aspiration',
+    'interim', 'maintenance', 'droplet', 'durable', 'inversion', 'recalcitrant', 'cognition', 'longitudinal', 'landmark'];
+  const simState = { progress: {} };
+  for (const ow of overlapWords) {
+    simState.progress['w_gen_' + ow] = {
+      wordId: 'w_gen_' + ow, state: 'review', reps: 5, stability: 18.5, difficulty: 4.8,
+      due: Date.now() + 86400000, lastReview: Date.now() - 86400000, starred: true, note: 'keep-' + ow
+    };
+  }
+  simState.progress['w_custom_tumorigenesis_123'] = {
+    wordId: 'w_custom_tumorigenesis_123', state: 'review', reps: 3, stability: 9.2, difficulty: 5.0,
+    due: Date.now(), lastReview: Date.now() - 3600000, starred: true, note: 'custom-note'
+  };
+  const explicitAliases = new Map([['w_custom_tumorigenesis_123', 'w_tumorigenesis']]);
+
+  const migCtx = { userState: simState };
+  vm.runInNewContext(`${mergeMatch[0]}\n${migMatch[0]}\nthis.migrate = migrateLegacyBookProgress;`, migCtx);
+  const changed1 = migCtx.migrate(canonicalByLower, explicitAliases);
+  assert.equal(changed1, true, '首次迁移应标记已变更');
+  for (const ow of overlapWords) {
+    assert.equal(simState.progress['w_gen_' + ow], undefined, `旧键 w_gen_${ow} 应已清理`);
+    const target = simState.progress['w_' + ow];
+    assert.ok(target, `新键 w_${ow} 必须存在`);
+    assert.equal(target.reps, 5);
+    assert.equal(target.stability, 18.5);
+    assert.equal(target.starred, true);
+    assert.equal(target.note, 'keep-' + ow);
+  }
+  assert.equal(simState.progress['w_custom_tumorigenesis_123'], undefined);
+  assert.equal(simState.progress['w_tumorigenesis'].reps, 3);
+  assert.equal(simState.progress['w_tumorigenesis'].note, 'custom-note');
+  // Idempotency check
+  const changed2 = migCtx.migrate(canonicalByLower, explicitAliases);
+  assert.equal(changed2, false, '重复迁移必须幂等且不再触发变更');
 });
 
 console.log(`\nAUDIT_REGRESSION_TESTS: ${pass}/${pass} PASS | 100% PASS`);
