@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """
 build.py — 杏林词砚 (MedInk) One-Click Single-File EXE & Offline Preview Builder
-1. Generates crisp multi-size Dunhuang vermilion seal app.ico
+1. Uses the checked-in apricot blossom icons on all platforms
 2. Bundles index.html + styles.css + fsrs6_engine.js + med_core.json (+ v3 expansions) + app.js
    into dist/MedInk_Preview.html (zero-dependency offline preview)
 3. Compiles true PerMonitorV2 High-DPI standalone dist/MedInk_杏林词砚.exe via .NET csc.exe
 4. Runs `MedInk_杏林词砚.exe --selftest` for hard automated gate verification
 """
+import base64
 import json
 import pathlib
 import shutil
@@ -24,68 +25,40 @@ DIST = ROOT / "dist"
 DIST.mkdir(parents=True, exist_ok=True)
 
 
-def render_seal_png(sz: int, rounded_circle: bool = False):
-    from PIL import Image, ImageDraw, ImageFont
-    font_candidates = [
-        r"C:\Windows\Fonts\NotoSerifSC-VF.ttf",
-        r"C:\Windows\Fonts\msyhbd.ttc",
-        r"C:\Windows\Fonts\simhei.ttf",
-        "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
-        "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
-    ]
-    font_path = next((p for p in font_candidates if pathlib.Path(p).exists()), None)
-    img = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    pad = max(1, sz // 16)
-    r = (sz - pad * 2) // 2 if rounded_circle else max(3, sz // 5)
-    d.rounded_rectangle([pad, pad, sz - pad - 1, sz - pad - 1], radius=r, fill=(150, 43, 23, 255))
-    if sz >= 32:
-        in_pad = max(3, sz // 10)
-        bw = max(1, sz // 48)
-        in_r = (sz - in_pad * 2) // 2 if rounded_circle else max(2, r - 3)
-        d.rounded_rectangle(
-            [in_pad, in_pad, sz - in_pad - 1, sz - in_pad - 1],
-            radius=in_r,
-            outline=(245, 239, 230, 175),
-            width=bw,
-        )
-    glyph = "砚" if font_path else "M"
-    fnt = ImageFont.truetype(font_path, int(sz * 0.52)) if font_path else ImageFont.load_default()
-    bbox = d.textbbox((0, 0), glyph, font=fnt)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    tx = (sz - tw) / 2 - bbox[0]
-    ty = (sz - th) / 2 - bbox[1] - (sz * 0.02)
-    d.text((tx, ty), glyph, fill=(251, 247, 240, 255), font=fnt)
-    return img, bool(font_path)
+def validate_launcher_icons():
+    """Keep the approved artwork intact, including on fontless Android CI hosts."""
+    from PIL import Image
 
+    with Image.open(SRC / "app.ico") as icon:
+        if icon.format != "ICO" or not {(16, 16), (32, 32), (256, 256)} <= icon.ico.sizes():
+            raise ValueError("src/app.ico is missing required Windows icon sizes")
 
-def generate_dunhuang_ico(out_ico: pathlib.Path):
-    sizes = [256, 128, 64, 48, 32, 16]
-    imgs = [render_seal_png(sz, False)[0] for sz in sizes]
-    imgs[0].save(str(out_ico), format="ICO", sizes=[(s, s) for s in sizes], append_images=imgs[1:])
-    print(f"ICO_OK: {out_ico} ({out_ico.stat().st_size} bytes)")
-
-
-def sync_android_icons():
-    res_dir = ROOT / "android" / "app" / "src" / "main" / "res"
-    if not res_dir.exists():
+    res = ROOT / "android" / "app" / "src" / "main" / "res"
+    if not res.exists():
         return
-    probe_img, has_cjk_font = render_seal_png(192, False)
-    existing_xxxhdpi = res_dir / "mipmap-xxxhdpi" / "ic_launcher.png"
-    if existing_xxxhdpi.exists() and not has_cjk_font:
-        print("ANDROID_ICONS_KEPT: existing CJK seal icons preserved")
-        return
-    densities = [("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)]
-    for name, sz in densities:
-        d = res_dir / f"mipmap-{name}"
-        d.mkdir(parents=True, exist_ok=True)
-        render_seal_png(sz, False)[0].save(str(d / "ic_launcher.png"), format="PNG")
-        render_seal_png(sz, True)[0].save(str(d / "ic_launcher_round.png"), format="PNG")
-    print("ANDROID_ICONS_OK: mdpi..xxxhdpi generated")
+    for density, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
+        for name in ("ic_launcher.png", "ic_launcher_round.png"):
+            path = res / f"mipmap-{density}" / name
+            with Image.open(path) as icon:
+                if icon.format != "PNG" or icon.size != (size, size):
+                    raise ValueError(f"Expected {size}x{size} PNG at {path}")
+                icon.verify()
+
+
+def inline_icons(html: str) -> str:
+    """The offline page, WebView2 and Android WebView share one self-contained file."""
+    for name, mime in (("brand.png", "image/png"), ("favicon.ico", "image/x-icon"),
+                       ("apple-touch-icon.png", "image/png")):
+        ref = f"icons/{name}"
+        if f'"{ref}"' not in html:
+            raise ValueError(f"Missing icon reference in src/index.html: {ref}")
+        payload = base64.b64encode((SRC / ref).read_bytes()).decode("ascii")
+        html = html.replace(f'"{ref}"', f'"data:{mime};base64,{payload}"')
+    return html
 
 
 def build_bundle() -> pathlib.Path:
-    html = (SRC / "index.html").read_text(encoding="utf-8")
+    html = inline_icons((SRC / "index.html").read_text(encoding="utf-8"))
     css = (SRC / "styles.css").read_text(encoding="utf-8")
     fsrs = (SRC / "fsrs6_engine.js").read_text(encoding="utf-8")
     app = (SRC / "app.js").read_text(encoding="utf-8")
@@ -260,9 +233,7 @@ def compile_exe(ui_bundle: pathlib.Path, ico_path: pathlib.Path) -> pathlib.Path
 if __name__ == "__main__":
     bundle_only = "--bundle-only" in sys.argv
     ico = SRC / "app.ico"
-    if not bundle_only:
-        generate_dunhuang_ico(ico)
-    sync_android_icons()
+    validate_launcher_icons()
     ui_bundle = build_bundle()
     if not bundle_only:
         compile_exe(ui_bundle, ico)
